@@ -52,6 +52,7 @@ if let out = value("--render") {
         let sessions = args.contains("--live") ? TranscriptScanner().scan(recent: 600, silence: 120) : AgentMonitor.demoSessions()
         var settings = ShadeSettings.load()
         settings.demo = false
+        if let theme = value("--theme").flatMap(ThemeID.init(rawValue:)) { settings.theme = theme }
         if let style = value("--text").flatMap(TextStyle.init(rawValue:)) { settings.textStyle = style }
         if let font = value("--font") { settings.textStyle = .font; settings.scriptFont = font }
         let input = SceneInput(sessions: sessions, settings: settings, busySince: Date().addingTimeInterval(-754),

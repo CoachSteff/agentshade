@@ -141,6 +141,7 @@ struct ShadeSettings: Codable, Equatable {
     var hotKey = true
 
     // How it looks
+    var theme = ThemeID.space
     var backdrop = Backdrop.space
     var veil = 0.9
     var rotation = 1.0

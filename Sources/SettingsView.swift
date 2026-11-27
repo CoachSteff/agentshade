@@ -358,6 +358,16 @@ struct LookPane: View {
     let vault: VaultMonitor
 
     var body: some View {
+        Card(title: "Theme", caption: "The same map of your agents, in a different world. Each theme brings its own colours, light, particles, paths and lettering.") {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 14) {
+                ForEach(ThemeID.allCases) { id in
+                    ThemeCard(id: id, selected: state.settings.theme == id, settings: state.settings) {
+                        state.settings.theme = id
+                    }
+                }
+            }
+        }
+
         Card(title: "Night sky", caption: "Every note in your vault becomes a star. Each folder is a constellation joined by the links between its notes; the biggest folder, like a log, becomes a Milky Way from oldest to newest. Notes written in the last quarter hour flare up. Only folder names are shown, never note titles.") {
             Picker("Stars", selection: $state.settings.vaultStars) {
                 Label("Notes from a vault", systemImage: "sparkles").tag(true)
@@ -418,6 +428,36 @@ struct LookPane: View {
             Text("The overlay only draws while it is on screen, and stops when the display sleeps.")
                 .font(.callout).foregroundStyle(.secondary)
         }
+    }
+}
+
+/// A still of the overlay in one theme, with sample agents.
+struct ThemeCard: View {
+    let id: ThemeID
+    let selected: Bool
+    let settings: ShadeSettings
+    var pick: () -> Void
+
+    var body: some View {
+        var s = settings
+        s.theme = id
+        s.showLegend = false
+        s.showClock = false
+        return Button(action: pick) {
+            VStack(alignment: .leading, spacing: 6) {
+                SceneView(input: SceneInput(sessions: AgentMonitor.demoSessions(), settings: s, busySince: nil, lastFinished: nil,
+                                            shownAt: nil, showHint: false),
+                          fixedDate: Date(timeIntervalSinceReferenceDate: 815_000_000))
+                    .frame(height: 96)
+                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .strokeBorder(selected ? Color.shade : .white.opacity(0.12), lineWidth: selected ? 2.5 : 1))
+                Text(id.theme.name).font(.callout.weight(selected ? .semibold : .regular))
+                Text(id.theme.tagline).font(.caption).foregroundStyle(.secondary).lineLimit(2, reservesSpace: true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

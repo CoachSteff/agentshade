@@ -44,7 +44,7 @@ struct SceneView: View {
         Canvas(rendersAsynchronously: false) { gc, size in
             SceneRenderer(input: input, memory: memory ?? ownMemory, date: date, size: size).draw(&gc)
         }
-        .background(Color(hex: "03040A"))
+        .background(input.settings.theme.theme.base.color())
     }
 }
 
@@ -130,6 +130,13 @@ struct SceneRenderer {
 
     private var s: ShadeSettings { input.settings }
 
+    private var th: Theme { s.theme.theme }
+    private var ink: RGB { th.ink }
+    private func tint(_ m: ModelFamily) -> RGB { th.tint(m) }
+    private func starTint(_ hex: String) -> RGB { RGB(hex: hex).mix(th.stars, 0.55) }
+
+    private func sys(_ size: Double, weight: Font.Weight = .regular) -> Font { .system(size: size, weight: weight, design: th.design) }
+
     private var focusID: String? { input.selection ?? input.hover }
 
     /// The sessions the selection (or hover) is about; nil when nothing narrows the view.
@@ -153,7 +160,7 @@ struct SceneRenderer {
     /// The face for those same words: the chosen installed font, or the system font.
     private func face(_ size: Double, weight: Font.Weight = .regular) -> Font {
         if s.textStyle == .font, !s.scriptFont.isEmpty { return .custom(s.scriptFont, size: size * 1.15) }
-        return .system(size: size, weight: weight)
+        return .system(size: size, weight: weight, design: th.design)
     }
 
     func draw(_ gc: inout GraphicsContext) {
@@ -179,10 +186,11 @@ struct SceneRenderer {
         let busy = !working.isEmpty
         let activeModels = Set(working.map(\.model))
         let heat = busy ? min(1, 0.55 + Double(working.count) * 0.09) : 0.25
-        let coreRGB = (RGB.average(activeModels.map(\.rgb)) ?? RGB(hex: "8FA8FF")).mix(.white, 0.25)
+        let coreRGB = (RGB.average(activeModels.map(tint))?.mix(th.core, 0.3) ?? th.core).mix(.white, 0.25)
         let unit = R / 36  // type and stroke scale
 
         backdrop(&gc, center: center, R: R, t: t, core: coreRGB, heat: heat, reveal: stage(0))
+        themeLayer(&gc, center: center, R: R, t: t, alpha: stage(0))
         stars(&gc, center: center, t: t, phase: phase, alpha: stage(0))
         dust(&gc, center: center, R: R, phase: phase, alpha: stage(0.5), heat: heat)
 
@@ -197,7 +205,7 @@ struct SceneRenderer {
         let modelNodes = models.enumerated().map { i, m -> RingNode in
             let a = -Double.pi / 2 + Double(i) / Double(models.count) * 2 * .pi + spin1
             let rr = r1 * (0.82 + 0.18 * stage(1))
-            return RingNode(id: m.rawValue, angle: a, radius: rr, point: polar(center, rr, a), presence: stage(1), rgb: m.rgb,
+            return RingNode(id: m.rawValue, angle: a, radius: rr, point: polar(center, rr, a), presence: stage(1), rgb: tint(m),
                             active: activeModels.contains(m))
         }
 
@@ -209,7 +217,7 @@ struct SceneRenderer {
             let a = -Double.pi / 2 + (Double(i) + 0.5) / Double(max(1, harnesses.count)) * 2 * .pi + spin2
             let rr = r2 * (0.86 + 0.14 * stage(2))
             let mine = working.filter { $0.harness == h }
-            let rgb = RGB.average(Array(Set(mine.map(\.model))).map(\.rgb)) ?? RGB(hex: "AFC0E0")
+            let rgb = RGB.average(Array(Set(mine.map(\.model))).map(tint)) ?? ink.mix(th.base, 0.3)
             return RingNode(id: h.rawValue, angle: a, radius: rr, point: polar(center, rr, a), presence: stage(2), rgb: rgb, active: !mine.isEmpty)
         }
 
@@ -225,7 +233,7 @@ struct SceneRenderer {
         for node in sessionNodes {
             guard let sess = memory.nodes[node.id]?.session,
                   let h = harnessNodes.first(where: { $0.id == sess.harness.rawValue }) else { continue }
-            connect(&additive, from: node, to: h, center: center, rgb: sess.model.rgb, unit: unit, t: t,
+            connect(&additive, from: node, to: h, center: center, rgb: tint(sess.model), unit: unit, t: t,
                     strength: node.presence * (sess.working ? 1 : 0.25) * dim(focus?.contains(sess.id) ?? true) * (focus?.contains(sess.id) == true ? 1.6 : 1), flowing: sess.working, seed: Double(abs(node.id.hashValue % 97)))
         }
         var pairs = Set<String>()
@@ -236,7 +244,7 @@ struct SceneRenderer {
                   let m = modelNodes.first(where: { $0.id == sess.model.rawValue }) else { continue }
             pairs.insert(key)
             let live = input.sessions.contains { $0.working && $0.harness == sess.harness && $0.model == sess.model }
-            connect(&additive, from: h, to: m, center: center, rgb: sess.model.rgb, unit: unit, t: t,
+            connect(&additive, from: h, to: m, center: center, rgb: tint(sess.model), unit: unit, t: t,
                     strength: min(h.presence, m.presence) * (live ? 1 : 0.25)
                         * dim(focus.map { f in input.sessions.contains { f.contains($0.id) && $0.harness == sess.harness && $0.model == sess.model } } ?? true),
                     flowing: live, seed: Double(pairs.count) * 13)
@@ -275,7 +283,7 @@ struct SceneRenderer {
             let r = id == "core" ? R * 0.26 : t0.radius * 0.95
             var ring = Path()
             ring.addArc(center: t0.point, radius: r, startAngle: .zero, endAngle: .degrees(360), clockwise: false)
-            gc.stroke(ring, with: .color(.white.opacity(strong ? 0.75 : 0.35)),
+            gc.stroke(ring, with: .color(ink.color(strong ? 0.75 : 0.35)),
                       style: StrokeStyle(lineWidth: max(1, unit * (strong ? 0.08 : 0.05)), dash: [unit * 0.5, unit * 0.35], dashPhase: t * unit * 0.8))
         }
 
@@ -320,7 +328,100 @@ struct SceneRenderer {
             let a = n.slot + spin
             let sess = n.session!
             return RingNode(id: id, angle: a, radius: r, point: polar(center, r, a), presence: n.presence * presence,
-                            rgb: sess.working ? sess.model.rgb : RGB(hex: "7D8799"), active: sess.working)
+                            rgb: sess.working ? tint(sess.model) : ink.mix(th.base, 0.45), active: sess.working)
+        }
+    }
+
+    // MARK: Theme layers
+
+    /// Each theme's signature: parchment, sunbeams, a light grid floor, light shafts or aurora curtains.
+    private func themeLayer(_ gc: inout GraphicsContext, center: CGPoint, R: Double, t: Double, alpha: Double) {
+        guard alpha > 0 else { return }
+        let w = size.width, h = size.height
+        var add = gc
+        add.blendMode = .plusLighter
+        switch th.layer {
+        case .none:
+            break
+
+        case .parchment:
+            // Warm edges, like an old page lit by candles, and faint compass lines under the rings.
+            gc.fill(Path(CGRect(origin: .zero, size: size)),
+                    with: .radialGradient(Gradient(stops: [.init(color: .clear, location: 0.35), .init(color: RGB(hex: "5A3A14").color(0.32 * alpha), location: 1)]),
+                                          center: center, startRadius: 0, endRadius: hypot(w, h) / 2))
+            var lines = Path()
+            for i in 0..<16 {
+                let a = Double(i) / 16 * 2 * .pi + t * 0.004
+                lines.move(to: polar(center, R * 1.02, a)); lines.addLine(to: polar(center, hypot(w, h), a))
+            }
+            gc.stroke(lines, with: .color(ink.color(0.035 * alpha)), lineWidth: 0.7)
+            for r in [R * 1.1, R * 1.13] {
+                gc.stroke(Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)),
+                          with: .color(th.core.color(0.06 * alpha)), lineWidth: 0.8)
+            }
+
+        case .canopy, .rays:
+            // Shafts of light from above, swaying slowly: sunbeams through leaves, or sunlight into deep water.
+            let ocean = th.layer == .rays
+            let count = ocean ? 7 : 5
+            for i in 0..<count {
+                let f = Double(i) / Double(count - 1)
+                let sway = sin(t * (ocean ? 0.11 : 0.07) + Double(i) * 1.9) * w * 0.04
+                let x0 = w * (0.1 + 0.8 * f) + sway
+                let tilt = (ocean ? 0.12 : 0.25) * w * (f - 0.5) + w * 0.06
+                let top = w * (ocean ? 0.025 : 0.035), bottom = w * (ocean ? 0.09 : 0.12)
+                var beam = Path()
+                beam.move(to: CGPoint(x: x0 - top, y: -10)); beam.addLine(to: CGPoint(x: x0 + top, y: -10))
+                beam.addLine(to: CGPoint(x: x0 + tilt + bottom, y: h)); beam.addLine(to: CGPoint(x: x0 + tilt - bottom, y: h))
+                beam.closeSubpath()
+                let pulse = 0.6 + 0.4 * sin(t * 0.23 + Double(i) * 2.3)
+                let tone = ocean ? RGB(hex: "7FD8FF") : th.core
+                add.fill(beam, with: .linearGradient(Gradient(colors: [tone.color(0.09 * pulse * alpha), tone.color(0.025 * pulse * alpha), tone.color(0)]),
+                                                     startPoint: CGPoint(x: x0, y: 0), endPoint: CGPoint(x: x0 + tilt, y: h * 0.85)))
+            }
+
+        case .grid:
+            // A glowing floor running to the horizon, with lines sliding towards you.
+            let horizon = h * 0.6
+            let vp = CGPoint(x: w / 2, y: horizon)
+            var floor = Path()
+            for i in -24...24 {
+                let x = w / 2 + Double(i) * w * 0.07
+                floor.move(to: vp); floor.addLine(to: CGPoint(x: w / 2 + (x - w / 2) * 3, y: h * 1.2))
+            }
+            let scroll = (t * 0.25).truncatingRemainder(dividingBy: 1)
+            for k in 0..<16 {
+                let f = (Double(k) + scroll) / 16
+                let y = horizon + (h - horizon) * 1.2 * f * f
+                floor.move(to: CGPoint(x: 0, y: y)); floor.addLine(to: CGPoint(x: w, y: y))
+            }
+            var g = add
+            g.clip(to: Path(CGRect(x: 0, y: horizon, width: w, height: h - horizon)))
+            g.stroke(floor, with: .linearGradient(Gradient(colors: [th.core.color(0), th.core.color(0.16 * alpha)]),
+                                                  startPoint: CGPoint(x: 0, y: horizon), endPoint: CGPoint(x: 0, y: h)), lineWidth: max(0.8, w / 1600))
+            add.fill(Path(CGRect(x: 0, y: horizon - h * 0.08, width: w, height: h * 0.16)),
+                     with: .linearGradient(Gradient(colors: [.clear, th.core.color(0.07 * alpha), .clear]),
+                                           startPoint: CGPoint(x: 0, y: horizon - h * 0.08), endPoint: CGPoint(x: 0, y: horizon + h * 0.08)))
+            // Faint scanlines over everything.
+            var scan = Path()
+            for y in stride(from: 0.0, to: h, by: max(3, h / 300)) { scan.move(to: CGPoint(x: 0, y: y)); scan.addLine(to: CGPoint(x: w, y: y)) }
+            gc.stroke(scan, with: .color(.black.opacity(0.18 * alpha)), lineWidth: 0.6)
+
+        case .aurora:
+            // Curtains of light hanging over the top of the screen, rippling sideways.
+            let step = max(1, w / 420)
+            for (k, (lo, hi)) in [(RGB(hex: "4DFFB0"), RGB(hex: "7A5CFF")), (RGB(hex: "5CFFD8"), RGB(hex: "FF6FB5"))].enumerated() {
+                let kk = Double(k)
+                for x in stride(from: 0.0, to: w, by: step) {
+                    let base = h * (0.3 + 0.1 * kk) + sin(x * 0.0035 + t * 0.12 + kk * 2) * h * 0.06 + sin(x * 0.011 - t * 0.21) * h * 0.025
+                    let height = h * (0.26 + 0.1 * sin(x * 0.006 + t * 0.09 + kk))
+                    let glow = pow(0.5 + 0.5 * sin(x * 0.012 + t * 0.35 + kk * 3), 1.4) * (0.65 + 0.35 * sin(x * 0.003 - t * 0.05))
+                    guard glow > 0.03 else { continue }
+                    let rect = CGRect(x: x, y: base - height, width: step + 0.5, height: height)
+                    add.fill(Path(rect), with: .linearGradient(Gradient(colors: [hi.color(0), hi.color(0.13 * glow * alpha), lo.color(0.4 * glow * alpha), lo.color(0)]),
+                                                               startPoint: CGPoint(x: x, y: base - height), endPoint: CGPoint(x: x, y: base + h * 0.01)))
+                }
+            }
         }
     }
 
@@ -329,15 +430,15 @@ struct SceneRenderer {
     private func backdrop(_ gc: inout GraphicsContext, center: CGPoint, R: Double, t: Double, core: RGB, heat: Double, reveal: Double) {
         let rect = CGRect(origin: .zero, size: size)
         let veil = s.backdrop == .frosted ? s.veil * 0.75 : s.veil
-        gc.fill(Path(rect), with: .color(RGB(hex: "03040A").color(s.backdrop == .frosted ? veil : 1)))
+        gc.fill(Path(rect), with: .color(th.base.color(s.backdrop == .frosted ? veil : 1)))
         var g = gc
         g.blendMode = .plusLighter
         // Slow nebulae, tinted by the models at work.
         let blobs: [(Double, Double, Double, RGB)] = [
             (0.0, 0.0, 1.25, core),
-            (0.42 * sin(t * 0.021), 0.3 * cos(t * 0.017), 0.9, RGB(hex: "3B2D8F")),
-            (-0.5 * cos(t * 0.013), -0.25 * sin(t * 0.019), 0.85, RGB(hex: "0E4C7A")),
-            (0.55 * cos(t * 0.011 + 2), 0.4 * sin(t * 0.015 + 1), 0.7, core.mix(RGB(hex: "5A1E6E"), 0.6)),
+            (0.42 * sin(t * 0.021), 0.3 * cos(t * 0.017), 0.9, th.nebula[0]),
+            (-0.5 * cos(t * 0.013), -0.25 * sin(t * 0.019), 0.85, th.nebula[1]),
+            (0.55 * cos(t * 0.011 + 2), 0.4 * sin(t * 0.015 + 1), 0.7, core.mix(th.nebula[2], 0.6)),
         ]
         for (dx, dy, rad, rgb) in blobs {
             let p = CGPoint(x: center.x + dx * R, y: center.y + dy * R)
@@ -365,7 +466,7 @@ struct SceneRenderer {
             let tw = 0.45 + 0.55 * (0.5 + 0.5 * sin(t * (0.6 + star.depth) + star.phase))
             let sz = star.size * (size.width / 1600)
             g.fill(Path(ellipseIn: CGRect(x: p.x - sz / 2, y: p.y - sz / 2, width: sz, height: sz)),
-                   with: .color(.white.opacity(0.55 * tw * star.depth * alpha)))
+                   with: .color(th.stars.color(0.55 * tw * star.depth * alpha)))
         }
     }
 
@@ -387,7 +488,7 @@ struct SceneRenderer {
             let a = sky.stars[i], b = sky.stars[j]
             lines.move(to: pos(a.x, a.y)); lines.addLine(to: pos(b.x, b.y))
         }
-        add.stroke(lines, with: .color(RGB(hex: "AFC4FF").color(0.075 * alpha)), lineWidth: max(0.5, px * 0.6))
+        add.stroke(lines, with: .color(th.stars.color(0.075 * alpha)), lineWidth: max(0.5, px * 0.6))
 
         // Stars batched by group and twinkle phase: a handful of fills for thousands of notes.
         var batches: [Int: Path] = [:]
@@ -407,7 +508,7 @@ struct SceneRenderer {
             let level = key % 4, tw = (key / 4) % 4, group = key / 16
             let twinkle = 0.7 + 0.3 * sin(t * (0.7 + Double(tw) * 0.23) + Double(tw) * 1.7)
             let g = sky.groups[group]
-            add.fill(path, with: .color(RGB(hex: g.hex).mix(.white, 0.35).color((0.22 + 0.2 * Double(level)) * twinkle * alpha)))
+            add.fill(path, with: .color(starTint(g.hex).mix(.white, 0.35).color((0.22 + 0.2 * Double(level)) * twinkle * alpha)))
         }
 
         // Notes written in the last quarter hour: a soft flare, pulsing while fresh.
@@ -415,7 +516,7 @@ struct SceneRenderer {
             let k = 1 - age / 900
             let r = px * (10 + 14 * k) * (0.85 + 0.15 * sin(t * 2.4))
             add.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)),
-                     with: .radialGradient(Gradient(colors: [RGB(hex: hex).mix(.white, 0.5).color(0.7 * k * alpha), RGB(hex: hex).color(0)]),
+                     with: .radialGradient(Gradient(colors: [starTint(hex).mix(.white, 0.5).color(0.7 * k * alpha), starTint(hex).color(0)]),
                                            center: p, startRadius: 0, endRadius: r))
         }
 
@@ -427,7 +528,7 @@ struct SceneRenderer {
             if input.selection == id || input.hover == id {
                 let strong = input.selection == id
                 add.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)),
-                         with: .radialGradient(Gradient(colors: [RGB(hex: g.hex).color((strong ? 0.16 : 0.08) * alpha), .clear]),
+                         with: .radialGradient(Gradient(colors: [starTint(g.hex).color((strong ? 0.16 : 0.08) * alpha), .clear]),
                                                center: p, startRadius: 0, endRadius: r))
             }
         }
@@ -436,9 +537,9 @@ struct SceneRenderer {
         for g in sky.groups {
             let p = g.band ? pos(g.x, g.y) : pos(g.x, g.y + g.radius + 0.03)
             let text = Text(b(g.name)).font(face(max(7, px * 9.5), weight: .semibold)).tracking(px * 2.6)
-                .foregroundColor(RGB(hex: g.hex).color(0.42 * alpha))
+                .foregroundColor(starTint(g.hex).color(0.42 * alpha))
                 + Text(b("  \(g.count)")).font(face(max(7, px * 9.5), weight: .regular).monospacedDigit())
-                .foregroundColor(.white.opacity(0.24 * alpha))
+                .foregroundColor(ink.color(0.24 * alpha))
             gc.draw(text, at: p, anchor: .center)
         }
     }
@@ -448,15 +549,40 @@ struct SceneRenderer {
         var g = gc
         g.blendMode = .plusLighter
         let count = Int(Double(SceneMemory.dust.count) * min(1.5, s.particles) / 1.5 * (0.6 + heat * 0.6))
-        for d in SceneMemory.dust.prefix(count) {
-            // Kepler-ish: inner motes orbit faster.
-            let a = d.a + phase * 0.03 * d.speed / pow(d.r, 1.5)
-            let r = d.r * R * (1 + 0.02 * sin(phase * 0.05 + d.wobble))
-            let p = CGPoint(x: center.x + cos(a) * r, y: center.y + sin(a) * r * 0.98)
+        let motes = SceneMemory.dust.prefix(count)
+        let w = size.width, h = size.height
+        let tt = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 100_000)
+        for d in motes {
             let sz = d.size * R / 600
-            let fade = min(1, (d.r - 0.16) * 4) * alpha
-            g.fill(Path(ellipseIn: CGRect(x: p.x - sz, y: p.y - sz, width: sz * 2, height: sz * 2)),
-                   with: .color(RGB(hex: "BFD4FF").color(0.32 * fade)))
+            var p: CGPoint
+            var a = 0.32 * alpha
+            switch th.moteMotion {
+            case .orbit:
+                // Kepler-ish: inner motes orbit faster.
+                let ang = d.a + phase * 0.03 * d.speed / pow(d.r, 1.5)
+                let r = d.r * R * (1 + 0.02 * sin(phase * 0.05 + d.wobble))
+                p = CGPoint(x: center.x + cos(ang) * r, y: center.y + sin(ang) * r * 0.98)
+                a *= min(1, (d.r - 0.16) * 4)
+            case .rise, .fall:
+                // Embers and bubbles rise, data and snow fall, each swaying a little.
+                let span = h * 1.15
+                let travel = (tt * 0.018 * d.speed * h + d.r * span * 3.1).truncatingRemainder(dividingBy: span)
+                let y = th.moteMotion == .rise ? h + h * 0.05 - travel : travel - h * 0.05
+                p = CGPoint(x: (d.a / 6.283) * w + sin(tt * 0.4 * d.speed + d.wobble) * R * 0.03, y: y)
+                a *= th.moteMotion == .rise ? 0.6 + 0.4 * sin(tt * 3 * d.speed + d.wobble) : 0.9
+            case .drift:
+                // Fireflies wander and blink.
+                let bx = (d.a / 6.283) * w, by = (d.r * 3.7).truncatingRemainder(dividingBy: 1) * h
+                p = CGPoint(x: bx + sin(tt * 0.21 * d.speed + d.wobble) * R * 0.08, y: by + cos(tt * 0.17 * d.speed + d.wobble * 2) * R * 0.06)
+                let blink = max(0, sin(tt * 0.9 * d.speed + d.wobble * 3))
+                a = alpha * pow(blink, 3)
+                if a > 0.02 {
+                    let gr = sz * 7
+                    g.fill(Path(ellipseIn: CGRect(x: p.x - gr, y: p.y - gr, width: gr * 2, height: gr * 2)),
+                           with: .radialGradient(Gradient(colors: [th.motes.color(0.35 * a), th.motes.color(0)]), center: p, startRadius: 0, endRadius: gr))
+                }
+            }
+            g.fill(Path(ellipseIn: CGRect(x: p.x - sz, y: p.y - sz, width: sz * 2, height: sz * 2)), with: .color(th.motes.color(a)))
         }
     }
 
@@ -467,24 +593,24 @@ struct SceneRenderer {
         for (i, r) in radii.enumerated() {
             let a = alpha[i]
             let circle = Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))
-            gc.stroke(circle, with: .color(.white.opacity(0.07 * a)), lineWidth: max(0.5, unit * 0.05))
+            gc.stroke(circle, with: .color(ink.color(0.07 * a)), lineWidth: max(0.5, unit * 0.05))
             // A lit arc sweeping round each ring, like a radar.
             let start = Angle(radians: phase * (i % 2 == 0 ? 0.02 : -0.016) + Double(i) * 2.1)
             var arc = Path()
             arc.addArc(center: center, radius: r, startAngle: start, endAngle: start + .degrees(70), clockwise: false)
-            gc.stroke(arc, with: .conicGradient(Gradient(colors: [.white.opacity(0), .white.opacity(0.32 * a)]), center: center,
+            gc.stroke(arc, with: .conicGradient(Gradient(colors: [ink.color(0), ink.color(0.32 * a)]), center: center,
                                                 angle: start), style: StrokeStyle(lineWidth: max(1, unit * 0.09), lineCap: .round))
             // Fine dashes just inside the ring.
             var dashes = Path()
             let rr = r - unit * 0.45
             dashes.addArc(center: center, radius: rr, startAngle: .zero, endAngle: .degrees(360), clockwise: false)
-            gc.stroke(dashes, with: .color(.white.opacity(0.05 * a)),
+            gc.stroke(dashes, with: .color(ink.color(0.05 * a)),
                       style: StrokeStyle(lineWidth: unit * 0.12, dash: [unit * 0.06, unit * 1.1], dashPhase: phase * unit * 0.05))
 
             if s.showLabels {
                 // Ring name written along the ring, upper left.
                 curvedText(&gc, b(names[i]), center: center, radius: r + unit * 0.55, at: -2.25 + Double(i) * 0.05,
-                           size: unit * 0.5, color: .white.opacity(0.34 * a), tracking: unit * 0.38)
+                           size: unit * 0.5, color: ink.color(0.34 * a), tracking: unit * 0.38)
             }
         }
     }
@@ -500,17 +626,17 @@ struct SceneRenderer {
             let p0 = polar(center, r, a), p1 = polar(center, r - len, a)
             if big { major.move(to: p0); major.addLine(to: p1) } else { minor.move(to: p0); minor.addLine(to: p1) }
         }
-        gc.stroke(minor, with: .color(.white.opacity(0.11 * alpha)), lineWidth: max(0.5, unit * 0.05))
-        gc.stroke(major, with: .color(.white.opacity(0.28 * alpha)), lineWidth: max(0.8, unit * 0.08))
+        gc.stroke(minor, with: .color(ink.color(0.11 * alpha)), lineWidth: max(0.5, unit * 0.05))
+        gc.stroke(major, with: .color(ink.color(0.28 * alpha)), lineWidth: max(0.8, unit * 0.08))
         let circle = Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))
-        gc.stroke(circle, with: .color(.white.opacity(0.09 * alpha)), lineWidth: max(0.5, unit * 0.05))
+        gc.stroke(circle, with: .color(ink.color(0.09 * alpha)), lineWidth: max(0.5, unit * 0.05))
 
         // Telemetry written round the dial, turning with it.
         guard s.showLabels else { return }
         let status = busy ? "\(working) \(working == 1 ? "AGENT" : "AGENTS") WORKING" : "STANDING BY"
         let line = "AGENTSHADE   ·   \(status)   ·   SCREEN PROTECTED   ·   "
         curvedText(&gc, b(line + line), center: center, radius: r + unit * 0.75, at: rot - 1.2, size: unit * 0.46,
-                   color: .white.opacity(0.3 * alpha), tracking: unit * 0.34, maxArc: 2 * .pi * 0.92)
+                   color: ink.color(0.3 * alpha), tracking: unit * 0.34, maxArc: 2 * .pi * 0.92)
     }
 
     /// Draws text along a circle, centred on angle `at`, reading clockwise.
@@ -547,18 +673,32 @@ struct SceneRenderer {
         if d < -.pi { d += 2 * .pi }
         let steps = straight ? 2 : 36
         var pts: [CGPoint] = []
-        for i in 0...steps {
-            let u = Double(i) / Double(steps)
-            // Ease the turn so the path leaves and arrives radially.
-            let e = u * u * (3 - 2 * u)
-            let a = from.angle + d * e
-            let r = from.radius + (to.radius - from.radius) * u
-            pts.append(straight ? (i == 0 ? from.point : to.point) : polar(center, r, a))
+        if straight {
+            pts = [from.point, to.point]
+        } else if th.paths == .circuit {
+            // Like a light trail: straight out, along the ring between, straight in, with hard corners.
+            let mid = (from.radius + to.radius) / 2
+            pts.append(from.point)
+            pts.append(polar(center, mid, from.angle))
+            let n = max(2, Int(abs(d) * 18))
+            for i in 1...n { pts.append(polar(center, mid, from.angle + d * Double(i) / Double(n))) }
+            pts.append(to.point)
+        } else {
+            for i in 0...steps {
+                let u = Double(i) / Double(steps)
+                // Ease the turn so the path leaves and arrives radially.
+                let e = u * u * (3 - 2 * u)
+                let a = from.angle + d * e
+                var r = from.radius + (to.radius - from.radius) * u
+                // Vines and tentacles: a gentle wave, still at both ends.
+                if th.paths == .vine { r += sin(u * .pi * 5 + seed + t * 0.6) * unit * 0.45 * sin(u * .pi) }
+                pts.append(polar(center, r, a))
+            }
         }
         var path = Path()
         path.addLines(pts)
         let g = s.glow
-        gc.stroke(path, with: .color(rgb.color(0.07 * strength * g)), style: StrokeStyle(lineWidth: unit * 0.55, lineCap: .round, lineJoin: .round))
+        gc.stroke(path, with: .color(rgb.color(0.07 * strength * g)), style: StrokeStyle(lineWidth: unit * 0.55, lineCap: .round, lineJoin: th.paths == .circuit ? .miter : .round))
         gc.stroke(path, with: .color(rgb.color(0.16 * strength * g)), style: StrokeStyle(lineWidth: unit * 0.2, lineCap: .round, lineJoin: .round))
         gc.stroke(path, with: .color(rgb.mix(.white, 0.4).color(0.55 * strength)), style: StrokeStyle(lineWidth: max(0.7, unit * 0.045), lineCap: .round))
 
@@ -685,7 +825,7 @@ struct SceneRenderer {
         }
         let name = ModelFamily(rawValue: n.id)?.name ?? n.id
         label(&gc, name, sub: count > 0 ? "\(count) working" : nil, at: n.point, angle: n.angle, offset: unit * 1.7, unit: unit,
-              color: .white.opacity((0.4 + 0.5 * lit) * a), subColor: n.rgb.color(0.85 * a), size: unit * 0.56)
+              color: ink.color((0.4 + 0.5 * lit) * a), subColor: n.rgb.color(0.85 * a), size: unit * 0.56)
     }
 
     private func harnessNode(_ gc: inout GraphicsContext, _ n: RingNode, harness: Harness, center: CGPoint, unit: Double, t: Double) {
@@ -702,19 +842,19 @@ struct SceneRenderer {
             i == 0 ? hex.move(to: p) : hex.addLine(to: p)
         }
         hex.closeSubpath()
-        gc.fill(hex, with: .color(RGB(hex: "0A0D18").color(0.85 * a)))
+        gc.fill(hex, with: .color(th.plate.color(0.85 * a)))
         gc.stroke(hex, with: .linearGradient(Gradient(colors: [n.rgb.mix(.white, 0.5).color(0.9 * a * lit), n.rgb.color(0.35 * a * lit)]),
                                              startPoint: CGPoint(x: n.point.x - r, y: n.point.y - r), endPoint: CGPoint(x: n.point.x + r, y: n.point.y + r)),
                   lineWidth: max(0.8, unit * 0.08))
         var icon = gc.resolve(Image(systemName: harness.symbol))
-        icon.shading = .color(.white.opacity((0.45 + 0.55 * lit) * a))
+        icon.shading = .color(ink.color((0.45 + 0.55 * lit) * a))
         let side = unit * 1.05
         let asp = icon.size.width / max(1, icon.size.height)
         let w = asp >= 1 ? side : side * asp, h = asp >= 1 ? side / asp : side
         gc.draw(icon, in: CGRect(x: n.point.x - w / 2, y: n.point.y - h / 2, width: w, height: h))
         let working = input.sessions.filter { $0.working && $0.harness == harness }.count
         label(&gc, harness.name, sub: working > 0 ? "\(working) \(working == 1 ? "session" : "sessions")" : nil, at: n.point, angle: n.angle,
-              offset: unit * 1.9, unit: unit, color: .white.opacity((0.42 + 0.5 * lit) * a), subColor: n.rgb.color(0.85 * a), size: unit * 0.54)
+              offset: unit * 1.9, unit: unit, color: ink.color((0.42 + 0.5 * lit) * a), subColor: n.rgb.color(0.85 * a), size: unit * 0.54)
     }
 
     private func sessionNode(_ gc: inout GraphicsContext, _ n: RingNode, center: CGPoint, unit: Double, t: Double) {
@@ -733,7 +873,7 @@ struct SceneRenderer {
         gc.fill(diamond, with: .color(n.rgb.mix(.white, 0.45).color(a * (0.4 + 0.6 * lit))))
         let sub = sess.working ? (sess.activity ?? "thinking") : "done"
         label(&gc, sess.title, sub: sub, at: n.point, angle: n.angle, offset: unit * 1.0, unit: unit,
-              color: .white.opacity((0.4 + 0.5 * lit) * a), subColor: n.rgb.mix(.white, 0.2).color(0.8 * a), size: unit * 0.48)
+              color: ink.color((0.4 + 0.5 * lit) * a), subColor: n.rgb.mix(.white, 0.2).color(0.8 * a), size: unit * 0.48)
     }
 
     // MARK: Words
@@ -758,24 +898,24 @@ struct SceneRenderer {
         }
         let side = min(size.width, size.height)
         let big = side > 700 ? max(13, side * 0.018) : side * 0.02
-        gc.draw(Text(b(headline)).font(face(big, weight: .light)).tracking(big * 0.55).foregroundColor(.white.opacity(0.88 * alpha)),
+        gc.draw(Text(b(headline)).font(face(big, weight: .light)).tracking(big * 0.55).foregroundColor(ink.color(0.88 * alpha)),
                 at: CGPoint(x: size.width / 2, y: bottom - big * 2.1), anchor: .center)
         gc.draw(Text(b(detail)).font(face(big * 0.62, weight: .regular).monospacedDigit()).tracking(big * 0.06)
-                    .foregroundColor(.white.opacity(0.5 * alpha)),
+                    .foregroundColor(ink.color(0.5 * alpha)),
                 at: CGPoint(x: size.width / 2, y: bottom - big * 0.6), anchor: .center)
         if input.showHint {
-            gc.draw(Text(input.hint).font(.system(size: big * 0.5)).tracking(big * 0.05)
-                        .foregroundColor(.white.opacity(0.26 * alpha)),
+            gc.draw(Text(input.hint).font(sys(big * 0.5)).tracking(big * 0.05)
+                        .foregroundColor(ink.color(0.26 * alpha)),
                     at: CGPoint(x: size.width / 2, y: bottom + big * 0.6), anchor: .center)
         }
         if s.showClock {
             // Top left, clear of the dial.
             let x = max(unit * 2, size.width * 0.035), y = max(unit * 2, size.height * 0.05)
-            gc.draw(Text(date.formatted(date: .omitted, time: .shortened)).font(.system(size: big * 1.7, weight: .ultraLight).monospacedDigit())
-                        .foregroundColor(.white.opacity(0.72 * alpha)),
+            gc.draw(Text(date.formatted(date: .omitted, time: .shortened)).font(sys(big * 1.7, weight: .ultraLight).monospacedDigit())
+                        .foregroundColor(ink.color(0.72 * alpha)),
                     at: CGPoint(x: x, y: y), anchor: .topLeading)
-            gc.draw(Text(date.formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased()).font(.system(size: big * 0.46, weight: .medium))
-                        .tracking(big * 0.2).foregroundColor(.white.opacity(0.36 * alpha)),
+            gc.draw(Text(date.formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased()).font(sys(big * 0.46, weight: .medium))
+                        .tracking(big * 0.2).foregroundColor(ink.color(0.36 * alpha)),
                     at: CGPoint(x: x + big * 0.1, y: y + big * 2.2), anchor: .topLeading)
         }
     }
@@ -787,41 +927,41 @@ struct SceneRenderer {
         let fs = side > 700 ? max(10, side * 0.0085) : side * 0.012
         let x = max(unit * 2, size.width * 0.035)
         var y = size.height - max(unit * 2, size.height * 0.05) - fs * 2 * 6.4
-        let c = RGB(hex: "BFD0F0")
+        let c = ink.mix(th.base, 0.2)
         var items: [(String, (inout GraphicsContext, CGPoint, Double) -> Void)] = [
             ("CORE  ·  the models' shared intelligence", { g, p, r in
                 g.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)),
-                       with: .radialGradient(Gradient(colors: [.white.opacity(0.9), .white.opacity(0)]), center: p, startRadius: 0, endRadius: r)) }),
+                       with: .radialGradient(Gradient(colors: [ink.color(0.9), ink.color(0)]), center: p, startRadius: 0, endRadius: r)) }),
             ("MODEL  ·  lit while an agent uses it", { g, p, r in
-                g.fill(Path(ellipseIn: CGRect(x: p.x - r * 0.5, y: p.y - r * 0.5, width: r, height: r)), with: .color(ModelFamily.claude.color)) }),
+                g.fill(Path(ellipseIn: CGRect(x: p.x - r * 0.5, y: p.y - r * 0.5, width: r, height: r)), with: .color(tint(.claude).color())) }),
             ("HARNESS  ·  the app an agent runs in", { g, p, r in
                 var hex = Path()
                 for i in 0..<6 { let a = Double(i) / 6 * 2 * .pi; let q = CGPoint(x: p.x + cos(a) * r * 0.7, y: p.y + sin(a) * r * 0.7); i == 0 ? hex.move(to: q) : hex.addLine(to: q) }
                 hex.closeSubpath()
-                g.stroke(hex, with: .color(.white.opacity(0.8)), lineWidth: 1) }),
+                g.stroke(hex, with: .color(ink.color(0.8)), lineWidth: 1) }),
             ("SESSION  ·  one conversation, and what it is doing", { g, p, r in
                 var d = Path()
                 d.move(to: CGPoint(x: p.x, y: p.y - r * 0.6)); d.addLine(to: CGPoint(x: p.x + r * 0.42, y: p.y))
                 d.addLine(to: CGPoint(x: p.x, y: p.y + r * 0.6)); d.addLine(to: CGPoint(x: p.x - r * 0.42, y: p.y)); d.closeSubpath()
-                g.fill(d, with: .color(ModelFamily.chatgpt.color)) }),
+                g.fill(d, with: .color(tint(.chatgpt).color())) }),
             ("LIGHT  ·  work flowing from session to model", { g, p, r in
                 var l = Path(); l.move(to: CGPoint(x: p.x - r, y: p.y)); l.addLine(to: CGPoint(x: p.x + r, y: p.y))
-                g.stroke(l, with: .color(ModelFamily.gemini.color), lineWidth: 1.4)
+                g.stroke(l, with: .color(tint(.gemini).color()), lineWidth: 1.4)
                 g.fill(Path(ellipseIn: CGRect(x: p.x - 2, y: p.y - 2, width: 4, height: 4)), with: .color(.white)) }),
         ]
         if let sky = input.sky {
             items.append(("STAR  ·  a note in \(sky.name), \(sky.total.formatted()) in all; fresh ones flare", { g, p, r in
-                g.fill(Path(ellipseIn: CGRect(x: p.x - 1.5, y: p.y - 1.5, width: 3, height: 3)), with: .color(.white.opacity(0.9)))
+                g.fill(Path(ellipseIn: CGRect(x: p.x - 1.5, y: p.y - 1.5, width: 3, height: 3)), with: .color(ink.color(0.9)))
                 var l = Path(); l.move(to: CGPoint(x: p.x - r, y: p.y + r * 0.5)); l.addLine(to: p)
-                g.stroke(l, with: .color(.white.opacity(0.3)), lineWidth: 0.7) }))
+                g.stroke(l, with: .color(ink.color(0.3)), lineWidth: 0.7) }))
         }
         for (text, glyph) in items {
             var g = gc
             g.opacity = 0.75 * alpha
             glyph(&g, CGPoint(x: x + fs * 0.7, y: y), fs * 0.75)
             let parts = text.components(separatedBy: "  ·  ")
-            let line = Text(parts[0]).font(.system(size: fs * 0.82, weight: .semibold)).tracking(fs * 0.18).foregroundColor(c.color(0.6 * alpha))
-                + Text("   " + (parts.count > 1 ? parts[1] : "")).font(.system(size: fs * 0.9)).foregroundColor(c.color(0.38 * alpha))
+            let line = Text(parts[0]).font(sys(fs * 0.82, weight: .semibold)).tracking(fs * 0.18).foregroundColor(c.color(0.6 * alpha))
+                + Text("   " + (parts.count > 1 ? parts[1] : "")).font(sys(fs * 0.9)).foregroundColor(c.color(0.38 * alpha))
             gc.draw(line, at: CGPoint(x: x + fs * 2, y: y), anchor: .leading)
             y += fs * 2
         }
