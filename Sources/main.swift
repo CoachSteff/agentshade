@@ -57,20 +57,25 @@ if let out = value("--render") {
         if let font = value("--font") { settings.textStyle = .font; settings.scriptFont = font }
         let input = SceneInput(sessions: sessions, settings: settings, busySince: Date().addingTimeInterval(-754),
                                lastFinished: nil, shownAt: nil,
-                               sky: settings.vaultStars ? (settings.vaultPath ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) } : nil)
+                               sky: settings.vaultStars ? (value("--vault") ?? settings.vaultPath ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) } : nil)
         writePNG(SceneView(input: input, fixedDate: Date()).frame(width: size[0], height: size[1]), to: out)
         exit(0)
     }
 }
 
-// `Agentshade --explore out.png session:…|harness:craftAgents|model:claude|core` draws the overlay with sample agents and that selection.
-if let out = value("--explore"), let sel = value(out) ?? args.last {
+// `Agentshade --explore out.png --select session:…|harness:craftAgents|model:claude|core|group:1` draws the overlay with sample agents and that selection.
+if let out = value("--explore"), let sel = value("--select") {
     MainActor.assumeIsolated {
         let state = ShadeState()
         state.persist = false
+        state.settings.theme = value("--theme").flatMap(ThemeID.init(rawValue:)) ?? .space
+        state.settings.textStyle = .readable
+        state.settings.demo = false
         let monitor = AgentMonitor()
         monitor.demo = true
-        let view = OverlayRoot(state: state, monitor: monitor, vault: VaultMonitor(), selection: sel, leave: {})
+        let vault = VaultMonitor()
+        vault.sky = (value("--vault") ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) }
+        let view = OverlayRoot(state: state, monitor: monitor, vault: vault, selection: sel, leave: {})
         writePNG(view.frame(width: 1800, height: 1125), to: out)
         exit(0)
     }

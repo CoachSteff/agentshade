@@ -1,0 +1,68 @@
+# How Agentshade works
+
+A short map of the code for anyone changing it. Everything lives in `Sources/`; `build.sh` compiles it with `swiftc` into an app bundle, with no Xcode project and no packages.
+
+| File | What it holds |
+|---|---|
+| `main.swift` | Command line test aids (`--scan`, `--render`, `--explore`, …), the app icon, and the app start |
+| `App.swift` | `AppDelegate`: menu bar item, when to show and hide the overlay, overlay windows, notifications |
+| `Agents.swift` | `TranscriptScanner` and `AgentMonitor`: which agents work, with which model, where |
+| `Vault.swift` | `VaultReader` and `VaultMonitor`: a Markdown vault turned into a star map |
+| `Scene.swift` | `SceneView` and `SceneRenderer`: everything drawn on the overlay |
+| `Theme.swift` | The six themes: colours, background layer, particle motion, path style, typeface |
+| `Explore.swift` | `OverlayRoot` (hover, click, Return button) and `DetailPanel` |
+| `Quiet.swift` | `QuietDetector`: calls, video and presentations, calendar meetings, quiet hours |
+| `HotKey.swift` | The ⌃⌥⌘A shortcut through Carbon, mapped to the current keyboard layout |
+| `Settings.swift` | `ShadeSettings` (saved), `ShadeState` (live), text styles, colour helpers |
+| `SettingsView.swift` | The Settings window: Overlay, Quiet Times, Notifications, Look, Agents, General |
+
+## Knowing when agents work
+
+`TranscriptScanner.scan` runs every two seconds on a background queue and takes about 70 ms on a busy Mac. It lists transcript files changed in the last ten minutes and reads only the tail of each, cached by modification date.
+
+- **A session is working** when its transcript is still being written and its turn has not ended. Claude Code marks the end of a turn (`stop_reason: end_turn`, a `stop_hook_summary` line), Codex writes `task_complete`, Craft Agents ends on an assistant message without a tool. A mid-turn agent that falls silent still counts as working for a while (*Settings › Agents*), because long builds and tests write nothing.
+- **Harness.** Claude Code, Craft Agents and Yab all write to `~/.claude/projects`; the `entrypoint` field (`cli` and `claude-desktop` against `sdk-ts`) and the folder name tell them apart. Craft Agents also keeps its own `session.jsonl`, whose first line holds the model, the connection and `sdkSessionId`; the two are merged on that id, so a Craft session shows once with Craft's name and the SDK transcript's live activity.
+- **Model family** comes from the model name (`ModelFamily.classify`), with an Ollama or LM Studio connection counting as local.
+- `AgentMonitor` publishes the list on the main actor, keeps when each session started its current stretch (`workingSince`), and reports sessions that stop (`onFinished`) for notifications.
+
+## When the overlay appears
+
+`AppDelegate.evaluate` runs every second (five times a second while the overlay is up).
+
+- **Idle time** comes from `CGEventSource.secondsSinceLastEventType`, which needs no permission.
+- **Shows by itself** when agents have worked at least the minimum time, you have been away long enough, nothing is paused, and `QuietDetector` finds no reason for quiet. *As soon as an agent starts* follows the same rules.
+- **Quiet**: the microphone through CoreAudio (`DeviceIsRunningSomewhere`), the camera through CoreMediaIO, video and presentations through power assertions (`IOPMCopyAssertionsByProcess`) held by apps with a Dock icon, calendar events through EventKit. Agent apps and background tools such as `caffeinate` are ignored, because agents often keep the display awake themselves.
+- **Windows.** One borderless `OverlayWindow` per display at screen-saver level, fading in over 0.9 s. A local event monitor handles input: Esc always returns; in Explore mode other keys are swallowed (⌘ shortcuts pass, so copying works) and the mouse reaches the scene; otherwise any input returns.
+- **The shortcut** is registered with `RegisterEventHotKey`, which needs no Accessibility permission. `HotKey.keyCode(for:)` finds the physical key that types A in the current layout with `UCKeyTranslate`, so it works on AZERTY too.
+
+## The scene
+
+`SceneView` drives a `Canvas` from a `TimelineView` at 30 or 60 fps; `SceneRenderer.draw` paints one frame. `SceneMemory` carries what must survive between frames: smoothed session positions and fades, the rotation phase, and the clickable spots of the last frame.
+
+Drawing order, back to front:
+
+1. **Backdrop** in the theme's base colour, with three slow nebulae.
+2. **Theme layer**: parchment edges, sunbeams, the light grid floor, light shafts or aurora curtains (`themeLayer`).
+3. **Night sky**: the vault's stars, constellation lines and labels, or decorative stars (`vaultSky`, `stars`). Thousands of notes are batched into a few dozen paths by group, twinkle phase and brightness.
+4. **Motes**: orbiting dust, rising embers or bubbles, wandering fireflies, falling snow or data.
+5. **Rings**: models, harnesses and sessions, each with a sweeping lit arc and its name written along it; the outer dial with curved telemetry text.
+6. **Light paths** from session to harness to model to core, as spirals, circuit traces or vines, with pulses flowing inward.
+7. **The core**: 900 stars packed towards the middle of a turning sphere, flaring faster the more agents work.
+8. **Nodes** and their labels, then the selection and hover rings.
+9. **Words**: headline, counts, hint, clock, legend; then vignette and film grain.
+
+Rings turn the same way at slightly different speeds, so the paths drift instead of tangling. Sessions are grouped in the harness ring's order, so each group starts beside its harness, and glide to new places when sessions come and go.
+
+**Explore.** Each frame records its clickable spots in `SceneMemory.targets`. `OverlayRoot` hit-tests hover and clicks against them and passes the result back as `selection` and `hover`; the renderer dims everything outside the chosen chain. `DetailPanel` is ordinary SwiftUI on top of the canvas, so its text can be selected.
+
+**Text styles** run through `TextStyle.write`: Braille, Runes and Ogham are letter-for-letter Unicode transliterations (Apple Braille and Apple Symbols cover them on every Mac); an installed font is drawn as is. The clock, the legend and the way back always stay readable.
+
+**Performance.** The full-screen overlay costs about a quarter of one core at 30 fps on Apple silicon, and only while it is up. Glows are radial gradients rather than blur filters, and the many small shapes are batched into few paths. `drawingGroup` did not help, so it is not used.
+
+## The night sky
+
+`VaultReader.read` walks the vault (skipping hidden folders, templates, handovers and scripts) and groups notes by top folder; a folder holding only subfolders splits into them. The biggest group becomes the Milky Way when it holds at least 200 notes and 40% of the vault. Other groups get fixed spots clear of the band, the clock and the legend, newest notes nearest their heart. Constellation lines are the relative Markdown links between notes of the same group, cached per file. `VaultMonitor` rereads it every 30 seconds.
+
+## Testing without a screen recording
+
+`--render` and `--explore` draw frames through `ImageRenderer` with sample agents, `-snapshotSettings` saves a Settings pane, `--scan`, `--quiet` and `--hotkey` print what the app sees. All are listed in the README.

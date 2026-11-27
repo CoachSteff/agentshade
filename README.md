@@ -1,63 +1,148 @@
 # Agentshade
 
-Agentshade is a screen shade for macOS that appears while your AI agents work. When you step away, it covers every display with a slowly turning, glowing map of what is running: a brain at the centre, then a ring of models (Claude, ChatGPT, Gemini, Mistral, local), a ring of harnesses (Claude Code, Codex, Craft Agents, Antigravity and more) and an outer ring of live sessions, each with what it is doing right now. Light pulses flow from every session through its harness and model into the brain.
+Agentshade is a screen shade for macOS that appears while your AI agents work. Step away from your Mac and it covers every display with a slowly turning, glowing map of everything that is running: a dense star cluster at the centre, a ring of models around it, a ring of harnesses around that, and an outer ring of live sessions, each saying what it is doing right now. Light flows from every session through its harness and model into the core.
 
-By default you can explore it: hover and click a session, harness, model, the core or a constellation, and its whole chain lights up while a panel shows the details, which you can select and copy, with buttons to open the app, the project folder or the transcript. Esc, the Return button or ⌃⌥⌘A takes you back. Key presses on the overlay go nowhere, so nothing reaches your agents by accident. If you prefer it to vanish at the first touch of mouse or keyboard, choose that under Overlay.
+It knows by itself when Claude Code, Codex, Craft Agents, Antigravity and others are at work, so there is nothing to start or stop.
 
-The shortcut follows your keyboard layout: on AZERTY it is the key labelled A, not the one where QWERTY has it.
+![Agentshade in the Deep Space theme](docs/images/space.jpg)
 
-## The night sky
+| Elder Lore, with runes | Neon Grid |
+|---|---|
+| ![Elder Lore theme with runic lettering](docs/images/lore.jpg) | ![Neon Grid theme](docs/images/grid.jpg) |
+| **Living Forest** | **Deep Ocean** |
+| ![Living Forest theme](docs/images/forest.jpg) | ![Deep Ocean theme](docs/images/ocean.jpg) |
+| **Northern Lights** | **Exploring: one harness selected** |
+| ![Northern Lights theme](docs/images/aurora.jpg) | ![The overlay with Craft Agents selected and its detail panel open](docs/images/explore.jpg) |
 
-Behind the rings, every note in your Markdown vault is a star (LeftBrain at `~/Developer/LeftBrain` by default, or any Obsidian vault). Each folder is a constellation whose lines are the real links between its notes. The biggest folder, a log, becomes a Milky Way running from oldest at the lower left to newest at the upper right. Notes written in the last quarter hour flare up, so you can watch memory being written while agents work. Only folder names appear, never note titles. A legend in the lower left explains every shape.
+The screenshots use sample agents and a made-up notes vault.
 
-## How it knows agents are working
+## What it does
 
-Every harness writes a transcript while it works. Agentshade checks them every two seconds: a transcript that is still growing, and whose turn has not ended, is an agent at work. It reads the model, the project and the current tool from the same files. No hooks, no plug-ins, no permissions.
+- **Knows when agents work.** It reads the transcripts each harness writes while it works. A transcript that is still growing, and whose turn has not ended, is an agent at work. The same files say which model it uses, which project it is in and which tool it is running. No hooks, no plug-ins, no permissions.
+- **Shows the whole picture.** Five model families (Claude, ChatGPT, Gemini, Mistral, local models), the harnesses that drive them, and every session from the last ten minutes. Finished sessions fade from the outer ring; a harness can connect to several models, as Craft Agents often does.
+- **Lets you explore.** Hover and click a session, harness, model, the core or a constellation: its chain lights up and a panel shows the details, which you can select and copy, with buttons to open the app, the project folder or the transcript.
+- **Draws your notes as the night sky.** Every note in a Markdown vault, such as an Obsidian vault, is a star. Each folder is a constellation whose lines are the real links between its notes; the biggest folder becomes a Milky Way from oldest to newest. Notes written in the last quarter hour flare up, so you can watch memory being written while agents work.
+- **Six themes.** Deep Space, Elder Lore, Living Forest, Neon Grid, Deep Ocean and Northern Lights, each with its own colours, background light, particles, path style and lettering.
+- **Hides names in plain sight.** Write project, harness and model names in Braille, Runes, Ogham or any font you install (Aurebesh, Tengwar, pIqaD and the like), so the screen keeps its look while passers-by cannot read your work.
+- **Stays out of the way.** It never appears by itself during a call, while a video plays or a presentation runs, during calendar meetings or in quiet hours, and it can wait for longer runs only. It tells you with a notification when your agents finish.
 
-| Harness | Where it looks |
+It runs as a small menu bar app. While the overlay is up, key presses go nowhere, so nothing reaches your agents by accident.
+
+## Requirements
+
+- macOS 15 Sequoia or later, on Apple silicon
+- Xcode command line tools to build it (`xcode-select --install`)
+
+## Install
+
+```bash
+git clone https://github.com/CoachSteff/agentshade.git
+```
+
+```bash
+cd agentshade && ./build.sh install
+```
+
+`build.sh` compiles the app into `build/Agentshade.app`. With `install` it also copies it to `~/Applications` and starts it. There are no dependencies to download.
+
+To start it with your Mac, open Settings › General and turn on **Open at login**.
+
+## Using it
+
+The brain in the menu bar fills in while agents work. Its menu lists the sessions at work, says when something is keeping the overlay away, and has:
+
+- **Show Overlay Now**, also **⌃⌥⌘A** from anywhere. The shortcut follows your keyboard layout: on AZERTY it is the key labelled A.
+- **Show When I Step Away**
+- **Pause for 1 Hour**
+- **Demo Agents**: a handful of made-up sessions to show it off
+- **Settings…** (⌘,)
+
+If you use a menu bar manager such as Ice, Bartender or Thaw, the icon may start in its hidden section; drag it out once and it stays. Opening Agentshade again from Applications always brings up Settings.
+
+On the overlay, hover and click to explore. **Esc**, the **Return to work** button or **⌃⌥⌘A** takes you back.
+
+### Settings
+
+The live preview at the top shows every change as you make it, with your real agents or sample ones.
+
+**Overlay**
+- *When it appears*: after you have been away for a while (2 minutes by default), and optionally as soon as an agent starts. *Only for work that runs at least* keeps a quick question from bringing it up. *Once I dismiss it, stay away until the agents finish* is there for when you want to watch.
+- *When the agents finish*: keep showing, marked done with the time, or fade out.
+- *Screens and coming back*: every display or only the main one; explore with mouse and keyboard, or return at the first touch.
+
+**Quiet Times**
+- Never appear by itself while you are on a call (microphone or camera in use), while an app plays video or presents (apps keeping the display awake, apart from agent apps and background tools), during calendar meetings (asks for calendar access once), or between set hours. *Right now* says what is keeping it away.
+
+**Notifications**
+- A notification for each session as it stops, or one when all are done, with an optional chime, optionally only when you are away. A session that ends its turn is *done*; one that falls silent *may be waiting for you*. Runs under 15 seconds are never announced.
+
+**Look**
+- *Theme*: six worlds, each shown as a preview.
+- *Night sky*: notes from a vault, or decorative stars. Only folder names are shown, never note titles.
+- *Backdrop*: deep space or frosted glass, with *Darkness*.
+- *Feel*: rotation, glow, particles and film grain.
+- *Details*: names on the rings, what each session is doing, clock and date, the legend, the text style (Readable, Braille, Runes, Ogham or an installed font) and the frame rate.
+
+**Agents**
+- Turn harnesses on or off, see every session from the last ten minutes, and set how long a quiet agent still counts as working (long builds can keep an agent silent mid-turn).
+
+**General**
+- Open at login, menu bar icon, reset.
+
+### Where it looks
+
+| Harness | Transcripts |
 |---|---|
 | Claude Code | `~/.claude/projects` |
 | Codex | `~/.codex/sessions` |
 | Craft Agents | `~/.craft-agent/workspaces/*/sessions` |
 | Antigravity | `~/.gemini/antigravity/conversations` |
 | Gemini CLI | `~/.gemini/tmp` |
-| Yab, other Agent SDK apps | `~/.claude/projects` |
+| Yab, other Claude Agent SDK apps | `~/.claude/projects` |
 
-## Install
+Antigravity and Gemini CLI store their conversations in formats that only show *that* they are busy, not the model or the tool.
 
-```bash
-./build.sh install
-```
+The night sky reads `~/Developer/LeftBrain` when it exists; choose any other folder of Markdown notes under Look › Night sky.
 
-Builds `build/Agentshade.app` with `swiftc` (no Xcode project, no packages), copies it to `~/Applications` and starts it. Requires macOS 15 on Apple silicon.
+## Privacy
 
-## Using it
-
-The brain in the menu bar fills in while agents work. Its menu lists them, and has **Show Overlay Now** (also ⌃⌥⌘A from anywhere), **Show When I Step Away**, **Pause for 1 Hour** and **Demo Agents**.
-
-Settings, with a live preview on top:
-
-- **Overlay**: show after you have been away for a while (2 minutes by default), or as soon as an agent starts; optionally only for work that runs longer than a minimum, and optionally stay away after you dismiss it until the agents finish; what happens when the agents finish; every display or just the main one.
-- **Quiet Times**: never appear by itself during a call (microphone or camera in use), while an app plays video or presents, during calendar meetings, or between set hours. A live line says what is keeping it away right now.
-- **Notifications**: a macOS notification and chime when each session stops, or once when all are done; optionally only when you are away. A session that ends its turn is done; one that falls silent may be waiting for you.
-- **Look**: six themes (Deep Space, Elder Lore, Living Forest, Neon Grid, Deep Ocean, Northern Lights), each with its own colours, background light, particles, path style and lettering; names and status in Braille, Runes (Elder Futhark), Ogham, or any installed font such as Aurebesh, Tengwar Annatar or pIqaD, night sky from your vault or decorative stars, deep space or frosted glass, rotation, glow, particles, film grain, labels, clock, frame rate.
-- **Agents**: which harnesses to watch, every session seen in the last ten minutes, and how long a silent agent still counts as working.
-- **General**: open at login, menu bar icon.
+Everything stays on your Mac. Agentshade only reads: transcripts, your notes vault (names, dates and links, never shown as text), and, if you turn them on, your calendar and whether the microphone or camera is in use. It sends nothing anywhere and has no network code.
 
 ## Command line
 
+The app binary doubles as a test tool:
+
 ```bash
 build/Agentshade.app/Contents/MacOS/Agentshade --scan
-build/Agentshade.app/Contents/MacOS/Agentshade --quiet
-build/Agentshade.app/Contents/MacOS/Agentshade --hotkey
-build/Agentshade.app/Contents/MacOS/Agentshade --explore out.png harness:craftAgents
-build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600 [--live]
-build/Agentshade.app/Contents/MacOS/Agentshade -snapshotSettings out.png -settingsPane agents
-build/Agentshade.app/Contents/MacOS/Agentshade --icon Resources/icon-1024.png
 ```
 
-`--scan` prints the sessions it sees, `--quiet` whether anything would keep the overlay away right now. `--render` also takes `--theme lore|forest|grid|ocean|aurora`, `--text braille|runes|ogham` or `--font "Family Name"`. `--render` draws one frame with sample agents (or the real ones with `--live`).
+```bash
+build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600 --theme lore --text runes
+```
+
+| Option | Effect |
+|---|---|
+| `--scan` | Prints the sessions it sees right now |
+| `--quiet` | Says whether anything would keep the overlay away right now |
+| `--hotkey` | Prints which physical key the shortcut uses on this keyboard |
+| `--render out.png` | Draws one frame with sample agents; add `--live` for real ones, `--size WxH`, `--theme space\|lore\|forest\|grid\|ocean\|aurora`, `--text readable\|braille\|runes\|ogham`, `--font "Family"`, `--vault /path` |
+| `--explore out.png --select harness:codex` | Draws the overlay with something selected and its panel open (`session:…`, `harness:…`, `model:claude`, `core`, `group:0`) |
+| `--icon out.png` | Draws the app icon at 1024 px |
+| `-snapshotSettings out.png -settingsPane look` | Saves a picture of a Settings pane and quits |
+| `-showOverlay YES` | Starts with the overlay up |
+
+## Building and changing it
+
+The code is plain Swift and SwiftUI with no packages, built by `swiftc` from `build.sh`. The version number lives in `build.sh`. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit together, and [CHANGELOG.md](CHANGELOG.md) for what changed.
+
+Settings are stored in the user defaults domain `io.github.coachsteff.agentshade`.
 
 ## Licence
 
-GNU General Public License, version 3 or later. Made by Steff Vanhaverbeke.
+Agentshade is copyleft free software, released under the **GNU General Public License, version 3 or later**. You may use, study, share and change it, as long as anything you distribute stays under the same licence and keeps its source open. See [LICENSE](LICENSE).
+
+Model, harness and app names are used only to say what Agentshade recognises; they belong to their owners. The themes are original artwork inspired by genres, not by any particular film or game.
+
+## Author
+
+Made by Steff Vanhaverbeke, alongside [Dayshade](https://github.com/CoachSteff/dayshade).

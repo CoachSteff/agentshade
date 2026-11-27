@@ -308,6 +308,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             Made by Steff Vanhaverbeke.
 
             Free software under the GNU General Public License, version 3 or later.
+
+            Source code: github.com/CoachSteff/agentshade
             """, attributes: [.font: body, .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: para])
         NSApp.activate()
         NSApp.orderFrontStandardAboutPanel(options: [.credits: credits, .applicationName: "Agentshade"])

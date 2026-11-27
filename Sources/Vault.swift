@@ -169,7 +169,7 @@ final class VaultReader: @unchecked Sendable {
 
 @MainActor @Observable
 final class VaultMonitor {
-    private(set) var sky: Sky?
+    var sky: Sky?
     var path: String? { didSet { if path != oldValue { refresh() } } }
     private let reader = VaultReader()
     private let queue = DispatchQueue(label: "agentshade.vault", qos: .utility)
