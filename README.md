@@ -38,7 +38,7 @@ Settings, with a live preview on top:
 - **Overlay**: show after you have been away for a while (2 minutes by default), or as soon as an agent starts; optionally only for work that runs longer than a minimum, and optionally stay away after you dismiss it until the agents finish; what happens when the agents finish; every display or just the main one.
 - **Quiet Times**: never appear by itself during a call (microphone or camera in use), while an app plays video or presents, during calendar meetings, or between set hours. A live line says what is keeping it away right now.
 - **Notifications**: a macOS notification and chime when each session stops, or once when all are done; optionally only when you are away. A session that ends its turn is done; one that falls silent may be waiting for you.
-- **Look**: Braille instead of readable text for names and status, night sky from your vault or decorative stars, deep space or frosted glass, rotation, glow, particles, film grain, labels, clock, frame rate.
+- **Look**: names and status in Braille, Runes (Elder Futhark), Ogham, or any installed font such as Aurebesh, Tengwar Annatar or pIqaD, night sky from your vault or decorative stars, deep space or frosted glass, rotation, glow, particles, film grain, labels, clock, frame rate.
 - **Agents**: which harnesses to watch, every session seen in the last ten minutes, and how long a silent agent still counts as working.
 - **General**: open at login, menu bar icon.
 
@@ -52,7 +52,7 @@ build/Agentshade.app/Contents/MacOS/Agentshade -snapshotSettings out.png -settin
 build/Agentshade.app/Contents/MacOS/Agentshade --icon Resources/icon-1024.png
 ```
 
-`--scan` prints the sessions it sees, `--quiet` whether anything would keep the overlay away right now. `--render` takes `--braille` too. `--render` draws one frame with sample agents (or the real ones with `--live`).
+`--scan` prints the sessions it sees, `--quiet` whether anything would keep the overlay away right now. `--render` also takes `--text braille|runes|ogham` or `--font "Family Name"`. `--render` draws one frame with sample agents (or the real ones with `--live`).
 
 ## Licence
 

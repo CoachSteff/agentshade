@@ -27,12 +27,53 @@ enum NotifyMode: String, Codable, CaseIterable, Identifiable {
 }
 
 enum TextStyle: String, Codable, CaseIterable, Identifiable {
-    case readable, braille
+    case readable, braille, runes, ogham, font
     var id: String { rawValue }
-    var label: String { self == .readable ? "Readable" : "Braille" }
+    var label: String {
+        switch self {
+        case .readable: "Readable"
+        case .braille: "Braille"
+        case .runes: "Runes"
+        case .ogham: "Ogham"
+        case .font: "Installed font"
+        }
+    }
+    /// How a style writes the given words (an installed font draws them itself).
+    func write(_ text: String) -> String {
+        switch self {
+        case .readable, .font: text
+        case .braille: text.braille
+        case .runes: text.transliterated(Self.runeTable, space: " ", dot: "\u{16EB}")
+        case .ogham: text.transliterated(Self.oghamTable, space: "\u{1680}", dot: "\u{1680}")
+        }
+    }
+
+    // Elder Futhark, letter for letter. Apple Symbols has the glyphs on every Mac.
+    static let runeTable: [Character: String] = [
+        "a": "ᚨ", "b": "ᛒ", "c": "ᚲ", "d": "ᛞ", "e": "ᛖ", "f": "ᚠ", "g": "ᚷ", "h": "ᚺ", "i": "ᛁ", "j": "ᛃ", "k": "ᚲ", "l": "ᛚ", "m": "ᛗ",
+        "n": "ᚾ", "o": "ᛟ", "p": "ᛈ", "q": "ᚲ", "r": "ᚱ", "s": "ᛊ", "t": "ᛏ", "u": "ᚢ", "v": "ᚹ", "w": "ᚹ", "x": "ᚲᛊ", "y": "ᛃ", "z": "ᛉ",
+    ]
+    // Ogham, the old Irish stroke alphabet.
+    static let oghamTable: [Character: String] = [
+        "a": "ᚐ", "b": "ᚁ", "c": "ᚉ", "d": "ᚇ", "e": "ᚓ", "f": "ᚃ", "g": "ᚌ", "h": "ᚆ", "i": "ᚔ", "j": "ᚔ", "k": "ᚉ", "l": "ᚂ", "m": "ᚋ",
+        "n": "ᚅ", "o": "ᚑ", "p": "ᚚ", "q": "ᚊ", "r": "ᚏ", "s": "ᚄ", "t": "ᚈ", "u": "ᚒ", "v": "ᚃ", "w": "ᚃ", "x": "ᚉᚄ", "y": "ᚔ", "z": "ᚎ",
+    ]
 }
 
 extension String {
+    /// Letters through a table; digits go through it as a-j, so counts hide too.
+    func transliterated(_ table: [Character: String], space: String, dot: String) -> String {
+        let digits: [Character: Character] = ["1": "a", "2": "b", "3": "c", "4": "d", "5": "e", "6": "f", "7": "g", "8": "h", "9": "i", "0": "j"]
+        var out = ""
+        for ch in lowercased() {
+            if let v = table[digits[ch] ?? ch] { out += v }
+            else if ch == " " { out += space }
+            else if ch == "\n" { out.append(ch) }
+            else if ch == "·" || ch == "." || ch == ":" || ch == "-" { out += dot }
+        }
+        return out
+    }
+
     /// Grade 1 Braille, letter by letter: the overlay keeps its look while names stay unreadable at a glance.
     var braille: String {
         let letters: [Character: UInt32] = [
@@ -104,6 +145,7 @@ struct ShadeSettings: Codable, Equatable {
     var showClock = true
     var showLegend = true
     var textStyle = TextStyle.readable
+    var scriptFont = ""
     var vaultStars = true
     var vaultPath: String? = nil
     var frameRate = FrameRate.fps30

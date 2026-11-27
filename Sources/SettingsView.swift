@@ -404,18 +404,55 @@ struct LookPane: View {
                 .disabled(!state.settings.showLabels)
             Toggle("Clock and date", isOn: $state.settings.showClock)
             Toggle("Legend explaining the shapes", isOn: $state.settings.showLegend)
-            Picker("Text", selection: $state.settings.textStyle) {
-                Text("Readable").tag(TextStyle.readable)
-                Text("Braille ⠃⠗⠁⠊⠇⠇⠑").tag(TextStyle.braille)
-            }
-            .pickerStyle(.segmented)
-            Text("Braille keeps the look but hides project, harness and model names from anyone glancing at your screen. The clock, legend and the way back stay readable.")
-                .font(.callout).foregroundStyle(.secondary)
+            TextStyleCard(state: state)
             Picker("Frame rate", selection: $state.settings.frameRate) {
                 ForEach(FrameRate.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
             Text("The overlay only draws while it is on screen, and stops when the display sleeps.")
+                .font(.callout).foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// Readable text, a script that hides it in plain sight, or any installed font (Aurebesh, Tengwar, pIqaD…).
+struct TextStyleCard: View {
+    @Bindable var state: ShadeState
+    @State private var families = NSFontManager.shared.availableFontFamilies
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Picker("Text", selection: $state.settings.textStyle) {
+                ForEach(TextStyle.allCases) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            if state.settings.textStyle == .font {
+                HStack {
+                    Picker("Font", selection: $state.settings.scriptFont) {
+                        Text("Choose a font").tag("")
+                        ForEach(families, id: \.self) { Text($0).tag($0) }
+                    }
+                    Button("Font Book", systemImage: "textformat") {
+                        NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Font Book.app"))
+                    }
+                    Button("Refresh", systemImage: "arrow.clockwise") { families = NSFontManager.shared.availableFontFamilies }
+                        .labelStyle(.iconOnly)
+                }
+                Text("Install a fictional script in Font Book, then pick it here: Aurebesh (Star Wars), Tengwar Annatar (Elvish), Cirth Erebor (Dwarvish runes), pIqaD (Klingon), or a sci-fi face like Orbitron or Audiowide. Fonts that map their glyphs onto ordinary letters work best.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            // A sample in the chosen style, the way the overlay will write it.
+            let style = state.settings.textStyle
+            let sample = style.write("AGENTS AT WORK  ·  agentshade  ·  Claude Code")
+            Text(sample)
+                .font(style == .font && !state.settings.scriptFont.isEmpty ? .custom(state.settings.scriptFont, size: 17) : .system(size: 15, weight: .medium))
+                .tracking(1.5)
+                .foregroundStyle(.white.opacity(0.85))
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12).padding(.vertical, 10)
+                .background(Color(hex: "0A0D18"), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            Text("Anything but Readable hides project, harness and model names from anyone glancing at your screen. The clock, legend and the way back stay readable.")
                 .font(.callout).foregroundStyle(.secondary)
         }
     }

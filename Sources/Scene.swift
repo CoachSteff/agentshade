@@ -116,7 +116,13 @@ struct SceneRenderer {
     private var s: ShadeSettings { input.settings }
 
     /// Names, counts and status in Braille when chosen; the clock, legend and the way out stay readable.
-    private func b(_ text: String) -> String { s.textStyle == .braille ? text.braille : text }
+    private func b(_ text: String) -> String { s.textStyle.write(text) }
+
+    /// The face for those same words: the chosen installed font, or the system font.
+    private func face(_ size: Double, weight: Font.Weight = .regular) -> Font {
+        if s.textStyle == .font, !s.scriptFont.isEmpty { return .custom(s.scriptFont, size: size * 1.15) }
+        return .system(size: size, weight: weight)
+    }
 
     func draw(_ gc: inout GraphicsContext) {
         let t = date.timeIntervalSinceReferenceDate
@@ -356,9 +362,9 @@ struct SceneRenderer {
         guard s.showLabels else { return }
         for g in sky.groups {
             let p = g.band ? pos(g.x, g.y) : pos(g.x, g.y + g.radius + 0.03)
-            let text = Text(b(g.name)).font(.system(size: max(7, px * 9.5), weight: .semibold)).tracking(px * 2.6)
+            let text = Text(b(g.name)).font(face(max(7, px * 9.5), weight: .semibold)).tracking(px * 2.6)
                 .foregroundColor(RGB(hex: g.hex).color(0.42 * alpha))
-                + Text(b("  \(g.count)")).font(.system(size: max(7, px * 9.5), weight: .regular).monospacedDigit())
+                + Text(b("  \(g.count)")).font(face(max(7, px * 9.5), weight: .regular).monospacedDigit())
                 .foregroundColor(.white.opacity(0.24 * alpha))
             gc.draw(text, at: p, anchor: .center)
         }
@@ -437,7 +443,7 @@ struct SceneRenderer {
     /// Draws text along a circle, centred on angle `at`, reading clockwise.
     private func curvedText(_ gc: inout GraphicsContext, _ text: String, center: CGPoint, radius: Double, at: Double, size: Double,
                             color: Color, tracking: Double, maxArc: Double = .pi) {
-        let font = Font.system(size: size, weight: .semibold, design: .default)
+        let font = face(size, weight: .semibold)
         let glyphs = text.map { ch -> (GraphicsContext.ResolvedText, Double) in
             let r = gc.resolve(Text(String(ch)).font(font).foregroundColor(color))
             return (r, r.measure(in: CGSize(width: 200, height: 200)).width + tracking)
@@ -575,9 +581,9 @@ struct SceneRenderer {
         let dir = CGPoint(x: cos(angle), y: sin(angle))
         let anchor = UnitPoint(x: 0.5 - dir.x * 0.5, y: 0.5 - dir.y * 0.5)
         let pos = CGPoint(x: p.x + dir.x * offset, y: p.y + dir.y * offset)
-        var title = Text(b(text.uppercased())).font(.system(size: size, weight: .semibold)).tracking(size * 0.16).foregroundColor(color)
+        var title = Text(b(text.uppercased())).font(face(size, weight: .semibold)).tracking(size * 0.16).foregroundColor(color)
         if let sub, s.showActivity {
-            title = title + Text("\n" + b(sub)).font(.system(size: size * 0.86, weight: .regular)).foregroundColor(subColor)
+            title = title + Text("\n" + b(sub)).font(face(size * 0.86, weight: .regular)).foregroundColor(subColor)
         }
         let resolved = gc.resolve(title)
         gc.draw(resolved, at: pos, anchor: anchor)
@@ -679,9 +685,9 @@ struct SceneRenderer {
         }
         let side = min(size.width, size.height)
         let big = side > 700 ? max(13, side * 0.018) : side * 0.02
-        gc.draw(Text(b(headline)).font(.system(size: big, weight: .light)).tracking(big * 0.55).foregroundColor(.white.opacity(0.88 * alpha)),
+        gc.draw(Text(b(headline)).font(face(big, weight: .light)).tracking(big * 0.55).foregroundColor(.white.opacity(0.88 * alpha)),
                 at: CGPoint(x: size.width / 2, y: bottom - big * 2.1), anchor: .center)
-        gc.draw(Text(b(detail)).font(.system(size: big * 0.62, weight: .regular).monospacedDigit()).tracking(big * 0.06)
+        gc.draw(Text(b(detail)).font(face(big * 0.62, weight: .regular).monospacedDigit()).tracking(big * 0.06)
                     .foregroundColor(.white.opacity(0.5 * alpha)),
                 at: CGPoint(x: size.width / 2, y: bottom - big * 0.6), anchor: .center)
         if input.showHint {

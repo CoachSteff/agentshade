@@ -46,7 +46,8 @@ if let out = value("--render") {
         let sessions = args.contains("--live") ? TranscriptScanner().scan(recent: 600, silence: 120) : AgentMonitor.demoSessions()
         var settings = ShadeSettings.load()
         settings.demo = false
-        if args.contains("--braille") { settings.textStyle = .braille }
+        if let style = value("--text").flatMap(TextStyle.init(rawValue:)) { settings.textStyle = style }
+        if let font = value("--font") { settings.textStyle = .font; settings.scriptFont = font }
         let input = SceneInput(sessions: sessions, settings: settings, busySince: Date().addingTimeInterval(-754),
                                lastFinished: nil, shownAt: nil,
                                sky: settings.vaultStars ? (settings.vaultPath ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) } : nil)
