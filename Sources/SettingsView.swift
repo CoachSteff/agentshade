@@ -26,6 +26,7 @@ enum Pane: String, CaseIterable, Identifiable {
 struct SettingsView: View {
     @Bindable var state: ShadeState
     let monitor: AgentMonitor
+    let vault: VaultMonitor
     var preview: () -> Void
 
     @State private var pane: Pane = Pane(rawValue: UserDefaults.standard.string(forKey: "settingsPane") ?? "") ?? .overlay
@@ -49,7 +50,7 @@ struct SettingsView: View {
         } detail: {
             VStack(spacing: 0) {
                 // Pinned above the scrolling cards, so it stays in view while you edit further down.
-                PreviewCard(state: state, monitor: monitor, fullScreen: preview)
+                PreviewCard(state: state, monitor: monitor, vault: vault, fullScreen: preview)
                     .frame(height: 230)
                     .padding(.horizontal, 24).padding(.vertical, 16)
                 Divider()
@@ -57,7 +58,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 18) {
                         switch pane {
                         case .overlay: OverlayPane(state: state, preview: preview)
-                        case .look: LookPane(state: state)
+                        case .look: LookPane(state: state, vault: vault)
                         case .agents: AgentsPane(state: state, monitor: monitor)
                         case .general: GeneralPane(state: state)
                         }
@@ -153,6 +154,7 @@ func seconds(_ v: Double) -> String {
 struct PreviewCard: View {
     let state: ShadeState
     let monitor: AgentMonitor
+    let vault: VaultMonitor
     var fullScreen: () -> Void
 
     var body: some View {
@@ -162,7 +164,8 @@ struct PreviewCard: View {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         SceneView(input: SceneInput(sessions: sessions, settings: state.settings,
                                     busySince: live ? monitor.busySince : Date().addingTimeInterval(-754),
-                                    lastFinished: monitor.lastFinished, shownAt: nil, showHint: false),
+                                    lastFinished: monitor.lastFinished, shownAt: nil,
+                                    sky: state.settings.vaultStars ? vault.sky : nil, showHint: false),
                   maxFPS: 20)
             .aspectRatio(screen.width / max(1, screen.height), contentMode: .fit)
             .clipShape(shape)
@@ -197,9 +200,12 @@ struct OverlayPane: View {
     var body: some View {
         Card(title: "When it appears", caption: "Agentshade covers every screen while your agents work, so nothing gets clicked or typed by accident and passers-by see the brain, not your work.") {
             Toggle("When I step away while agents work", isOn: $state.settings.showWhenIdle)
-            SliderRow(title: "Step away after", value: $state.settings.idleDelay, range: 5...300, low: "5 s", high: "5 min", format: seconds)
+            SliderRow(title: "Step away after", value: $state.settings.awayDelay, range: 15...600, low: "15 s", high: "10 min", format: seconds)
                 .disabled(!state.settings.showWhenIdle)
             Toggle("As soon as an agent starts", isOn: $state.settings.showWhenAgentStarts)
+            Toggle("Once I dismiss it, stay away until the agents finish", isOn: $state.settings.quietAfterDismiss)
+            Text("Pause it for an hour from the menu bar when you want to watch your agents work.")
+                .font(.callout).foregroundStyle(.secondary)
             Toggle("Shortcut ⌃⌥⌘A shows or hides it", isOn: $state.settings.hotKey)
         }
 
@@ -217,7 +223,7 @@ struct OverlayPane: View {
 
         Card(title: "Screens and coming back") {
             Toggle("Cover every display", isOn: $state.settings.everyDisplay)
-            Text("Move the mouse or press any key to return. Key presses on the overlay go nowhere, so your agents never get stray input.")
+            Text("Move the mouse, click, scroll or press Esc to return. Key presses on the overlay go nowhere, so your agents never get stray input.")
                 .font(.callout).foregroundStyle(.secondary)
             Button("Preview Full Screen", systemImage: "play.fill", action: preview)
         }
@@ -228,8 +234,34 @@ struct OverlayPane: View {
 
 struct LookPane: View {
     @Bindable var state: ShadeState
+    let vault: VaultMonitor
 
     var body: some View {
+        Card(title: "Night sky", caption: "Every note in your vault becomes a star. Each folder is a constellation joined by the links between its notes; the biggest folder, like a log, becomes a Milky Way from oldest to newest. Notes written in the last quarter hour flare up. Only folder names are shown, never note titles.") {
+            Picker("Stars", selection: $state.settings.vaultStars) {
+                Label("Notes from a vault", systemImage: "sparkles").tag(true)
+                Label("Decorative", systemImage: "star").tag(false)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            if state.settings.vaultStars {
+                HStack(spacing: 12) {
+                    Image(systemName: "books.vertical.fill").font(.title2).foregroundStyle(Color.shade)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(vault.sky?.name ?? "No vault chosen").font(.body.weight(.medium))
+                        Text(vault.sky.map { "\($0.total.formatted()) notes · \($0.groups.count) constellations · \($0.lines.count) links" }
+                             ?? "Choose a folder of Markdown notes, such as an Obsidian vault.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Choose…", action: chooseVault)
+                    if state.settings.vaultPath != nil {
+                        Button("Use LeftBrain") { state.settings.vaultPath = nil }.disabled(VaultMonitor.defaultPath == nil)
+                    }
+                }
+            }
+        }
+
         Card(title: "Backdrop") {
             Picker("Backdrop", selection: $state.settings.backdrop) {
                 Label("Deep space", systemImage: "moon.stars.fill").tag(Backdrop.space)
@@ -256,6 +288,7 @@ struct LookPane: View {
             Toggle("What each session is doing", isOn: $state.settings.showActivity)
                 .disabled(!state.settings.showLabels)
             Toggle("Clock and date", isOn: $state.settings.showClock)
+            Toggle("Legend explaining the shapes", isOn: $state.settings.showLegend)
             Picker("Frame rate", selection: $state.settings.frameRate) {
                 ForEach(FrameRate.allCases) { Text($0.label).tag($0) }
             }
@@ -263,6 +296,18 @@ struct LookPane: View {
             Text("The overlay only draws while it is on screen, and stops when the display sleeps.")
                 .font(.callout).foregroundStyle(.secondary)
         }
+    }
+}
+
+extension LookPane {
+    private func chooseVault() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.prompt = "Use as Night Sky"
+        NSApp.activate()
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        state.settings.vaultPath = url.path
     }
 }
 

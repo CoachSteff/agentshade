@@ -9,6 +9,8 @@ struct SceneInput {
     var lastFinished: Date?
     /// When the overlay appeared; the opening plays from here. nil draws the settled scene.
     var shownAt: Date?
+    /// Notes from a vault, drawn as the night sky. nil draws decorative stars.
+    var sky: Sky? = nil
     /// Draws the hint about returning to work; off in the Settings preview.
     var showHint = true
 }
@@ -58,27 +60,14 @@ final class SceneMemory {
         return (0..<220).map { _ in (0.16 + pow(g.next(), 0.8) * 1.0, g.next() * 6.283, 0.5 + g.next() * 1.6, 0.4 + g.next(), g.next() * 6.28) }
     }()
 
-    /// Points on a sphere (Fibonacci lattice) and the short edges between them: the neural globe around the brain.
-    static let neurons: (points: [SIMD3<Double>], edges: [(Int, Int)]) = {
-        let n = 120
-        var pts: [SIMD3<Double>] = []
-        let golden = Double.pi * (3 - sqrt(5))
-        var g = SeededRandom(seed: 3)
-        for i in 0..<n {
-            let y = 1 - (Double(i) / Double(n - 1)) * 2
-            let r = sqrt(1 - y * y)
-            let th = golden * Double(i)
-            let jitter = 0.94 + g.next() * 0.1
-            pts.append(SIMD3(cos(th) * r * jitter, y * jitter, sin(th) * r * jitter))
+    /// The core: stars packed densely towards the middle of a sphere.
+    static let cluster: [(p: SIMD3<Double>, size: Double)] = {
+        var g = SeededRandom(seed: 19)
+        return (0..<900).map { _ in
+            let z = g.next() * 2 - 1, th = g.next() * 2 * .pi, rr = sqrt(1 - z * z)
+            let r = pow(g.next(), 2.3)
+            return (SIMD3(cos(th) * rr * r, z * r, sin(th) * rr * r), 0.5 + pow(g.next(), 4) * 2.2)
         }
-        var edges: [(Int, Int)] = []
-        for i in 0..<n {
-            for j in (i + 1)..<n {
-                let d = pts[i] - pts[j]
-                if (d * d).sum() < 0.11 { edges.append((i, j)) }
-            }
-        }
-        return (pts, edges)
     }()
 
     static let grain: Image = {
@@ -222,6 +211,7 @@ struct SceneRenderer {
         for n in sessionNodes { sessionNode(&gc, n, center: center, unit: unit, t: t) }
 
         captions(&gc, center: center, R: R, unit: unit, working: working, alpha: stage(4))
+        if s.showLegend { legend(&gc, unit: unit, alpha: stage(4)) }
         finish(&gc, center: center, R: R, t: t)
         memory.settled = true
     }
@@ -291,6 +281,7 @@ struct SceneRenderer {
     }
 
     private func stars(_ gc: inout GraphicsContext, center: CGPoint, t: Double, phase: Double, alpha: Double) {
+        if let sky = input.sky { return vaultSky(&gc, sky, t: t, alpha: alpha) }
         guard s.particles > 0.01 else { return }
         var g = gc
         g.blendMode = .plusLighter
@@ -306,6 +297,67 @@ struct SceneRenderer {
             let sz = star.size * (size.width / 1600)
             g.fill(Path(ellipseIn: CGRect(x: p.x - sz / 2, y: p.y - sz / 2, width: sz, height: sz)),
                    with: .color(.white.opacity(0.55 * tw * star.depth * alpha)))
+        }
+    }
+
+    /// The vault as a night sky: constellations per folder, linked notes joined by faint lines,
+    /// the log as a Milky Way, and notes written in the last minutes flaring up.
+    private func vaultSky(_ gc: inout GraphicsContext, _ sky: Sky, t: Double, alpha: Double) {
+        let h = size.height
+        let sx = (size.width / 2) / 0.8
+        let mid = CGPoint(x: size.width / 2, y: size.height / 2)
+        func pos(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: mid.x + x * min(sx, h), y: mid.y + y * h) }
+        let now = date
+        let px = h / 1100
+        var add = gc
+        add.blendMode = .plusLighter
+
+        // Constellation lines first, so stars sit on top.
+        var lines = Path()
+        for (i, j) in sky.lines {
+            let a = sky.stars[i], b = sky.stars[j]
+            lines.move(to: pos(a.x, a.y)); lines.addLine(to: pos(b.x, b.y))
+        }
+        add.stroke(lines, with: .color(RGB(hex: "AFC4FF").color(0.075 * alpha)), lineWidth: max(0.5, px * 0.6))
+
+        // Stars batched by group and twinkle phase: a handful of fills for thousands of notes.
+        var batches: [Int: Path] = [:]
+        var fresh: [(CGPoint, Double, String)] = []
+        for star in sky.stars {
+            let p = pos(star.x, star.y)
+            guard p.x > -4, p.y > -4, p.x < size.width + 4, p.y < size.height + 4 else { continue }
+            let age = now.timeIntervalSince(star.modified)
+            if age < 900 { fresh.append((p, age, sky.groups[star.group].hex)) }
+            let lift = age < 86_400 ? 1.6 : 1
+            let r = star.size * px * lift
+            let level = min(3, Int(star.brightness * lift * 4))
+            let key = (star.group * 4 + star.twinkle) * 4 + level
+            batches[key, default: Path()].addEllipse(in: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2))
+        }
+        for (key, path) in batches {
+            let level = key % 4, tw = (key / 4) % 4, group = key / 16
+            let twinkle = 0.7 + 0.3 * sin(t * (0.7 + Double(tw) * 0.23) + Double(tw) * 1.7)
+            let g = sky.groups[group]
+            add.fill(path, with: .color(RGB(hex: g.hex).mix(.white, 0.35).color((0.22 + 0.2 * Double(level)) * twinkle * alpha)))
+        }
+
+        // Notes written in the last quarter hour: a soft flare, pulsing while fresh.
+        for (p, age, hex) in fresh {
+            let k = 1 - age / 900
+            let r = px * (10 + 14 * k) * (0.85 + 0.15 * sin(t * 2.4))
+            add.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)),
+                     with: .radialGradient(Gradient(colors: [RGB(hex: hex).mix(.white, 0.5).color(0.7 * k * alpha), RGB(hex: hex).color(0)]),
+                                           center: p, startRadius: 0, endRadius: r))
+        }
+
+        guard s.showLabels else { return }
+        for g in sky.groups {
+            let p = g.band ? pos(g.x, g.y) : pos(g.x, g.y + g.radius + 0.03)
+            let text = Text(g.name).font(.system(size: max(7, px * 9.5), weight: .semibold)).tracking(px * 2.6)
+                .foregroundColor(RGB(hex: g.hex).color(0.42 * alpha))
+                + Text("  \(g.count)").font(.system(size: max(7, px * 9.5), weight: .regular).monospacedDigit())
+                .foregroundColor(.white.opacity(0.24 * alpha))
+            gc.draw(text, at: p, anchor: .center)
         }
     }
 
@@ -459,67 +511,49 @@ struct SceneRenderer {
         add.blendMode = .plusLighter
 
         // Bloom
-        for (rad, a) in [(0.62, 0.13), (0.3, 0.17), (0.14, 0.2)] {
+        for (rad, a) in [(0.62, 0.13), (0.3, 0.2), (0.12, 0.34)] {
             let rr = R * rad * (0.92 + 0.08 * breath) * (0.6 + 0.4 * reveal)
             add.fill(Path(ellipseIn: CGRect(x: center.x - rr, y: center.y - rr, width: rr * 2, height: rr * 2)),
                      with: .radialGradient(Gradient(colors: [rgb.mix(.white, 0.3).color(a * g * reveal * (0.7 + 0.3 * heat)), rgb.color(a * 0.3 * g * reveal), rgb.color(0)]),
                                            center: center, startRadius: 0, endRadius: rr))
         }
 
-        // Neural globe
-        let rs = R * 0.2 * (0.7 + 0.3 * reveal)
-        let yaw = t * 0.16, tilt = 0.38 + 0.08 * sin(t * 0.05)
-        let (pts3, edges) = SceneMemory.neurons
-        let proj: [(CGPoint, Double)] = pts3.map { p in
+        // A dense, slowly turning cluster of stars: the intelligence at the centre.
+        let rs = R * 0.21 * (0.7 + 0.3 * reveal)
+        let yaw = t * 0.12, tilt = 0.42 + 0.08 * sin(t * 0.05)
+        let px = R / 600
+        var layers = [Path(), Path(), Path()]
+        var flares: [CGPoint] = []
+        let beat = Int(t * 2.5)
+        for (n, star) in SceneMemory.cluster.enumerated() {
+            let p = star.p
             let x = p.x * cos(yaw) + p.z * sin(yaw)
             let z0 = -p.x * sin(yaw) + p.z * cos(yaw)
             let y = p.y * cos(tilt) - z0 * sin(tilt)
-            let z = p.y * sin(tilt) + z0 * cos(tilt)
-            return (CGPoint(x: center.x + x * rs, y: center.y + y * rs), (z + 1) / 2)
+            let z = (p.y * sin(tilt) + z0 * cos(tilt) + 1) / 2
+            let q = CGPoint(x: center.x + x * rs, y: center.y + y * rs)
+            let r = star.size * px * (0.6 + z * 0.8)
+            layers[min(2, Int(z * 3))].addEllipse(in: CGRect(x: q.x - r, y: q.y - r, width: r * 2, height: r * 2))
+            // A few stars flare each beat, faster when more agents work.
+            if (n &* 2_654_435_761 &+ beat &* 40_503) % max(9, Int(60 - heat * 40)) == 0 { flares.append(q) }
         }
-        let beat = Int(t * 3)
-        var lines = Path()
-        var bright = Path()
-        for (n, (i, j)) in edges.enumerated() {
-            let (a, za) = proj[i], (b, zb) = proj[j]
-            if (za + zb) / 2 < 0.35 { lines.move(to: a); lines.addLine(to: b); continue }
-            // A few synapses fire each beat.
-            if (n &* 2_654_435_761 &+ beat &* 40_503) % 23 == 0 { bright.move(to: a); bright.addLine(to: b) }
-            else { lines.move(to: a); lines.addLine(to: b) }
+        for (i, path) in layers.enumerated() {
+            add.fill(path, with: .color(rgb.mix(.white, 0.45 + 0.2 * Double(i)).color((0.28 + 0.3 * Double(i)) * reveal)))
         }
-        add.stroke(lines, with: .color(rgb.mix(.white, 0.5).color(0.16 * reveal)), lineWidth: max(0.5, R / 900))
-        add.stroke(bright, with: .color(rgb.mix(.white, 0.7).color(0.75 * reveal * (0.4 + 0.6 * heat))), lineWidth: max(0.8, R / 500))
-        for (p, z) in proj {
-            let sz = (0.6 + z * 1.6) * R / 520
-            add.fill(Path(ellipseIn: CGRect(x: p.x - sz, y: p.y - sz, width: sz * 2, height: sz * 2)),
-                     with: .color(rgb.mix(.white, 0.6).color((0.15 + 0.7 * z) * reveal)))
+        let phaseInBeat = t * 2.5 - Double(beat)
+        for q in flares {
+            let fr = px * 9 * g * sin(phaseInBeat * .pi)
+            add.fill(Path(ellipseIn: CGRect(x: q.x - fr, y: q.y - fr, width: fr * 2, height: fr * 2)),
+                     with: .radialGradient(Gradient(colors: [RGB.white.color(0.85 * reveal), rgb.color(0)]), center: q, startRadius: 0, endRadius: fr))
         }
 
-        // Orbiting arcs hugging the globe
-        for (i, (rad, speed, span)) in [(1.18, 0.5, 110.0), (1.3, -0.33, 70.0), (1.42, 0.21, 150.0)].enumerated() {
+        // Orbiting arcs hugging the cluster
+        for (i, (rad, speed, span)) in [(1.12, 0.5, 110.0), (1.24, -0.33, 70.0), (1.36, 0.21, 150.0)].enumerated() {
             let start = Angle(radians: t * speed + Double(i) * 2)
             var arc = Path()
             arc.addArc(center: center, radius: rs * rad, startAngle: start, endAngle: start + .degrees(span), clockwise: false)
-            add.stroke(arc, with: .color(rgb.mix(.white, 0.5).color(0.35 * reveal)), style: StrokeStyle(lineWidth: max(0.8, R / 700), lineCap: .round))
+            add.stroke(arc, with: .color(rgb.mix(.white, 0.5).color(0.3 * reveal)), style: StrokeStyle(lineWidth: max(0.8, R / 700), lineCap: .round))
         }
-
-        // The brain itself, with its own bloom.
-        let side = R * 0.2 * (0.85 + 0.15 * reveal) * (1 + 0.025 * breath)
-        var img = gc.resolve(Image(systemName: "brain"))
-        let aspect = img.size.width / max(1, img.size.height)
-        let box = CGRect(x: center.x - side * aspect / 2, y: center.y - side / 2, width: side * aspect, height: side)
-        img.shading = .color(rgb.mix(.white, 0.55).color(1))
-        add.drawLayer { layer in
-            layer.addFilter(.blur(radius: R * 0.025 * g))
-            layer.opacity = 0.7 * reveal
-            layer.draw(img, in: box)
-        }
-        img.shading = .color(rgb.mix(.white, 0.8).color(0.9 * reveal))
-        gc.draw(img, in: box)
-        var hot = gc
-        hot.blendMode = .plusLighter
-        img.shading = .color(rgb.color(0.25 * reveal * (0.5 + 0.5 * breath)))
-        hot.draw(img, in: box)
     }
 
     // MARK: Nodes
@@ -648,7 +682,7 @@ struct SceneRenderer {
                     .foregroundColor(.white.opacity(0.5 * alpha)),
                 at: CGPoint(x: size.width / 2, y: bottom - big * 0.6), anchor: .center)
         if input.showHint {
-            gc.draw(Text("Move the mouse or press a key to return").font(.system(size: big * 0.5)).tracking(big * 0.05)
+            gc.draw(Text("Move the mouse, click or press Esc to return").font(.system(size: big * 0.5)).tracking(big * 0.05)
                         .foregroundColor(.white.opacity(0.26 * alpha)),
                     at: CGPoint(x: size.width / 2, y: bottom + big * 0.6), anchor: .center)
         }
@@ -661,6 +695,53 @@ struct SceneRenderer {
             gc.draw(Text(date.formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased()).font(.system(size: big * 0.46, weight: .medium))
                         .tracking(big * 0.2).foregroundColor(.white.opacity(0.36 * alpha)),
                     at: CGPoint(x: x + big * 0.1, y: y + big * 2.2), anchor: .topLeading)
+        }
+    }
+
+    /// What the shapes mean, bottom left.
+    private func legend(_ gc: inout GraphicsContext, unit: Double, alpha: Double) {
+        guard alpha > 0 else { return }
+        let side = min(size.width, size.height)
+        let fs = side > 700 ? max(10, side * 0.0085) : side * 0.012
+        let x = max(unit * 2, size.width * 0.035)
+        var y = size.height - max(unit * 2, size.height * 0.05) - fs * 2 * 6.4
+        let c = RGB(hex: "BFD0F0")
+        var items: [(String, (inout GraphicsContext, CGPoint, Double) -> Void)] = [
+            ("CORE  ·  the models' shared intelligence", { g, p, r in
+                g.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)),
+                       with: .radialGradient(Gradient(colors: [.white.opacity(0.9), .white.opacity(0)]), center: p, startRadius: 0, endRadius: r)) }),
+            ("MODEL  ·  lit while an agent uses it", { g, p, r in
+                g.fill(Path(ellipseIn: CGRect(x: p.x - r * 0.5, y: p.y - r * 0.5, width: r, height: r)), with: .color(ModelFamily.claude.color)) }),
+            ("HARNESS  ·  the app an agent runs in", { g, p, r in
+                var hex = Path()
+                for i in 0..<6 { let a = Double(i) / 6 * 2 * .pi; let q = CGPoint(x: p.x + cos(a) * r * 0.7, y: p.y + sin(a) * r * 0.7); i == 0 ? hex.move(to: q) : hex.addLine(to: q) }
+                hex.closeSubpath()
+                g.stroke(hex, with: .color(.white.opacity(0.8)), lineWidth: 1) }),
+            ("SESSION  ·  one conversation, and what it is doing", { g, p, r in
+                var d = Path()
+                d.move(to: CGPoint(x: p.x, y: p.y - r * 0.6)); d.addLine(to: CGPoint(x: p.x + r * 0.42, y: p.y))
+                d.addLine(to: CGPoint(x: p.x, y: p.y + r * 0.6)); d.addLine(to: CGPoint(x: p.x - r * 0.42, y: p.y)); d.closeSubpath()
+                g.fill(d, with: .color(ModelFamily.chatgpt.color)) }),
+            ("LIGHT  ·  work flowing from session to model", { g, p, r in
+                var l = Path(); l.move(to: CGPoint(x: p.x - r, y: p.y)); l.addLine(to: CGPoint(x: p.x + r, y: p.y))
+                g.stroke(l, with: .color(ModelFamily.gemini.color), lineWidth: 1.4)
+                g.fill(Path(ellipseIn: CGRect(x: p.x - 2, y: p.y - 2, width: 4, height: 4)), with: .color(.white)) }),
+        ]
+        if let sky = input.sky {
+            items.append(("STAR  ·  a note in \(sky.name), \(sky.total.formatted()) in all; fresh ones flare", { g, p, r in
+                g.fill(Path(ellipseIn: CGRect(x: p.x - 1.5, y: p.y - 1.5, width: 3, height: 3)), with: .color(.white.opacity(0.9)))
+                var l = Path(); l.move(to: CGPoint(x: p.x - r, y: p.y + r * 0.5)); l.addLine(to: p)
+                g.stroke(l, with: .color(.white.opacity(0.3)), lineWidth: 0.7) }))
+        }
+        for (text, glyph) in items {
+            var g = gc
+            g.opacity = 0.75 * alpha
+            glyph(&g, CGPoint(x: x + fs * 0.7, y: y), fs * 0.75)
+            let parts = text.components(separatedBy: "  ·  ")
+            let line = Text(parts[0]).font(.system(size: fs * 0.82, weight: .semibold)).tracking(fs * 0.18).foregroundColor(c.color(0.6 * alpha))
+                + Text("   " + (parts.count > 1 ? parts[1] : "")).font(.system(size: fs * 0.9)).foregroundColor(c.color(0.38 * alpha))
+            gc.draw(line, at: CGPoint(x: x + fs * 2, y: y), anchor: .leading)
+            y += fs * 2
         }
     }
 

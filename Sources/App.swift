@@ -12,9 +12,11 @@ final class OverlayWindow: NSWindow {
 struct OverlayRoot: View {
     let state: ShadeState
     let monitor: AgentMonitor
+    let vault: VaultMonitor
     var body: some View {
         SceneView(input: SceneInput(sessions: monitor.sessions, settings: state.settings, busySince: monitor.busySince,
-                                    lastFinished: monitor.lastFinished, shownAt: state.shownAt))
+                                    lastFinished: monitor.lastFinished, shownAt: state.shownAt,
+                                    sky: state.settings.vaultStars ? vault.sky : nil))
             .ignoresSafeArea()
     }
 }
@@ -23,6 +25,8 @@ struct OverlayRoot: View {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let state = ShadeState()
     let monitor = AgentMonitor()
+    let vault = VaultMonitor()
+    private var eventMonitor: Any?
     private var overlays: [NSWindow] = []
     private var statusItem: NSStatusItem!
     private var settingsWindow: NSWindow?
@@ -56,6 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         state.onSettingsChange = { [weak self] in self?.applySettings() }
         monitor.onChange = { [weak self] in self?.agentsChanged() }
         monitor.start()
+        vault.start()
         schedulePoll(fast: false)
 
         let ws = NSWorkspace.shared.notificationCenter
@@ -81,6 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         monitor.demo = state.settings.demo
         monitor.silence = state.settings.silence
         monitor.enabled = Set(Harness.allCases).subtracting(state.settings.disabledHarnesses)
+        vault.path = state.settings.vaultPath ?? VaultMonitor.defaultPath
         if state.settings.hotKey, hotKey == nil {
             hotKey = HotKey { [weak self] in Task { @MainActor in self?.toggleOverlay() } }
         } else if !state.settings.hotKey {
@@ -94,6 +100,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func agentsChanged() {
         updateIcon()
         let busy = monitor.isBusy
+        if !busy { state.dismissedDuringWork = false }
         if busy && !wasBusy && state.settings.showWhenAgentStarts && overlays.isEmpty { showOverlay(automatic: true) }
         wasBusy = busy
     }
@@ -113,13 +120,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func evaluate() {
         let idle = idleSeconds
         if let shown = state.shownAt {
-            // Any input after a short grace period brings you back.
-            if Date().timeIntervalSince(shown) > 1.2 && idle < 0.4 { hideOverlay(); return }
+            // Any input after a short grace period brings you back (the event monitor usually gets there first).
+            if Date().timeIntervalSince(shown) > 1.2 && idle < 0.4 { hideOverlay(byYou: true); return }
             if shownAutomatically, state.settings.whenDone == .hide, !monitor.isBusy,
                let done = monitor.lastFinished, Date().timeIntervalSince(done) > 6 { hideOverlay() }
             return
         }
-        guard !screensAsleep, state.settings.showWhenIdle, monitor.isBusy, idle >= state.settings.idleDelay else { return }
+        if let until = state.pausedUntil, until > Date() { return }
+        if state.settings.quietAfterDismiss && state.dismissedDuringWork { return }
+        guard !screensAsleep, state.settings.showWhenIdle, monitor.isBusy, idle >= state.settings.awayDelay else { return }
         showOverlay(automatic: true)
     }
 
@@ -128,7 +137,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @objc func showOverlayNow() { showOverlay(automatic: false) }
 
     private func toggleOverlay() {
-        if state.shownAt == nil { showOverlay(automatic: false) } else { hideOverlay() }
+        if state.shownAt == nil { showOverlay(automatic: false) } else { hideOverlay(byYou: true) }
     }
 
     private func showOverlay(automatic: Bool) {
@@ -147,7 +156,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             win.hasShadow = false
             win.isReleasedWhenClosed = false
             win.alphaValue = 0
-            let host = NSHostingView(rootView: OverlayRoot(state: state, monitor: monitor))
+            win.acceptsMouseMovedEvents = true
+            let host = NSHostingView(rootView: OverlayRoot(state: state, monitor: monitor, vault: vault))
             if state.settings.backdrop == .frosted {
                 let blur = NSVisualEffectView(frame: CGRect(origin: .zero, size: screen.frame.size))
                 blur.material = .hudWindow
@@ -167,6 +177,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.activate()
         overlays.first?.makeKey()
         NSCursor.setHiddenUntilMouseMoves(true)
+        // Escape, any key, a click, a scroll or a mouse move: all of them bring you straight back.
+        eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown,
+                                                                   .mouseMoved, .scrollWheel, .flagsChanged]) { [weak self] event in
+            guard let self, let shown = self.state.shownAt else { return event }
+            let grace = event.type == .mouseMoved ? 1.2 : 0.3
+            if Date().timeIntervalSince(shown) > grace || event.keyCode == 53 { self.hideOverlay(byYou: true) }
+            return nil
+        }
         NSAnimationContext.runAnimationGroup { ctx in
             ctx.duration = 0.9
             overlays.forEach { $0.animator().alphaValue = 1 }
@@ -174,8 +192,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         schedulePoll(fast: true)
     }
 
-    private func hideOverlay() {
+    private func hideOverlay(byYou: Bool = false) {
         guard !overlays.isEmpty else { return }
+        if byYou && monitor.isBusy { state.dismissedDuringWork = true }
+        if let eventMonitor { NSEvent.removeMonitor(eventMonitor) }
+        eventMonitor = nil
         let closing = overlays
         overlays = []
         state.shownAt = nil
@@ -207,7 +228,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc func openSettings() {
         if settingsWindow == nil {
-            let host = NSHostingController(rootView: SettingsView(state: state, monitor: monitor,
+            let host = NSHostingController(rootView: SettingsView(state: state, monitor: monitor, vault: vault,
                                                                   preview: { [weak self] in self?.showOverlay(automatic: false) }))
             let win = NSWindow(contentViewController: host)
             win.title = "Agentshade"
@@ -240,6 +261,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     @objc private func toggleIdle() { state.settings.showWhenIdle.toggle() }
+    @objc private func pauseHour() { state.pausedUntil = Date().addingTimeInterval(3600) }
+    @objc private func resume() { state.pausedUntil = nil }
     @objc private func toggleDemo() { state.settings.demo.toggle() }
 }
 
@@ -265,6 +288,11 @@ extension AppDelegate: NSMenuDelegate {
         let show = item("Show Overlay Now", #selector(showOverlayNow), key: "a")
         show.keyEquivalentModifierMask = [.control, .option, .command]
         _ = item("Show When I Step Away", #selector(toggleIdle), on: state.settings.showWhenIdle)
+        if let until = state.pausedUntil, until > Date() {
+            _ = item("Paused until \(until.formatted(date: .omitted, time: .shortened)) · Resume", #selector(resume))
+        } else {
+            _ = item("Pause for 1 Hour", #selector(pauseHour))
+        }
         _ = item("Demo Agents", #selector(toggleDemo), on: state.settings.demo)
         menu.addItem(.separator())
         _ = item("About Agentshade", #selector(showAbout))

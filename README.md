@@ -2,7 +2,11 @@
 
 Agentshade is a screen shade for macOS that appears while your AI agents work. When you step away, it covers every display with a slowly turning, glowing map of what is running: a brain at the centre, then a ring of models (Claude, ChatGPT, Gemini, Mistral, local), a ring of harnesses (Claude Code, Codex, Craft Agents, Antigravity and more) and an outer ring of live sessions, each with what it is doing right now. Light pulses flow from every session through its harness and model into the brain.
 
-Move the mouse or press a key and it fades away. Key presses on the overlay go nowhere, so nothing reaches your agents by accident.
+Move the mouse, click, scroll or press Esc and it fades away at once. Key presses on the overlay go nowhere, so nothing reaches your agents by accident.
+
+## The night sky
+
+Behind the rings, every note in your Markdown vault is a star (LeftBrain at `~/Developer/LeftBrain` by default, or any Obsidian vault). Each folder is a constellation whose lines are the real links between its notes. The biggest folder, a log, becomes a Milky Way running from oldest at the lower left to newest at the upper right. Notes written in the last quarter hour flare up, so you can watch memory being written while agents work. Only folder names appear, never note titles. A legend in the lower left explains every shape.
 
 ## How it knows agents are working
 
@@ -27,12 +31,12 @@ Builds `build/Agentshade.app` with `swiftc` (no Xcode project, no packages), cop
 
 ## Using it
 
-The brain in the menu bar fills in while agents work. Its menu lists them, and has **Show Overlay Now** (also ⌃⌥⌘A from anywhere), **Show When I Step Away** and **Demo Agents**.
+The brain in the menu bar fills in while agents work. Its menu lists them, and has **Show Overlay Now** (also ⌃⌥⌘A from anywhere), **Show When I Step Away**, **Pause for 1 Hour** and **Demo Agents**.
 
 Settings, with a live preview on top:
 
-- **Overlay**: show after you have been away for a while (20 s by default), or as soon as an agent starts; what happens when the agents finish; every display or just the main one.
-- **Look**: deep space or frosted glass, rotation, glow, particles, film grain, labels, clock, frame rate.
+- **Overlay**: show after you have been away for a while (2 minutes by default), or as soon as an agent starts; optionally stay away after you dismiss it until the agents finish; what happens when the agents finish; every display or just the main one.
+- **Look**: night sky from your vault or decorative stars, deep space or frosted glass, rotation, glow, particles, film grain, labels, clock, frame rate.
 - **Agents**: which harnesses to watch, every session seen in the last ten minutes, and how long a silent agent still counts as working.
 - **General**: open at login, menu bar icon.
 

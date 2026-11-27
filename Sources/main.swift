@@ -34,7 +34,8 @@ if let out = value("--render") {
         var settings = ShadeSettings.load()
         settings.demo = false
         let input = SceneInput(sessions: sessions, settings: settings, busySince: Date().addingTimeInterval(-754),
-                               lastFinished: nil, shownAt: nil)
+                               lastFinished: nil, shownAt: nil,
+                               sky: settings.vaultStars ? (settings.vaultPath ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) } : nil)
         writePNG(SceneView(input: input, fixedDate: Date()).frame(width: size[0], height: size[1]), to: out)
         exit(0)
     }

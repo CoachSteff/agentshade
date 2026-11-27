@@ -23,8 +23,9 @@ enum FrameRate: Int, Codable, CaseIterable, Identifiable {
 struct ShadeSettings: Codable, Equatable {
     // When the overlay appears
     var showWhenIdle = true
-    var idleDelay: Double = 20
+    var awayDelay: Double = 120
     var showWhenAgentStarts = false
+    var quietAfterDismiss = false
     var whenDone = WhenDone.keep
     var everyDisplay = true
     var hotKey = true
@@ -39,6 +40,9 @@ struct ShadeSettings: Codable, Equatable {
     var showLabels = true
     var showActivity = true
     var showClock = true
+    var showLegend = true
+    var vaultStars = true
+    var vaultPath: String? = nil
     var frameRate = FrameRate.fps30
 
     // Detection
@@ -81,6 +85,10 @@ final class ShadeState {
     /// Set while the overlay is up; the scene plays its opening from this moment.
     var shownAt: Date?
     var onSettingsChange: (() -> Void)?
+    /// Pause from the menu: no automatic overlay until this moment.
+    var pausedUntil: Date?
+    /// Set when you dismiss the overlay while agents are still busy; it stays away until they finish.
+    var dismissedDuringWork = false
 }
 
 // MARK: - Colour helpers
