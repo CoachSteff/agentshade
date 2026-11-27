@@ -26,6 +26,19 @@ if args.contains("--scan") {
     exit(0)
 }
 
+// `Agentshade --quiet` says whether anything would keep the overlay away right now.
+if args.contains("--quiet") {
+    MainActor.assumeIsolated {
+        var s = ShadeSettings.load()
+        s.quietCalls = true; s.quietDisplayAwake = true
+        let q = QuietDetector()
+        print("microphone in use: \(q.microphoneInUse())  camera in use: \(q.cameraInUse())")
+        print("display kept awake by: \(q.displayKeptAwakeBy() ?? "nobody")  calendar access: \(q.calendarAccess)")
+        print("quiet now: \(q.reason(s) ?? "no")")
+        exit(0)
+    }
+}
+
 // `Agentshade --render out.png [--size 2560x1600] [--live]` writes one frame of the overlay, with sample agents unless --live.
 if let out = value("--render") {
     MainActor.assumeIsolated {
@@ -33,6 +46,7 @@ if let out = value("--render") {
         let sessions = args.contains("--live") ? TranscriptScanner().scan(recent: 600, silence: 120) : AgentMonitor.demoSessions()
         var settings = ShadeSettings.load()
         settings.demo = false
+        if args.contains("--braille") { settings.textStyle = .braille }
         let input = SceneInput(sessions: sessions, settings: settings, busySince: Date().addingTimeInterval(-754),
                                lastFinished: nil, shownAt: nil,
                                sky: settings.vaultStars ? (settings.vaultPath ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) } : nil)

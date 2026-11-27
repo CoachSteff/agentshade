@@ -2,12 +2,20 @@ import ServiceManagement
 import SwiftUI
 
 enum Pane: String, CaseIterable, Identifiable {
-    case overlay, look, agents, general
+    case overlay, quiet, notify, look, agents, general
     var id: String { rawValue }
-    var title: String { rawValue.capitalized }
+    var title: String {
+        switch self {
+        case .quiet: "Quiet Times"
+        case .notify: "Notifications"
+        default: rawValue.capitalized
+        }
+    }
     var symbol: String {
         switch self {
         case .overlay: "rectangle.inset.filled.on.rectangle"
+        case .quiet: "moon.zzz.fill"
+        case .notify: "bell.badge.fill"
         case .look: "sparkles"
         case .agents: "brain"
         case .general: "gearshape.fill"
@@ -16,6 +24,8 @@ enum Pane: String, CaseIterable, Identifiable {
     var tint: Color {
         switch self {
         case .overlay: .shade
+        case .quiet: Color(hex: "4B5BD6")
+        case .notify: Color(hex: "F06A4D")
         case .look: Color(hex: "E0609A")
         case .agents: Color(hex: "1FA8C9")
         case .general: .gray
@@ -27,6 +37,8 @@ struct SettingsView: View {
     @Bindable var state: ShadeState
     let monitor: AgentMonitor
     let vault: VaultMonitor
+    let quiet: QuietDetector
+    var askNotifications: () -> Void
     var preview: () -> Void
 
     @State private var pane: Pane = Pane(rawValue: UserDefaults.standard.string(forKey: "settingsPane") ?? "") ?? .overlay
@@ -58,6 +70,8 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 18) {
                         switch pane {
                         case .overlay: OverlayPane(state: state, preview: preview)
+                        case .quiet: QuietPane(state: state, quiet: quiet)
+                        case .notify: NotifyPane(state: state, askNotifications: askNotifications)
                         case .look: LookPane(state: state, vault: vault)
                         case .agents: AgentsPane(state: state, monitor: monitor)
                         case .general: GeneralPane(state: state)
@@ -203,6 +217,10 @@ struct OverlayPane: View {
             SliderRow(title: "Step away after", value: $state.settings.awayDelay, range: 15...600, low: "15 s", high: "10 min", format: seconds)
                 .disabled(!state.settings.showWhenIdle)
             Toggle("As soon as an agent starts", isOn: $state.settings.showWhenAgentStarts)
+            SliderRow(title: "Only for work that runs at least", value: $state.settings.minWork, range: 0...600,
+                      low: "Any", high: "10 min", format: { $0 < 1 ? "Any length" : seconds($0) })
+            Text("A quick question to an agent then never brings the overlay up; a long build or research run does.")
+                .font(.callout).foregroundStyle(.secondary)
             Toggle("Once I dismiss it, stay away until the agents finish", isOn: $state.settings.quietAfterDismiss)
             Text("Pause it for an hour from the menu bar when you want to watch your agents work.")
                 .font(.callout).foregroundStyle(.secondary)
@@ -226,6 +244,103 @@ struct OverlayPane: View {
             Text("Move the mouse, click, scroll or press Esc to return. Key presses on the overlay go nowhere, so your agents never get stray input.")
                 .font(.callout).foregroundStyle(.secondary)
             Button("Preview Full Screen", systemImage: "play.fill", action: preview)
+        }
+    }
+}
+
+// MARK: - Quiet times
+
+struct QuietPane: View {
+    @Bindable var state: ShadeState
+    let quiet: QuietDetector
+    @State private var calendarOK = false
+    @State private var now: String?
+
+    var body: some View {
+        Card(title: "Right now") {
+            HStack(spacing: 12) {
+                Image(systemName: now == nil ? "checkmark.circle.fill" : "moon.zzz.fill")
+                    .font(.title2).foregroundStyle(now == nil ? Color.green : Color.shade)
+                Text(now ?? "Nothing is keeping the overlay away.")
+                Spacer()
+            }
+        }
+        .task {
+            calendarOK = quiet.calendarAccess
+            while !Task.isCancelled {
+                now = quiet.reason(state.settings)
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
+
+        Card(title: "Never appear by itself", caption: "During these moments the overlay stays away on its own. The shortcut and the menu still show it when you ask.") {
+            Toggle("While I'm on a call (microphone or camera in use)", isOn: $state.settings.quietCalls)
+            Toggle("While an app plays video or presents", isOn: $state.settings.quietDisplayAwake)
+            Text("Counts apps that keep the display awake, like video players, call apps and Keynote. Agent apps and background tools are ignored.")
+                .font(.callout).foregroundStyle(.secondary)
+            Toggle("During calendar meetings", isOn: Binding(get: { state.settings.quietMeetings }, set: { on in
+                state.settings.quietMeetings = on
+                if on && !quiet.calendarAccess { quiet.requestCalendar { calendarOK = $0 } }
+            }))
+            if state.settings.quietMeetings && !calendarOK {
+                HStack {
+                    Text("Agentshade needs access to your calendars. Nothing leaves your Mac.").font(.callout).foregroundStyle(.orange)
+                    Button("Allow…") { quiet.requestCalendar { calendarOK = $0 } }
+                    Button("Open Privacy Settings") {
+                        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars")!)
+                    }
+                }
+            } else if state.settings.quietMeetings {
+                Text("Events marked Free and all-day events don't count.").font(.callout).foregroundStyle(.secondary)
+            }
+        }
+
+        Card(title: "Quiet hours") {
+            Toggle("Never appear by itself between", isOn: $state.settings.quietHours)
+            HStack {
+                DatePicker("From", selection: timeBinding(\.quietFrom), displayedComponents: .hourAndMinute)
+                DatePicker("to", selection: timeBinding(\.quietTo), displayedComponents: .hourAndMinute)
+            }
+            .disabled(!state.settings.quietHours)
+        }
+    }
+
+    private func timeBinding(_ key: WritableKeyPath<ShadeSettings, Int>) -> Binding<Date> {
+        Binding(get: { Calendar.current.startOfDay(for: Date()).addingTimeInterval(Double(state.settings[keyPath: key]) * 60) },
+                set: { d in
+                    let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+                    state.settings[keyPath: key] = c.hour! * 60 + c.minute!
+                })
+    }
+}
+
+// MARK: - Notifications
+
+struct NotifyPane: View {
+    @Bindable var state: ShadeState
+    var askNotifications: () -> Void
+
+    var body: some View {
+        Card(title: "When agents finish", caption: "A macOS notification, so you know when to come back.") {
+            Picker("Notify", selection: Binding(get: { state.settings.notify }, set: { mode in
+                state.settings.notify = mode
+                if mode != .off { askNotifications() }
+            })) {
+                ForEach(NotifyMode.allCases) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            Text(state.settings.notify == .each
+                 ? "One notification per session as it stops. An agent that ends its turn is done; one that falls silent may be waiting for your answer."
+                 : state.settings.notify == .all ? "One notification once the last agent stops, listing what finished." : "No notifications.")
+                .font(.callout).foregroundStyle(.secondary)
+            Toggle("Play a chime", isOn: $state.settings.chime)
+            Toggle("Only when I'm away from the Mac", isOn: $state.settings.notifyOnlyAway)
+            Text("Runs shorter than 15 seconds, or shorter than the minimum set under Overlay, are never announced.")
+                .font(.callout).foregroundStyle(.secondary)
+            Button("Notification Settings…") {
+                NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")!)
+            }
         }
     }
 }
@@ -289,6 +404,13 @@ struct LookPane: View {
                 .disabled(!state.settings.showLabels)
             Toggle("Clock and date", isOn: $state.settings.showClock)
             Toggle("Legend explaining the shapes", isOn: $state.settings.showLegend)
+            Picker("Text", selection: $state.settings.textStyle) {
+                Text("Readable").tag(TextStyle.readable)
+                Text("Braille ⠃⠗⠁⠊⠇⠇⠑").tag(TextStyle.braille)
+            }
+            .pickerStyle(.segmented)
+            Text("Braille keeps the look but hides project, harness and model names from anyone glancing at your screen. The clock, legend and the way back stay readable.")
+                .font(.callout).foregroundStyle(.secondary)
             Picker("Frame rate", selection: $state.settings.frameRate) {
                 ForEach(FrameRate.allCases) { Text($0.label).tag($0) }
             }

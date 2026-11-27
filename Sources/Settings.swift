@@ -14,6 +14,53 @@ enum WhenDone: String, Codable, CaseIterable, Identifiable {
     var label: String { self == .keep ? "Keep showing, marked done" : "Fade out" }
 }
 
+enum NotifyMode: String, Codable, CaseIterable, Identifiable {
+    case off, each, all
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .off: "Off"
+        case .each: "Each session"
+        case .all: "When all are done"
+        }
+    }
+}
+
+enum TextStyle: String, Codable, CaseIterable, Identifiable {
+    case readable, braille
+    var id: String { rawValue }
+    var label: String { self == .readable ? "Readable" : "Braille" }
+}
+
+extension String {
+    /// Grade 1 Braille, letter by letter: the overlay keeps its look while names stay unreadable at a glance.
+    var braille: String {
+        let letters: [Character: UInt32] = [
+            "a": 0x01, "b": 0x03, "c": 0x09, "d": 0x19, "e": 0x11, "f": 0x0B, "g": 0x1B, "h": 0x13, "i": 0x0A, "j": 0x1A,
+            "k": 0x05, "l": 0x07, "m": 0x0D, "n": 0x1D, "o": 0x15, "p": 0x0F, "q": 0x1F, "r": 0x17, "s": 0x0E, "t": 0x1E,
+            "u": 0x25, "v": 0x27, "w": 0x3A, "x": 0x2D, "y": 0x3D, "z": 0x35,
+        ]
+        let digits: [Character: Character] = ["1": "a", "2": "b", "3": "c", "4": "d", "5": "e", "6": "f", "7": "g", "8": "h", "9": "i", "0": "j"]
+        var out = ""
+        var inNumber = false
+        for ch in lowercased() {
+            if let d = digits[ch] {
+                if !inNumber { out.unicodeScalars.append(UnicodeScalar(0x2800 + 0x3C)!) }   // number sign
+                inNumber = true
+                out.unicodeScalars.append(UnicodeScalar(0x2800 + letters[d]!)!)
+                continue
+            }
+            inNumber = false
+            if let v = letters[ch] { out.unicodeScalars.append(UnicodeScalar(0x2800 + v)!) }
+            else if ch == "." || ch == ":" { out.unicodeScalars.append(UnicodeScalar(0x2800 + 0x32)!) }
+            else if ch == "-" || ch == "·" { out.unicodeScalars.append(UnicodeScalar(0x2800 + 0x24)!) }
+            else if ch == " " || ch == "\n" { out.append(ch) }
+            else { out.unicodeScalars.append(UnicodeScalar(0x2800)!) }
+        }
+        return out
+    }
+}
+
 enum FrameRate: Int, Codable, CaseIterable, Identifiable {
     case fps30 = 30, fps60 = 60
     var id: Int { rawValue }
@@ -26,6 +73,21 @@ struct ShadeSettings: Codable, Equatable {
     var awayDelay: Double = 120
     var showWhenAgentStarts = false
     var quietAfterDismiss = false
+    /// Only work that has gone on this long brings the overlay up (0 = any work).
+    var minWork: Double = 0
+
+    // Quiet times: the overlay never appears by itself
+    var quietMeetings = false
+    var quietCalls = true
+    var quietDisplayAwake = true
+    var quietHours = false
+    var quietFrom = 22 * 60
+    var quietTo = 7 * 60
+
+    // Notifications
+    var notify = NotifyMode.all
+    var chime = true
+    var notifyOnlyAway = true
     var whenDone = WhenDone.keep
     var everyDisplay = true
     var hotKey = true
@@ -41,6 +103,7 @@ struct ShadeSettings: Codable, Equatable {
     var showActivity = true
     var showClock = true
     var showLegend = true
+    var textStyle = TextStyle.readable
     var vaultStars = true
     var vaultPath: String? = nil
     var frameRate = FrameRate.fps30

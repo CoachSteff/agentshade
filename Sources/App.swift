@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UserNotifications
 
 /// A borderless window that can still take key presses, so typing on the overlay goes nowhere else.
 final class OverlayWindow: NSWindow {
@@ -26,6 +27,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let state = ShadeState()
     let monitor = AgentMonitor()
     let vault = VaultMonitor()
+    let quiet = QuietDetector()
+    private var pendingDone: [AgentSession] = []
     private var eventMonitor: Any?
     private var overlays: [NSWindow] = []
     private var statusItem: NSStatusItem!
@@ -59,6 +62,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         applySettings()
         state.onSettingsChange = { [weak self] in self?.applySettings() }
         monitor.onChange = { [weak self] in self?.agentsChanged() }
+        monitor.onFinished = { [weak self] done in self?.announce(done) }
+        UNUserNotificationCenter.current().delegate = self
+        if state.settings.notify != .off { requestNotifications() }
         monitor.start()
         vault.start()
         schedulePoll(fast: false)
@@ -101,8 +107,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         updateIcon()
         let busy = monitor.isBusy
         if !busy { state.dismissedDuringWork = false }
-        if busy && !wasBusy && state.settings.showWhenAgentStarts && overlays.isEmpty { showOverlay(automatic: true) }
-        wasBusy = busy
+        // "As soon as an agent starts" waits for the minimum stretch of work too, so a quick question stays quiet.
+        let longEnough = busy && monitor.longestRun >= state.settings.minWork
+        if longEnough && !wasBusy && state.settings.showWhenAgentStarts && overlays.isEmpty && mayShowByItself { showOverlay(automatic: true) }
+        wasBusy = longEnough
     }
 
     private func schedulePoll(fast: Bool) {
@@ -126,10 +134,55 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                let done = monitor.lastFinished, Date().timeIntervalSince(done) > 6 { hideOverlay() }
             return
         }
-        if let until = state.pausedUntil, until > Date() { return }
-        if state.settings.quietAfterDismiss && state.dismissedDuringWork { return }
-        guard !screensAsleep, state.settings.showWhenIdle, monitor.isBusy, idle >= state.settings.awayDelay else { return }
+        guard !screensAsleep, state.settings.showWhenIdle, monitor.isBusy, idle >= state.settings.awayDelay,
+              monitor.longestRun >= state.settings.minWork, mayShowByItself else { return }
         showOverlay(automatic: true)
+    }
+
+    /// Pause, a dismissal that should stick, or a quiet time (meeting, call, video, quiet hours).
+    private var mayShowByItself: Bool {
+        if let until = state.pausedUntil, until > Date() { return false }
+        if state.settings.quietAfterDismiss && state.dismissedDuringWork { return false }
+        return quiet.reason(state.settings) == nil
+    }
+
+    // MARK: Notifications
+
+    func requestNotifications() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+    }
+
+    /// Tells you when agents stop: each one, or once when the last one is done.
+    private func announce(_ done: [AgentSession]) {
+        let s = state.settings
+        guard s.notify != .off else { return }
+        let real = done.filter { ($0.workedFor ?? 0) >= max(15, s.minWork) }
+        guard !real.isEmpty else { return }
+        if s.notifyOnlyAway && idleSeconds < 60 && state.shownAt == nil { return }
+        if s.notify == .all {
+            pendingDone += real
+            guard !monitor.isBusy else { return }
+            let list = pendingDone
+            pendingDone = []
+            post(title: list.count == 1 ? "\(list[0].title) is done" : "All \(list.count) agents are done",
+                 body: list.count == 1 ? line(list[0]) : list.prefix(4).map(line).joined(separator: "\n"))
+        } else {
+            for d in real { post(title: d.ended ? "\(d.title) is done" : "\(d.title) went quiet", body: line(d)) }
+        }
+    }
+
+    private func line(_ d: AgentSession) -> String {
+        let mins = Int(((d.workedFor ?? 0) / 60).rounded())
+        let how = d.ended ? "finished" : "may be waiting for you"
+        return "\(d.harness.name) · \(d.model.name) · \(how) after \(mins < 1 ? "under a minute" : "\(mins) min")"
+    }
+
+    private func post(title: String, body: String) {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
+        if state.settings.chime { NSSound(named: "Glass")?.play() }
     }
 
     // MARK: Overlay
@@ -228,7 +281,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc func openSettings() {
         if settingsWindow == nil {
-            let host = NSHostingController(rootView: SettingsView(state: state, monitor: monitor, vault: vault,
+            let host = NSHostingController(rootView: SettingsView(state: state, monitor: monitor, vault: vault, quiet: quiet,
+                                                                  askNotifications: { [weak self] in self?.requestNotifications() },
                                                                   preview: { [weak self] in self?.showOverlay(automatic: false) }))
             let win = NSWindow(contentViewController: host)
             win.title = "Agentshade"
@@ -278,6 +332,10 @@ extension AppDelegate: NSMenuDelegate {
             return i
         }
         let working = monitor.working
+        if let why = quiet.reason(state.settings) {
+            let q = item("Quiet: \(why)", nil)
+            q.image = NSImage(systemSymbolName: "moon.zzz.fill", accessibilityDescription: nil)
+        }
         _ = item(working.isEmpty ? "No agents working" : "\(working.count) \(working.count == 1 ? "agent" : "agents") working", nil)
         for s in working.prefix(12) {
             let i = item("\(s.harness.name) · \(s.title)" + (s.activity.map { " · \($0)" } ?? ""), nil)
@@ -298,5 +356,12 @@ extension AppDelegate: NSMenuDelegate {
         _ = item("About Agentshade", #selector(showAbout))
         _ = item("Settings…", #selector(openSettings), key: ",")
         menu.addItem(NSMenuItem(title: "Quit Agentshade", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+    }
+}
+
+extension AppDelegate: UNUserNotificationCenterDelegate {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                            withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {
+        done([.banner, .list])
     }
 }

@@ -98,6 +98,10 @@ struct AgentSession: Identifiable, Equatable {
     var activity: String?
     var lastWrite: Date
     var working: Bool
+    /// The agent ended its turn, as opposed to falling silent (often: waiting for you).
+    var ended = false
+    /// Set on sessions that just stopped: how long their stretch of work lasted.
+    var workedFor: TimeInterval?
 }
 
 // MARK: - Scanning transcripts
@@ -133,6 +137,7 @@ final class TranscriptScanner: @unchecked Sendable {
             out.append(AgentSession(id: url.path, harness: .craftAgents, model: .classify(p.model, connection: p.connection),
                                     modelName: p.model, title: p.title ?? ws, activity: p.activity,
                                     lastWrite: mtime, working: isWorking(mtime, ended: p.ended, now: now, quiet: 45)))
+            out[out.count - 1].ended = p.ended
         }
 
         // Claude Code, plus everything built on the Claude Agent SDK (Craft Agents, Yab), writes here.
@@ -144,6 +149,7 @@ final class TranscriptScanner: @unchecked Sendable {
                 // The same Craft session, seen through the SDK's own transcript, which is written live.
                 out[i].lastWrite = max(out[i].lastWrite, mtime)
                 out[i].working = working
+                out[i].ended = p.ended
                 out[i].activity = working ? (p.activity ?? out[i].activity) : nil
                 if out[i].modelName.isEmpty { out[i].modelName = p.model; out[i].model = .classify(p.model) }
                 continue
@@ -157,7 +163,7 @@ final class TranscriptScanner: @unchecked Sendable {
             default: harness = .claudeCode
             }
             out.append(AgentSession(id: url.path, harness: harness, model: .classify(p.model), modelName: p.model,
-                                    title: p.title ?? harness.name, activity: p.activity, lastWrite: mtime, working: working))
+                                    title: p.title ?? harness.name, activity: p.activity, lastWrite: mtime, working: working, ended: p.ended))
         }
 
         // Codex files its rollouts by date, so only today's and yesterday's folders matter.
@@ -168,7 +174,7 @@ final class TranscriptScanner: @unchecked Sendable {
                 let p = parsed(url, mtime) { parseCodex($0) }
                 out.append(AgentSession(id: url.path, harness: .codex, model: .classify(p.model.isEmpty ? "gpt" : p.model), modelName: p.model,
                                         title: p.title ?? "Codex", activity: p.activity, lastWrite: mtime,
-                                        working: isWorking(mtime, ended: p.ended, now: now, quiet: silence)))
+                                        working: isWorking(mtime, ended: p.ended, now: now, quiet: silence), ended: p.ended))
             }
         }
 
@@ -370,6 +376,10 @@ final class AgentMonitor {
     var enabled: Set<Harness> = Set(Harness.allCases) { didSet { publish(raw) } }
     var silence: TimeInterval = 120
     var onChange: (() -> Void)?
+    /// Sessions that just stopped working, so they can be announced.
+    var onFinished: (([AgentSession]) -> Void)?
+    /// When each working session started its current stretch of work.
+    private(set) var workingSince: [String: Date] = [:]
 
     private var raw: [AgentSession] = []
     private let scanner = TranscriptScanner()
@@ -377,6 +387,12 @@ final class AgentMonitor {
     private let queue = DispatchQueue(label: "agentshade.scan", qos: .utility)
 
     var working: [AgentSession] { sessions.filter(\.working) }
+
+    /// The longest stretch any session has been working right now.
+    var longestRun: TimeInterval {
+        let now = Date()
+        return working.compactMap { workingSince[$0.id].map { now.timeIntervalSince($0) } }.max() ?? 0
+    }
     var isBusy: Bool { !working.isEmpty }
 
     func start() {
@@ -404,10 +420,23 @@ final class AgentMonitor {
         if demo { list += AgentMonitor.demoSessions() }
         list.sort { ($0.harness.rawValue, $0.title) < ($1.harness.rawValue, $1.title) }
         let wasBusy = isBusy
+        let before = Set(sessions.filter(\.working).map(\.id))
+        let now = Date()
+        var finished: [AgentSession] = []
+        for sess in list {
+            if sess.working { if workingSince[sess.id] == nil { workingSince[sess.id] = now } }
+            else if before.contains(sess.id) {
+                var f = sess
+                f.workedFor = workingSince[sess.id].map { now.timeIntervalSince($0) }
+                if !sess.id.hasPrefix("demo-") { finished.append(f) }
+            }
+        }
+        for id in workingSince.keys where !list.contains(where: { $0.id == id && $0.working }) { workingSince[id] = nil }
         if list != sessions { sessions = list }
         if isBusy && !wasBusy { busySince = Date() }
         if !isBusy && wasBusy { lastFinished = Date(); busySince = nil }
         if isBusy && busySince == nil { busySince = Date() }
+        if !finished.isEmpty { onFinished?(finished) }
         onChange?()
     }
 

@@ -40,6 +40,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>15.0</string>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
+  <key>NSCalendarsFullAccessUsageDescription</key><string>Agentshade checks whether you are in a meeting, so it never covers your screen during one. Nothing leaves your Mac.</string>
+  <key>NSCalendarsUsageDescription</key><string>Agentshade checks whether you are in a meeting, so it never covers your screen during one. Nothing leaves your Mac.</string>
 </dict>
 </plist>
 PLIST
