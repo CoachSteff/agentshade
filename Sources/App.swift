@@ -294,8 +294,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             win.center()
             settingsWindow = win
         }
-        NSApp.activate()
+        // A menu bar app is not always allowed to take the front on its own; insist, since you asked for it.
+        NSApp.activate(ignoringOtherApps: true)
         settingsWindow?.makeKeyAndOrderFront(nil)
+        settingsWindow?.orderFrontRegardless()
     }
 
     @objc private func showAbout() {
