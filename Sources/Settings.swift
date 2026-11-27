@@ -102,6 +102,12 @@ extension String {
     }
 }
 
+enum Interaction: String, Codable, CaseIterable, Identifiable {
+    case explore, leave
+    var id: String { rawValue }
+    var label: String { self == .explore ? "Explore it (Esc returns)" : "Return to work at once" }
+}
+
 enum FrameRate: Int, Codable, CaseIterable, Identifiable {
     case fps30 = 30, fps60 = 60
     var id: Int { rawValue }
@@ -131,6 +137,7 @@ struct ShadeSettings: Codable, Equatable {
     var notifyOnlyAway = true
     var whenDone = WhenDone.keep
     var everyDisplay = true
+    var interaction = Interaction.explore
     var hotKey = true
 
     // How it looks

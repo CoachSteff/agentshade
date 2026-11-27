@@ -102,6 +102,8 @@ struct AgentSession: Identifiable, Equatable {
     var ended = false
     /// Set on sessions that just stopped: how long their stretch of work lasted.
     var workedFor: TimeInterval?
+    /// The project folder the agent works in, when the transcript says.
+    var cwd: String?
 }
 
 // MARK: - Scanning transcripts
@@ -121,6 +123,7 @@ final class TranscriptScanner: @unchecked Sendable {
         var ended = false
         var entrypoint: String?
         var sdkSessionId: String?
+        var cwd: String?
     }
 
     /// `recent` is how far back finished sessions are kept (they fade out on the outer ring);
@@ -138,6 +141,7 @@ final class TranscriptScanner: @unchecked Sendable {
                                     modelName: p.model, title: p.title ?? ws, activity: p.activity,
                                     lastWrite: mtime, working: isWorking(mtime, ended: p.ended, now: now, quiet: 45)))
             out[out.count - 1].ended = p.ended
+            out[out.count - 1].cwd = p.cwd
         }
 
         // Claude Code, plus everything built on the Claude Agent SDK (Craft Agents, Yab), writes here.
@@ -150,6 +154,7 @@ final class TranscriptScanner: @unchecked Sendable {
                 out[i].lastWrite = max(out[i].lastWrite, mtime)
                 out[i].working = working
                 out[i].ended = p.ended
+                if out[i].cwd == nil { out[i].cwd = p.cwd }
                 out[i].activity = working ? (p.activity ?? out[i].activity) : nil
                 if out[i].modelName.isEmpty { out[i].modelName = p.model; out[i].model = .classify(p.model) }
                 continue
@@ -163,7 +168,7 @@ final class TranscriptScanner: @unchecked Sendable {
             default: harness = .claudeCode
             }
             out.append(AgentSession(id: url.path, harness: harness, model: .classify(p.model), modelName: p.model,
-                                    title: p.title ?? harness.name, activity: p.activity, lastWrite: mtime, working: working, ended: p.ended))
+                                    title: p.title ?? harness.name, activity: p.activity, lastWrite: mtime, working: working, ended: p.ended, cwd: p.cwd))
         }
 
         // Codex files its rollouts by date, so only today's and yesterday's folders matter.
@@ -174,7 +179,7 @@ final class TranscriptScanner: @unchecked Sendable {
                 let p = parsed(url, mtime) { parseCodex($0) }
                 out.append(AgentSession(id: url.path, harness: .codex, model: .classify(p.model.isEmpty ? "gpt" : p.model), modelName: p.model,
                                         title: p.title ?? "Codex", activity: p.activity, lastWrite: mtime,
-                                        working: isWorking(mtime, ended: p.ended, now: now, quiet: silence), ended: p.ended))
+                                        working: isWorking(mtime, ended: p.ended, now: now, quiet: silence), ended: p.ended, cwd: p.cwd))
             }
         }
 
@@ -284,7 +289,8 @@ final class TranscriptScanner: @unchecked Sendable {
         var p = Parsed()
         p.model = lastValue("model", in: t) { $0.hasPrefix("<") } ?? ""
         p.entrypoint = lastValue("entrypoint", in: t)
-        p.title = lastValue("customTitle", in: t) ?? project(lastValue("cwd", in: t))
+        p.cwd = lastValue("cwd", in: t)
+        p.title = lastValue("customTitle", in: t) ?? project(p.cwd)
         if let r = t.range(of: "\"type\":\"tool_use\"", options: .backwards),
            let n = t.range(of: "\"name\":\"", range: r.upperBound..<t.endIndex),
            let close = t[n.upperBound...].firstIndex(of: "\"") {
@@ -316,7 +322,8 @@ final class TranscriptScanner: @unchecked Sendable {
         let t = tail(url, bytes: 200_000)
         var p = Parsed()
         p.model = lastValue("model", in: t) ?? lastValue("model", in: head(url)) ?? ""
-        p.title = project(lastValue("cwd", in: head(url)))
+        p.cwd = lastValue("cwd", in: head(url))
+        p.title = project(p.cwd)
         p.activity = lastValue("name", in: t).map(friendlyTool)
         for obj in lastLines(t, 6) {
             let payload = obj["payload"] as? [String: Any]
@@ -336,6 +343,7 @@ final class TranscriptScanner: @unchecked Sendable {
             p.model = obj["model"] as? String ?? ""
             p.connection = obj["llmConnection"] as? String
             p.sdkSessionId = obj["sdkSessionId"] as? String
+            p.cwd = (obj["workingDirectory"] as? String).map { ($0 as NSString).expandingTildeInPath }
             let name = obj["name"] as? String
             p.title = name?.isEmpty == false ? name : project(obj["workingDirectory"] as? String)
         }

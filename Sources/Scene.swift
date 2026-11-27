@@ -13,6 +13,10 @@ struct SceneInput {
     var sky: Sky? = nil
     /// Draws the hint about returning to work; off in the Settings preview.
     var showHint = true
+    /// What you clicked and what the pointer is over: "session:…", "harness:…", "model:…", "group:3" or "core".
+    var selection: String? = nil
+    var hover: String? = nil
+    var hint = "Move the mouse, click or press Esc to return"
 }
 
 /// The overlay: a glowing brain inside rings of models, harnesses and sessions, all slowly turning.
@@ -21,7 +25,9 @@ struct SceneView: View {
     var paused = false
     var maxFPS: Double? = nil
     var fixedDate: Date? = nil
-    @State private var memory = SceneMemory()
+    /// Pass one in to hit-test clicks against what was drawn; otherwise the view keeps its own.
+    var memory: SceneMemory? = nil
+    @State private var ownMemory = SceneMemory()
 
     var body: some View {
         let fps = maxFPS ?? Double(input.settings.frameRate.rawValue)
@@ -36,7 +42,7 @@ struct SceneView: View {
 
     private func canvas(_ date: Date) -> some View {
         Canvas(rendersAsynchronously: false) { gc, size in
-            SceneRenderer(input: input, memory: memory, date: date, size: size).draw(&gc)
+            SceneRenderer(input: input, memory: memory ?? ownMemory, date: date, size: size).draw(&gc)
         }
         .background(Color(hex: "03040A"))
     }
@@ -44,6 +50,15 @@ struct SceneView: View {
 
 /// State carried between frames: smoothed node positions, fade-ins, rotation phases.
 final class SceneMemory {
+    /// Clickable spots from the last frame, for hover and click.
+    struct Target { var id: String; var point: CGPoint; var radius: Double }
+    var targets: [Target] = []
+
+    func hit(_ p: CGPoint) -> String? {
+        targets.filter { hypot($0.point.x - p.x, $0.point.y - p.y) <= $0.radius }
+            .min { hypot($0.point.x - p.x, $0.point.y - p.y) / $0.radius < hypot($1.point.x - p.x, $1.point.y - p.y) / $1.radius }?.id
+    }
+
     struct Node { var slot: Double; var presence: Double; var session: AgentSession? }
     var nodes: [String: Node] = [:]
     var lastTime: Double?
@@ -115,6 +130,23 @@ struct SceneRenderer {
 
     private var s: ShadeSettings { input.settings }
 
+    private var focusID: String? { input.selection ?? input.hover }
+
+    /// The sessions the selection (or hover) is about; nil when nothing narrows the view.
+    private var focus: Set<String>? {
+        guard let f = focusID else { return nil }
+        let parts = f.split(separator: ":", maxSplits: 1).map(String.init)
+        guard parts.count == 2 else { return nil }
+        switch parts[0] {
+        case "session": return [parts[1]]
+        case "harness": return Set(input.sessions.filter { $0.harness.rawValue == parts[1] }.map(\.id))
+        case "model": return Set(input.sessions.filter { $0.model.rawValue == parts[1] }.map(\.id))
+        default: return nil
+        }
+    }
+
+    private func dim(_ on: Bool) -> Double { on ? 1 : 0.16 }
+
     /// Names, counts and status in Braille when chosen; the clock, legend and the way out stay readable.
     private func b(_ text: String) -> String { s.textStyle.write(text) }
 
@@ -129,6 +161,10 @@ struct SceneRenderer {
         let dt = min(0.1, max(0, t - (memory.lastTime ?? t)))
         memory.lastTime = t
         memory.phase += dt * s.rotation
+        memory.targets = []
+        let focus = self.focus
+        let focusedHarnesses = focus.map { f in Set(input.sessions.filter { f.contains($0.id) }.map(\.harness.rawValue)) }
+        let focusedModels = focus.map { f in Set(input.sessions.filter { f.contains($0.id) }.map(\.model.rawValue)) }
         // A still frame (render, first preview frame) shows the scene settled, mid-rotation.
         let phase = memory.phase + 40
 
@@ -190,7 +226,7 @@ struct SceneRenderer {
             guard let sess = memory.nodes[node.id]?.session,
                   let h = harnessNodes.first(where: { $0.id == sess.harness.rawValue }) else { continue }
             connect(&additive, from: node, to: h, center: center, rgb: sess.model.rgb, unit: unit, t: t,
-                    strength: node.presence * (sess.working ? 1 : 0.25), flowing: sess.working, seed: Double(abs(node.id.hashValue % 97)))
+                    strength: node.presence * (sess.working ? 1 : 0.25) * dim(focus?.contains(sess.id) ?? true) * (focus?.contains(sess.id) == true ? 1.6 : 1), flowing: sess.working, seed: Double(abs(node.id.hashValue % 97)))
         }
         var pairs = Set<String>()
         for sess in input.sessions {
@@ -201,7 +237,9 @@ struct SceneRenderer {
             pairs.insert(key)
             let live = input.sessions.contains { $0.working && $0.harness == sess.harness && $0.model == sess.model }
             connect(&additive, from: h, to: m, center: center, rgb: sess.model.rgb, unit: unit, t: t,
-                    strength: min(h.presence, m.presence) * (live ? 1 : 0.25), flowing: live, seed: Double(pairs.count) * 13)
+                    strength: min(h.presence, m.presence) * (live ? 1 : 0.25)
+                        * dim(focus.map { f in input.sessions.contains { f.contains($0.id) && $0.harness == sess.harness && $0.model == sess.model } } ?? true),
+                    flowing: live, seed: Double(pairs.count) * 13)
         }
         let coreNode = RingNode(id: "core", angle: 0, radius: R * 0.17, point: center, presence: 1, rgb: coreRGB, active: true)
         for m in modelNodes where input.sessions.contains(where: { $0.model.rawValue == m.id }) {
@@ -210,14 +248,36 @@ struct SceneRenderer {
             target.angle = m.angle
             target.point = polar(center, R * 0.17, m.angle)
             connect(&additive, from: m, to: target, center: center, rgb: m.rgb, unit: unit, t: t,
-                    strength: m.presence * (live ? 1 : 0.25), flowing: live, seed: m.angle * 10, straight: true)
+                    strength: m.presence * (live ? 1 : 0.25) * dim(focusedModels?.contains(m.id) ?? true), flowing: live, seed: m.angle * 10, straight: true)
         }
 
         core(&gc, center: center, R: R, t: t, rgb: coreRGB, heat: heat, reveal: stage(0.3))
 
-        for n in modelNodes { modelNode(&gc, n, center: center, unit: unit, t: t, count: working.filter { $0.model.rawValue == n.id }.count) }
-        for (i, n) in harnessNodes.enumerated() { harnessNode(&gc, n, harness: harnesses[i], center: center, unit: unit, t: t) }
-        for n in sessionNodes { sessionNode(&gc, n, center: center, unit: unit, t: t) }
+        memory.targets.append(.init(id: "core", point: center, radius: R * 0.2))
+        for var n in modelNodes {
+            n.presence *= dim(focusedModels?.contains(n.id) ?? true)
+            modelNode(&gc, n, center: center, unit: unit, t: t, count: working.filter { $0.model.rawValue == n.id }.count)
+            memory.targets.append(.init(id: "model:\(n.id)", point: n.point, radius: unit * 2.4))
+        }
+        for (i, var n) in harnessNodes.enumerated() {
+            n.presence *= dim(focusedHarnesses?.contains(n.id) ?? true)
+            harnessNode(&gc, n, harness: harnesses[i], center: center, unit: unit, t: t)
+            memory.targets.append(.init(id: "harness:\(n.id)", point: n.point, radius: unit * 2.4))
+        }
+        for var n in sessionNodes {
+            n.presence *= dim(focus?.contains(n.id) ?? true)
+            sessionNode(&gc, n, center: center, unit: unit, t: t)
+            memory.targets.append(.init(id: "session:\(n.id)", point: n.point, radius: unit * 2))
+        }
+        // A turning ring marks what you clicked; a fainter one what the pointer is over.
+        for (id, strong) in [(input.selection, true), (input.hover, false)] {
+            guard let id, id != input.selection || strong, let t0 = memory.targets.first(where: { $0.id == id }) else { continue }
+            let r = id == "core" ? R * 0.26 : t0.radius * 0.95
+            var ring = Path()
+            ring.addArc(center: t0.point, radius: r, startAngle: .zero, endAngle: .degrees(360), clockwise: false)
+            gc.stroke(ring, with: .color(.white.opacity(strong ? 0.75 : 0.35)),
+                      style: StrokeStyle(lineWidth: max(1, unit * (strong ? 0.08 : 0.05)), dash: [unit * 0.5, unit * 0.35], dashPhase: t * unit * 0.8))
+        }
 
         captions(&gc, center: center, R: R, unit: unit, working: working, alpha: stage(4))
         if s.showLegend { legend(&gc, unit: unit, alpha: stage(4)) }
@@ -357,6 +417,19 @@ struct SceneRenderer {
             add.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)),
                      with: .radialGradient(Gradient(colors: [RGB(hex: hex).mix(.white, 0.5).color(0.7 * k * alpha), RGB(hex: hex).color(0)]),
                                            center: p, startRadius: 0, endRadius: r))
+        }
+
+        for (gi, g) in sky.groups.enumerated() {
+            let id = "group:\(gi)"
+            let p = pos(g.x, g.y)
+            let r = g.band ? px * 60 : max(px * 40, g.radius * h * 1.3)
+            memory.targets.append(.init(id: id, point: p, radius: r))
+            if input.selection == id || input.hover == id {
+                let strong = input.selection == id
+                add.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)),
+                         with: .radialGradient(Gradient(colors: [RGB(hex: g.hex).color((strong ? 0.16 : 0.08) * alpha), .clear]),
+                                               center: p, startRadius: 0, endRadius: r))
+            }
         }
 
         guard s.showLabels else { return }
@@ -691,7 +764,7 @@ struct SceneRenderer {
                     .foregroundColor(.white.opacity(0.5 * alpha)),
                 at: CGPoint(x: size.width / 2, y: bottom - big * 0.6), anchor: .center)
         if input.showHint {
-            gc.draw(Text("Move the mouse, click or press Esc to return").font(.system(size: big * 0.5)).tracking(big * 0.05)
+            gc.draw(Text(input.hint).font(.system(size: big * 0.5)).tracking(big * 0.05)
                         .foregroundColor(.white.opacity(0.26 * alpha)),
                     at: CGPoint(x: size.width / 2, y: bottom + big * 0.6), anchor: .center)
         }

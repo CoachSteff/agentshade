@@ -19,6 +19,8 @@ struct Sky: Equatable {
         var x: Double, y: Double, radius: Double
         var band: Bool
         var hex: String
+        var path: String = ""
+        var newest: Date = .distantPast
     }
     var name: String
     var stars: [Star] = []
@@ -74,6 +76,11 @@ final class VaultReader: @unchecked Sendable {
         let biggest = ordered.first!
         let hasBand = biggest.value.count >= 200 && Double(biggest.value.count) > Double(notes.count) * 0.4
 
+        func folder(_ k: String) -> String {
+            if k == vaultName { return root.path }
+            if let n = byGroup[k]?.first, n.rel.count >= 3, n.rel[1] == k { return root.appendingPathComponent(n.rel[0]).appendingPathComponent(k).path }
+            return root.appendingPathComponent(k).path
+        }
         var sky = Sky(name: vaultName)
         var index: [String: Int] = [:]
         var anchor = 0
@@ -84,7 +91,8 @@ final class VaultReader: @unchecked Sendable {
             var g = SeededRandom(seed: name.utf8.reduce(5381) { ($0 &* 33) &+ UInt64($1) })
             let label = name.trimmingCharacters(in: CharacterSet(charactersIn: "_")).replacingOccurrences(of: "-", with: " ").uppercased()
             if band {
-                sky.groups.append(Sky.Group(name: label, count: list.count, x: 0.62, y: -0.34, radius: 0, band: true, hex: "C7D6FF"))
+                sky.groups.append(Sky.Group(name: label, count: list.count, x: 0.62, y: -0.34, radius: 0, band: true, hex: "C7D6FF",
+                                            path: folder(name), newest: sorted.first?.modified ?? .distantPast))
                 let n = Double(sorted.count)
                 for (i, note) in sorted.enumerated() {
                     // Along a diagonal from lower left (oldest) to upper right (newest), with a gentle wave.
@@ -103,7 +111,7 @@ final class VaultReader: @unchecked Sendable {
                 anchor += 1
                 let radius = min(0.15, 0.03 + 0.011 * sqrt(Double(list.count)))
                 sky.groups.append(Sky.Group(name: label, count: list.count, x: ax, y: ay, radius: radius, band: false,
-                                            hex: Self.tints[(gi) % Self.tints.count]))
+                                            hex: Self.tints[(gi) % Self.tints.count], path: folder(name), newest: sorted.first?.modified ?? .distantPast))
                 for (i, note) in sorted.enumerated() {
                     let rank = Double(i) / max(1, Double(sorted.count - 1))
                     let r = radius * (0.15 + 0.85 * sqrt(rank)) * (0.75 + g.next() * 0.5)

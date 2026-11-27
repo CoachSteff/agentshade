@@ -241,7 +241,13 @@ struct OverlayPane: View {
 
         Card(title: "Screens and coming back") {
             Toggle("Cover every display", isOn: $state.settings.everyDisplay)
-            Text("Move the mouse, click, scroll or press Esc to return. Key presses on the overlay go nowhere, so your agents never get stray input.")
+            Picker("When I touch the mouse or keyboard", selection: $state.settings.interaction) {
+                ForEach(Interaction.allCases) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            Text(state.settings.interaction == .explore
+                 ? "Hover and click sessions, harnesses, models, the core or a constellation to see what they are, copy details and jump to the app. Esc, the Return button or ⌃⌥⌘A takes you back. Other key presses go nowhere, so your agents never get stray input."
+                 : "Moving the mouse, clicking, scrolling or any key brings you straight back. Key presses on the overlay go nowhere.")
                 .font(.callout).foregroundStyle(.secondary)
             Button("Preview Full Screen", systemImage: "play.fill", action: preview)
         }

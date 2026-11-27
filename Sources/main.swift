@@ -26,6 +26,12 @@ if args.contains("--scan") {
     exit(0)
 }
 
+// `Agentshade --hotkey` prints which physical key the shortcut uses on this keyboard (0 = QWERTY A, 12 = AZERTY A).
+if args.contains("--hotkey") {
+    print("A is key code \(HotKey.keyCode(for: "a").map(String.init) ?? "unknown")")
+    exit(0)
+}
+
 // `Agentshade --quiet` says whether anything would keep the overlay away right now.
 if args.contains("--quiet") {
     MainActor.assumeIsolated {
@@ -52,6 +58,19 @@ if let out = value("--render") {
                                lastFinished: nil, shownAt: nil,
                                sky: settings.vaultStars ? (settings.vaultPath ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) } : nil)
         writePNG(SceneView(input: input, fixedDate: Date()).frame(width: size[0], height: size[1]), to: out)
+        exit(0)
+    }
+}
+
+// `Agentshade --explore out.png session:…|harness:craftAgents|model:claude|core` draws the overlay with sample agents and that selection.
+if let out = value("--explore"), let sel = value(out) ?? args.last {
+    MainActor.assumeIsolated {
+        let state = ShadeState()
+        state.persist = false
+        let monitor = AgentMonitor()
+        monitor.demo = true
+        let view = OverlayRoot(state: state, monitor: monitor, vault: VaultMonitor(), selection: sel, leave: {})
+        writePNG(view.frame(width: 1800, height: 1125), to: out)
         exit(0)
     }
 }

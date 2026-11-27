@@ -2,7 +2,9 @@
 
 Agentshade is a screen shade for macOS that appears while your AI agents work. When you step away, it covers every display with a slowly turning, glowing map of what is running: a brain at the centre, then a ring of models (Claude, ChatGPT, Gemini, Mistral, local), a ring of harnesses (Claude Code, Codex, Craft Agents, Antigravity and more) and an outer ring of live sessions, each with what it is doing right now. Light pulses flow from every session through its harness and model into the brain.
 
-Move the mouse, click, scroll or press Esc and it fades away at once. Key presses on the overlay go nowhere, so nothing reaches your agents by accident.
+By default you can explore it: hover and click a session, harness, model, the core or a constellation, and its whole chain lights up while a panel shows the details, which you can select and copy, with buttons to open the app, the project folder or the transcript. Esc, the Return button or ⌃⌥⌘A takes you back. Key presses on the overlay go nowhere, so nothing reaches your agents by accident. If you prefer it to vanish at the first touch of mouse or keyboard, choose that under Overlay.
+
+The shortcut follows your keyboard layout: on AZERTY it is the key labelled A, not the one where QWERTY has it.
 
 ## The night sky
 
@@ -47,6 +49,8 @@ Settings, with a live preview on top:
 ```bash
 build/Agentshade.app/Contents/MacOS/Agentshade --scan
 build/Agentshade.app/Contents/MacOS/Agentshade --quiet
+build/Agentshade.app/Contents/MacOS/Agentshade --hotkey
+build/Agentshade.app/Contents/MacOS/Agentshade --explore out.png harness:craftAgents
 build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600 [--live]
 build/Agentshade.app/Contents/MacOS/Agentshade -snapshotSettings out.png -settingsPane agents
 build/Agentshade.app/Contents/MacOS/Agentshade --icon Resources/icon-1024.png

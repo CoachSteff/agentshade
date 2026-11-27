@@ -9,19 +9,6 @@ final class OverlayWindow: NSWindow {
     override func keyDown(with event: NSEvent) {}
 }
 
-/// Hosts the scene; reads the monitor so the overlay updates live.
-struct OverlayRoot: View {
-    let state: ShadeState
-    let monitor: AgentMonitor
-    let vault: VaultMonitor
-    var body: some View {
-        SceneView(input: SceneInput(sessions: monitor.sessions, settings: state.settings, busySince: monitor.busySince,
-                                    lastFinished: monitor.lastFinished, shownAt: state.shownAt,
-                                    sky: state.settings.vaultStars ? vault.sky : nil))
-            .ignoresSafeArea()
-    }
-}
-
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let state = ShadeState()
@@ -129,7 +116,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let idle = idleSeconds
         if let shown = state.shownAt {
             // Any input after a short grace period brings you back (the event monitor usually gets there first).
-            if Date().timeIntervalSince(shown) > 1.2 && idle < 0.4 { hideOverlay(byYou: true); return }
+            if state.settings.interaction == .leave, Date().timeIntervalSince(shown) > 1.2 && idle < 0.4 { hideOverlay(byYou: true); return }
             if shownAutomatically, state.settings.whenDone == .hide, !monitor.isBusy,
                let done = monitor.lastFinished, Date().timeIntervalSince(done) > 6 { hideOverlay() }
             return
@@ -210,7 +197,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             win.isReleasedWhenClosed = false
             win.alphaValue = 0
             win.acceptsMouseMovedEvents = true
-            let host = NSHostingView(rootView: OverlayRoot(state: state, monitor: monitor, vault: vault))
+            let host = NSHostingView(rootView: OverlayRoot(state: state, monitor: monitor, vault: vault,
+                                                           leave: { [weak self] in self?.hideOverlay(byYou: true) }))
             if state.settings.backdrop == .frosted {
                 let blur = NSVisualEffectView(frame: CGRect(origin: .zero, size: screen.frame.size))
                 blur.material = .hudWindow
@@ -230,10 +218,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.activate()
         overlays.first?.makeKey()
         NSCursor.setHiddenUntilMouseMoves(true)
-        // Escape, any key, a click, a scroll or a mouse move: all of them bring you straight back.
+        let explore = state.settings.interaction == .explore
+        // Explore: the mouse works on the overlay, other keys go nowhere (⌘C still copies), Esc returns.
+        // Otherwise: Escape, any key, a click, a scroll or a mouse move all bring you straight back.
         eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown,
                                                                    .mouseMoved, .scrollWheel, .flagsChanged]) { [weak self] event in
             guard let self, let shown = self.state.shownAt else { return event }
+            if event.type == .keyDown && event.keyCode == 53 { self.hideOverlay(byYou: true); return nil }
+            if explore {
+                if event.type == .keyDown { return event.modifierFlags.contains(.command) ? event : nil }
+                return event
+            }
             let grace = event.type == .mouseMoved ? 1.2 : 0.3
             if Date().timeIntervalSince(shown) > grace || event.keyCode == 53 { self.hideOverlay(byYou: true) }
             return nil
@@ -267,6 +262,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func buildMenu() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        // Lets macOS and menu bar managers such as Thaw remember where you put it.
+        statusItem.autosaveName = "Agentshade"
         statusItem.menu = NSMenu()
         statusItem.menu?.delegate = self
         updateIcon()
