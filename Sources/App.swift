@@ -1,0 +1,274 @@
+import AppKit
+import SwiftUI
+
+/// A borderless window that can still take key presses, so typing on the overlay goes nowhere else.
+final class OverlayWindow: NSWindow {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { true }
+    override func keyDown(with event: NSEvent) {}
+}
+
+/// Hosts the scene; reads the monitor so the overlay updates live.
+struct OverlayRoot: View {
+    let state: ShadeState
+    let monitor: AgentMonitor
+    var body: some View {
+        SceneView(input: SceneInput(sessions: monitor.sessions, settings: state.settings, busySince: monitor.busySince,
+                                    lastFinished: monitor.lastFinished, shownAt: state.shownAt))
+            .ignoresSafeArea()
+    }
+}
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    let state = ShadeState()
+    let monitor = AgentMonitor()
+    private var overlays: [NSWindow] = []
+    private var statusItem: NSStatusItem!
+    private var settingsWindow: NSWindow?
+    private var hotKey: HotKey?
+    private var poll: Timer?
+    private var wasBusy = false
+    private var previousApp: NSRunningApplication?
+    private var shownAutomatically = false
+    private var screensAsleep = false
+
+    func applicationDidFinishLaunching(_ note: Notification) {
+        // Testing aid: `-snapshotSettings out.png -settingsPane look` saves a picture of Settings and quits.
+        if let out = UserDefaults.standard.string(forKey: "snapshotSettings") {
+            state.persist = false
+            monitor.demo = true
+            openSettings()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
+                func scrollers(_ v: NSView) -> [NSScrollView] { ((v as? NSScrollView).map { [$0] } ?? []) + v.subviews.flatMap(scrollers) }
+                let content = self?.settingsWindow?.contentView
+                if let view = content, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
+                    view.cacheDisplay(in: view.bounds, to: rep)
+                    try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: out))
+                }
+                NSApp.terminate(nil)
+            }
+            return
+        }
+
+        buildMenu()
+        applySettings()
+        state.onSettingsChange = { [weak self] in self?.applySettings() }
+        monitor.onChange = { [weak self] in self?.agentsChanged() }
+        monitor.start()
+        schedulePoll(fast: false)
+
+        let ws = NSWorkspace.shared.notificationCenter
+        for (name, asleep) in [(NSWorkspace.screensDidSleepNotification, true), (NSWorkspace.screensDidWakeNotification, false)] {
+            ws.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in
+                    self?.screensAsleep = asleep
+                    if asleep { self?.hideOverlay() }
+                }
+            }
+        }
+        if UserDefaults.standard.bool(forKey: "openSettings") { openSettings() }
+        if UserDefaults.standard.bool(forKey: "showOverlay") { showOverlay(automatic: false) }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        openSettings()
+        return false
+    }
+
+    private func applySettings() {
+        statusItem?.isVisible = state.settings.showMenuIcon
+        monitor.demo = state.settings.demo
+        monitor.silence = state.settings.silence
+        monitor.enabled = Set(Harness.allCases).subtracting(state.settings.disabledHarnesses)
+        if state.settings.hotKey, hotKey == nil {
+            hotKey = HotKey { [weak self] in Task { @MainActor in self?.toggleOverlay() } }
+        } else if !state.settings.hotKey {
+            hotKey = nil
+        }
+        updateIcon()
+    }
+
+    // MARK: When to show
+
+    private func agentsChanged() {
+        updateIcon()
+        let busy = monitor.isBusy
+        if busy && !wasBusy && state.settings.showWhenAgentStarts && overlays.isEmpty { showOverlay(automatic: true) }
+        wasBusy = busy
+    }
+
+    private func schedulePoll(fast: Bool) {
+        poll?.invalidate()
+        poll = Timer.scheduledTimer(withTimeInterval: fast ? 0.2 : 1, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.evaluate() }
+        }
+    }
+
+    /// Seconds since the last keyboard, mouse or trackpad input. No permission needed.
+    private var idleSeconds: Double {
+        CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
+    }
+
+    private func evaluate() {
+        let idle = idleSeconds
+        if let shown = state.shownAt {
+            // Any input after a short grace period brings you back.
+            if Date().timeIntervalSince(shown) > 1.2 && idle < 0.4 { hideOverlay(); return }
+            if shownAutomatically, state.settings.whenDone == .hide, !monitor.isBusy,
+               let done = monitor.lastFinished, Date().timeIntervalSince(done) > 6 { hideOverlay() }
+            return
+        }
+        guard !screensAsleep, state.settings.showWhenIdle, monitor.isBusy, idle >= state.settings.idleDelay else { return }
+        showOverlay(automatic: true)
+    }
+
+    // MARK: Overlay
+
+    @objc func showOverlayNow() { showOverlay(automatic: false) }
+
+    private func toggleOverlay() {
+        if state.shownAt == nil { showOverlay(automatic: false) } else { hideOverlay() }
+    }
+
+    private func showOverlay(automatic: Bool) {
+        guard overlays.isEmpty else { return }
+        shownAutomatically = automatic
+        previousApp = NSWorkspace.shared.frontmostApplication
+        state.shownAt = Date()
+        let screens = state.settings.everyDisplay ? NSScreen.screens : [NSScreen.main ?? NSScreen.screens[0]]
+        overlays = screens.map { screen in
+            let win = OverlayWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+            win.setFrame(screen.frame, display: false)
+            win.level = .screenSaver
+            win.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
+            win.isOpaque = state.settings.backdrop == .space
+            win.backgroundColor = state.settings.backdrop == .space ? .black : .clear
+            win.hasShadow = false
+            win.isReleasedWhenClosed = false
+            win.alphaValue = 0
+            let host = NSHostingView(rootView: OverlayRoot(state: state, monitor: monitor))
+            if state.settings.backdrop == .frosted {
+                let blur = NSVisualEffectView(frame: CGRect(origin: .zero, size: screen.frame.size))
+                blur.material = .hudWindow
+                blur.blendingMode = .behindWindow
+                blur.state = .active
+                blur.appearance = NSAppearance(named: .darkAqua)
+                host.frame = blur.bounds
+                host.autoresizingMask = [.width, .height]
+                blur.addSubview(host)
+                win.contentView = blur
+            } else {
+                win.contentView = host
+            }
+            win.makeKeyAndOrderFront(nil)
+            return win
+        }
+        NSApp.activate()
+        overlays.first?.makeKey()
+        NSCursor.setHiddenUntilMouseMoves(true)
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = 0.9
+            overlays.forEach { $0.animator().alphaValue = 1 }
+        }
+        schedulePoll(fast: true)
+    }
+
+    private func hideOverlay() {
+        guard !overlays.isEmpty else { return }
+        let closing = overlays
+        overlays = []
+        state.shownAt = nil
+        NSAnimationContext.runAnimationGroup({ ctx in
+            ctx.duration = 0.3
+            closing.forEach { $0.animator().alphaValue = 0 }
+        }, completionHandler: {
+            Task { @MainActor in closing.forEach { $0.orderOut(nil); $0.contentView = nil } }
+        })
+        if settingsWindow?.isVisible != true { previousApp?.activate() }
+        schedulePoll(fast: false)
+    }
+
+    // MARK: Menu bar
+
+    private func buildMenu() {
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        statusItem.menu = NSMenu()
+        statusItem.menu?.delegate = self
+        updateIcon()
+    }
+
+    private func updateIcon() {
+        let name = monitor.isBusy ? "brain.fill" : "brain"
+        let image = NSImage(systemSymbolName: name, accessibilityDescription: "Agentshade")
+            ?? NSImage(systemSymbolName: "brain", accessibilityDescription: "Agentshade")
+        if statusItem?.button?.image != image { statusItem?.button?.image = image }
+    }
+
+    @objc func openSettings() {
+        if settingsWindow == nil {
+            let host = NSHostingController(rootView: SettingsView(state: state, monitor: monitor,
+                                                                  preview: { [weak self] in self?.showOverlay(automatic: false) }))
+            let win = NSWindow(contentViewController: host)
+            win.title = "Agentshade"
+            win.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+            win.setContentSize(NSSize(width: 880, height: 780))
+            win.minSize = NSSize(width: 740, height: 540)
+            win.isReleasedWhenClosed = false
+            win.delegate = self
+            win.center()
+            settingsWindow = win
+        }
+        NSApp.activate()
+        settingsWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    @objc private func showAbout() {
+        let body = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+        let para = NSMutableParagraphStyle()
+        para.alignment = .center
+        para.paragraphSpacing = 6
+        let credits = NSAttributedString(string: """
+            A screen shade for while your agents work: a glowing brain inside rings of models, harnesses and sessions.
+
+            Made by Steff Vanhaverbeke.
+
+            Free software under the GNU General Public License, version 3 or later.
+            """, attributes: [.font: body, .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: para])
+        NSApp.activate()
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits, .applicationName: "Agentshade"])
+    }
+
+    @objc private func toggleIdle() { state.settings.showWhenIdle.toggle() }
+    @objc private func toggleDemo() { state.settings.demo.toggle() }
+}
+
+extension AppDelegate: NSMenuDelegate {
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        func item(_ title: String, _ action: Selector?, on: Bool? = nil, key: String = "") -> NSMenuItem {
+            let i = NSMenuItem(title: title, action: action, keyEquivalent: key)
+            i.target = self
+            if let on { i.state = on ? .on : .off }
+            if action == nil { i.isEnabled = false }
+            menu.addItem(i)
+            return i
+        }
+        let working = monitor.working
+        _ = item(working.isEmpty ? "No agents working" : "\(working.count) \(working.count == 1 ? "agent" : "agents") working", nil)
+        for s in working.prefix(12) {
+            let i = item("\(s.harness.name) · \(s.title)" + (s.activity.map { " · \($0)" } ?? ""), nil)
+            i.image = NSImage(systemSymbolName: "circle.fill", accessibilityDescription: nil)?
+                .withSymbolConfiguration(.init(paletteColors: [NSColor(s.model.color)]).applying(.init(pointSize: 7, weight: .regular)))
+        }
+        menu.addItem(.separator())
+        let show = item("Show Overlay Now", #selector(showOverlayNow), key: "a")
+        show.keyEquivalentModifierMask = [.control, .option, .command]
+        _ = item("Show When I Step Away", #selector(toggleIdle), on: state.settings.showWhenIdle)
+        _ = item("Demo Agents", #selector(toggleDemo), on: state.settings.demo)
+        menu.addItem(.separator())
+        _ = item("About Agentshade", #selector(showAbout))
+        _ = item("Settings…", #selector(openSettings), key: ",")
+        menu.addItem(NSMenuItem(title: "Quit Agentshade", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+    }
+}

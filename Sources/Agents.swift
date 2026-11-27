@@ -1,0 +1,431 @@
+import Foundation
+import Observation
+import SwiftUI
+
+// MARK: - What we know about
+
+enum ModelFamily: String, CaseIterable, Codable, Identifiable {
+    case claude, chatgpt, gemini, mistral, local, other
+    var id: String { rawValue }
+
+    var name: String {
+        switch self {
+        case .claude: "Claude"
+        case .chatgpt: "ChatGPT"
+        case .gemini: "Gemini"
+        case .mistral: "Mistral"
+        case .local: "Local"
+        case .other: "Other"
+        }
+    }
+
+    var color: Color { Color(hex: hex) }
+    var hex: String {
+        switch self {
+        case .claude: "F08A5D"
+        case .chatgpt: "3EE0B0"
+        case .gemini: "5B8DFF"
+        case .mistral: "FFC145"
+        case .local: "B583FF"
+        case .other: "9AA7BA"
+        }
+    }
+
+    /// The rings always show the big five; "Other" only appears while something uses it.
+    static let core: [ModelFamily] = [.claude, .chatgpt, .gemini, .mistral, .local]
+
+    static func classify(_ raw: String, connection: String? = nil) -> ModelFamily {
+        let m = raw.lowercased()
+        let c = (connection ?? "").lowercased()
+        if c.contains("ollama") || c.contains("lmstudio") || c.contains("lm-studio") || c.contains("local") { return .local }
+        if m.hasPrefix("claude") || m.contains("anthropic") || m.contains("opus") || m.contains("sonnet") || m.contains("haiku") || m.contains("fable") { return .claude }
+        if m.hasPrefix("gpt") || m.hasPrefix("o1") || m.hasPrefix("o3") || m.hasPrefix("o4") || m.contains("codex") || m.contains("openai") { return .chatgpt }
+        if m.contains("gemini") || m.contains("google") { return .gemini }
+        if m.contains("mistral") || m.contains("codestral") || m.contains("devstral") || m.contains("magistral") || m.contains("pixtral") { return .mistral }
+        if m.contains("llama") || m.contains("qwen") || m.contains("gemma") || m.contains("deepseek") || m.contains("phi") || m.contains(":") || m.contains("gguf") || m.contains("mlx") { return .local }
+        return m.isEmpty ? .other : .other
+    }
+}
+
+enum Harness: String, CaseIterable, Codable, Identifiable {
+    case claudeCode, codex, craftAgents, antigravity, geminiCLI, yab, agentSDK
+    var id: String { rawValue }
+
+    var name: String {
+        switch self {
+        case .claudeCode: "Claude Code"
+        case .codex: "Codex"
+        case .craftAgents: "Craft Agents"
+        case .antigravity: "Antigravity"
+        case .geminiCLI: "Gemini CLI"
+        case .yab: "Yab"
+        case .agentSDK: "Agent SDK"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .claudeCode: "terminal.fill"
+        case .codex: "chevron.left.forwardslash.chevron.right"
+        case .craftAgents: "square.stack.3d.up.fill"
+        case .antigravity: "atom"
+        case .geminiCLI: "apple.terminal.fill"
+        case .yab: "globe"
+        case .agentSDK: "cpu.fill"
+        }
+    }
+
+    /// Where its transcripts live, for the Agents pane.
+    var source: String {
+        switch self {
+        case .claudeCode: "~/.claude/projects"
+        case .codex: "~/.codex/sessions"
+        case .craftAgents: "~/.craft-agent/workspaces"
+        case .antigravity: "~/.gemini/antigravity"
+        case .geminiCLI: "~/.gemini/tmp"
+        case .yab: "~/.claude/projects (Yab agent)"
+        case .agentSDK: "~/.claude/projects (other SDK apps)"
+        }
+    }
+}
+
+struct AgentSession: Identifiable, Equatable {
+    var id: String
+    var harness: Harness
+    var model: ModelFamily
+    var modelName: String
+    var title: String
+    var activity: String?
+    var lastWrite: Date
+    var working: Bool
+}
+
+// MARK: - Scanning transcripts
+
+/// Reads the transcripts every harness writes while it works. A file that is still being written,
+/// and whose last turn has not ended, is an agent at work. Nothing here needs special permissions.
+final class TranscriptScanner: @unchecked Sendable {
+    private let fm = FileManager.default
+    private let home = FileManager.default.homeDirectoryForCurrentUser
+    private var cache: [String: (Date, Parsed)] = [:]
+
+    struct Parsed {
+        var model = ""
+        var connection: String?
+        var title: String?
+        var activity: String?
+        var ended = false
+        var entrypoint: String?
+        var sdkSessionId: String?
+    }
+
+    /// `recent` is how far back finished sessions are kept (they fade out on the outer ring);
+    /// `silence` is how long a mid-turn agent may stay quiet and still count as working.
+    func scan(recent: TimeInterval, silence: TimeInterval, now: Date = Date()) -> [AgentSession] {
+        var out: [AgentSession] = []
+        var craftBySdk: [String: Int] = [:]
+
+        // Craft Agents keeps one session.jsonl per session, with the model in its first line.
+        for (url, mtime) in files(in: home.appendingPathComponent(".craft-agent/workspaces"), depthPattern: ["*", "sessions", "*", "session.jsonl"], newerThan: now.addingTimeInterval(-max(recent, 86_400))) {
+            let p = parsed(url, mtime) { parseCraft($0) }
+            if let sdk = p.sdkSessionId { craftBySdk[sdk] = out.count }
+            let ws = url.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().lastPathComponent
+            out.append(AgentSession(id: url.path, harness: .craftAgents, model: .classify(p.model, connection: p.connection),
+                                    modelName: p.model, title: p.title ?? ws, activity: p.activity,
+                                    lastWrite: mtime, working: isWorking(mtime, ended: p.ended, now: now, quiet: 45)))
+        }
+
+        // Claude Code, plus everything built on the Claude Agent SDK (Craft Agents, Yab), writes here.
+        for (url, mtime) in files(in: home.appendingPathComponent(".claude/projects"), depthPattern: ["*", "*.jsonl"], newerThan: now.addingTimeInterval(-recent)) {
+            let p = parsed(url, mtime) { parseClaude($0) }
+            let sessionId = url.deletingPathExtension().lastPathComponent
+            let working = isWorking(mtime, ended: p.ended, now: now, quiet: silence)
+            if let i = craftBySdk[sessionId] {
+                // The same Craft session, seen through the SDK's own transcript, which is written live.
+                out[i].lastWrite = max(out[i].lastWrite, mtime)
+                out[i].working = working
+                out[i].activity = working ? (p.activity ?? out[i].activity) : nil
+                if out[i].modelName.isEmpty { out[i].modelName = p.model; out[i].model = .classify(p.model) }
+                continue
+            }
+            let dir = url.deletingLastPathComponent().lastPathComponent
+            let harness: Harness
+            switch p.entrypoint ?? "cli" {
+            case _ where dir.contains("Yab-agent"): harness = .yab
+            case _ where dir.contains("-craft-agent-workspaces-"): harness = .craftAgents
+            case "sdk-ts", "sdk-py", "sdk-cli": harness = .agentSDK
+            default: harness = .claudeCode
+            }
+            out.append(AgentSession(id: url.path, harness: harness, model: .classify(p.model), modelName: p.model,
+                                    title: p.title ?? harness.name, activity: p.activity, lastWrite: mtime, working: working))
+        }
+
+        // Codex files its rollouts by date, so only today's and yesterday's folders matter.
+        for day in [now, now.addingTimeInterval(-86_400)] {
+            let c = Calendar.current.dateComponents([.year, .month, .day], from: day)
+            let dir = home.appendingPathComponent(String(format: ".codex/sessions/%04d/%02d/%02d", c.year!, c.month!, c.day!))
+            for (url, mtime) in files(in: dir, depthPattern: ["*.jsonl"], newerThan: now.addingTimeInterval(-recent)) {
+                let p = parsed(url, mtime) { parseCodex($0) }
+                out.append(AgentSession(id: url.path, harness: .codex, model: .classify(p.model.isEmpty ? "gpt" : p.model), modelName: p.model,
+                                        title: p.title ?? "Codex", activity: p.activity, lastWrite: mtime,
+                                        working: isWorking(mtime, ended: p.ended, now: now, quiet: silence)))
+            }
+        }
+
+        // Antigravity and Gemini CLI write binary or whole-file JSON, so only the timestamp tells.
+        for root in [".gemini/antigravity/conversations", ".gemini/antigravity-ide/conversations"] {
+            for (url, mtime) in files(in: home.appendingPathComponent(root), depthPattern: ["*.pb"], newerThan: now.addingTimeInterval(-recent)) {
+                out.append(AgentSession(id: url.path, harness: .antigravity, model: .gemini, modelName: "gemini", title: "Antigravity",
+                                        activity: nil, lastWrite: mtime, working: now.timeIntervalSince(mtime) < 30))
+            }
+        }
+        for (url, mtime) in files(in: home.appendingPathComponent(".gemini/tmp"), depthPattern: ["*", "chats", "*.json"], newerThan: now.addingTimeInterval(-recent)) {
+            let project = url.deletingLastPathComponent().deletingLastPathComponent().lastPathComponent
+            out.append(AgentSession(id: url.path, harness: .geminiCLI, model: .gemini, modelName: "gemini", title: project,
+                                    activity: nil, lastWrite: mtime, working: now.timeIntervalSince(mtime) < 30))
+        }
+
+        return out.filter { $0.working || now.timeIntervalSince($0.lastWrite) < recent }
+    }
+
+    private func isWorking(_ mtime: Date, ended: Bool, now: Date, quiet: TimeInterval) -> Bool {
+        let age = now.timeIntervalSince(mtime)
+        return ended ? false : age < quiet
+    }
+
+    private func parsed(_ url: URL, _ mtime: Date, _ parse: (URL) -> Parsed) -> Parsed {
+        if let (m, p) = cache[url.path], m == mtime { return p }
+        let p = parse(url)
+        cache[url.path] = (mtime, p)
+        return p
+    }
+
+    /// Files under `root` matching a path pattern of components ("*" or "*.ext" or a literal), with their mtimes.
+    private func files(in root: URL, depthPattern: [String], newerThan: Date) -> [(URL, Date)] {
+        var level: [URL] = [root]
+        for (i, part) in depthPattern.enumerated() {
+            let last = i == depthPattern.count - 1
+            var next: [URL] = []
+            for dir in level {
+                if !part.contains("*") {
+                    next.append(dir.appendingPathComponent(part))
+                    continue
+                }
+                guard let items = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey, .isDirectoryKey], options: [.skipsHiddenFiles]) else { continue }
+                let ext = part.hasPrefix("*.") ? String(part.dropFirst(2)) : nil
+                for u in items {
+                    if let ext { if u.pathExtension == ext { next.append(u) } }
+                    else if !last { next.append(u) }
+                }
+            }
+            level = next
+        }
+        return level.compactMap { u in
+            guard let d = (try? u.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate, d > newerThan else { return nil }
+            return (u, d)
+        }
+    }
+
+    // MARK: Parsers
+
+    private func tail(_ url: URL, bytes: Int = 400_000) -> String {
+        guard let h = try? FileHandle(forReadingFrom: url) else { return "" }
+        defer { try? h.close() }
+        let size = (try? h.seekToEnd()) ?? 0
+        try? h.seek(toOffset: size > UInt64(bytes) ? size - UInt64(bytes) : 0)
+        let data = (try? h.readToEnd()) ?? Data()
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    private func head(_ url: URL, bytes: Int = 64_000) -> String {
+        guard let h = try? FileHandle(forReadingFrom: url) else { return "" }
+        defer { try? h.close() }
+        return String(decoding: (try? h.read(upToCount: bytes)) ?? Data(), as: UTF8.self)
+    }
+
+    private func lastLines(_ text: String, _ n: Int) -> [[String: Any]] {
+        var out: [[String: Any]] = []
+        for line in text.split(separator: "\n", omittingEmptySubsequences: true).reversed() {
+            guard let obj = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any] else { continue }
+            out.append(obj)
+            if out.count >= n { break }
+        }
+        return out
+    }
+
+    /// The value of the last `"key":"…"` in a blob of JSON lines, without parsing all of it.
+    private func lastValue(_ key: String, in text: String, skip: (String) -> Bool = { _ in false }) -> String? {
+        let needle = "\"\(key)\":\""
+        var end = text.endIndex
+        while let r = text.range(of: needle, options: .backwards, range: text.startIndex..<end) {
+            if let close = text[r.upperBound...].firstIndex(of: "\"") {
+                let v = String(text[r.upperBound..<close])
+                if !skip(v) { return v }
+            }
+            end = r.lowerBound
+        }
+        return nil
+    }
+
+    private func project(_ cwd: String?) -> String? {
+        guard let cwd, !cwd.isEmpty, cwd != "/" else { return nil }
+        let name = (cwd as NSString).lastPathComponent
+        return name == NSUserName() ? "Home" : name
+    }
+
+    private func parseClaude(_ url: URL) -> Parsed {
+        let t = tail(url)
+        var p = Parsed()
+        p.model = lastValue("model", in: t) { $0.hasPrefix("<") } ?? ""
+        p.entrypoint = lastValue("entrypoint", in: t)
+        p.title = lastValue("customTitle", in: t) ?? project(lastValue("cwd", in: t))
+        if let r = t.range(of: "\"type\":\"tool_use\"", options: .backwards),
+           let n = t.range(of: "\"name\":\"", range: r.upperBound..<t.endIndex),
+           let close = t[n.upperBound...].firstIndex(of: "\"") {
+            p.activity = friendlyTool(String(t[n.upperBound..<close]))
+        }
+        for obj in lastLines(t, 12) {
+            let type = obj["type"] as? String ?? ""
+            if type == "assistant" {
+                let msg = obj["message"] as? [String: Any]
+                p.ended = (msg?["stop_reason"] as? String) == "end_turn"
+                break
+            }
+            if type == "system" {
+                let sub = obj["subtype"] as? String ?? ""
+                if ["stop_hook_summary", "turn_duration"].contains(sub) { p.ended = true; break }
+                continue
+            }
+            if type == "user" {
+                let text = String(describing: obj["message"] ?? "")
+                p.ended = text.contains("[Request interrupted")
+                break
+            }
+        }
+        if p.ended { p.activity = nil }
+        return p
+    }
+
+    private func parseCodex(_ url: URL) -> Parsed {
+        let t = tail(url, bytes: 200_000)
+        var p = Parsed()
+        p.model = lastValue("model", in: t) ?? lastValue("model", in: head(url)) ?? ""
+        p.title = project(lastValue("cwd", in: head(url)))
+        p.activity = lastValue("name", in: t).map(friendlyTool)
+        for obj in lastLines(t, 6) {
+            let payload = obj["payload"] as? [String: Any]
+            let kind = payload?["type"] as? String ?? ""
+            if ["task_complete", "turn_aborted", "shutdown_complete"].contains(kind) { p.ended = true; break }
+            if ["token_count", "thread_settings_applied"].contains(kind) || obj["type"] as? String == "token_usage_record" { continue }
+            break
+        }
+        if p.ended { p.activity = nil }
+        return p
+    }
+
+    private func parseCraft(_ url: URL) -> Parsed {
+        var p = Parsed()
+        if let first = head(url).split(separator: "\n").first,
+           let obj = try? JSONSerialization.jsonObject(with: Data(first.utf8)) as? [String: Any] {
+            p.model = obj["model"] as? String ?? ""
+            p.connection = obj["llmConnection"] as? String
+            p.sdkSessionId = obj["sdkSessionId"] as? String
+            let name = obj["name"] as? String
+            p.title = name?.isEmpty == false ? name : project(obj["workingDirectory"] as? String)
+        }
+        if let last = lastLines(tail(url, bytes: 120_000), 1).first {
+            let tool = last["toolName"] as? String
+            p.activity = tool.map(friendlyTool)
+            p.ended = (last["type"] as? String) == "assistant" && tool == nil
+        }
+        return p
+    }
+
+    private func friendlyTool(_ raw: String) -> String {
+        if raw.hasPrefix("mcp__") {
+            let parts = raw.split(separator: "_", omittingEmptySubsequences: true)
+            return parts.last.map { String($0).replacingOccurrences(of: "-", with: " ") } ?? raw
+        }
+        switch raw {
+        case "Bash", "shell", "exec_command", "local_shell": return "running commands"
+        case "Read", "read_file": return "reading"
+        case "Edit", "Write", "MultiEdit", "apply_patch", "NotebookEdit": return "editing"
+        case "Grep", "Glob", "grep", "find": return "searching"
+        case "WebSearch", "WebFetch", "web_search": return "on the web"
+        case "Agent", "Task": return "delegating"
+        default: return raw.replacingOccurrences(of: "_", with: " ").lowercased()
+        }
+    }
+}
+
+// MARK: - Live state
+
+@MainActor @Observable
+final class AgentMonitor {
+    private(set) var sessions: [AgentSession] = []
+    /// When the current stretch of work started, for the elapsed-time readout.
+    private(set) var busySince: Date?
+    private(set) var lastFinished: Date?
+    var demo = false { didSet { publish(raw) } }
+    var enabled: Set<Harness> = Set(Harness.allCases) { didSet { publish(raw) } }
+    var silence: TimeInterval = 120
+    var onChange: (() -> Void)?
+
+    private var raw: [AgentSession] = []
+    private let scanner = TranscriptScanner()
+    private var timer: Timer?
+    private let queue = DispatchQueue(label: "agentshade.scan", qos: .utility)
+
+    var working: [AgentSession] { sessions.filter(\.working) }
+    var isBusy: Bool { !working.isEmpty }
+
+    func start() {
+        tick()
+        timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.tick() }
+        }
+    }
+
+    func scanNow() -> [AgentSession] {
+        scanner.scan(recent: 600, silence: silence)
+    }
+
+    private func tick() {
+        let silence = self.silence
+        queue.async { [scanner] in
+            let found = scanner.scan(recent: 600, silence: silence)
+            Task { @MainActor [weak self] in self?.publish(found) }
+        }
+    }
+
+    private func publish(_ found: [AgentSession]) {
+        raw = found
+        var list = found.filter { enabled.contains($0.harness) }
+        if demo { list += AgentMonitor.demoSessions() }
+        list.sort { ($0.harness.rawValue, $0.title) < ($1.harness.rawValue, $1.title) }
+        let wasBusy = isBusy
+        if list != sessions { sessions = list }
+        if isBusy && !wasBusy { busySince = Date() }
+        if !isBusy && wasBusy { lastFinished = Date(); busySince = nil }
+        if isBusy && busySince == nil { busySince = Date() }
+        onChange?()
+    }
+
+    /// Sample agents, for the preview, the --render option and Demo mode.
+    static func demoSessions(now: Date = Date()) -> [AgentSession] {
+        func s(_ h: Harness, _ m: ModelFamily, _ name: String, _ title: String, _ act: String?, working: Bool = true) -> AgentSession {
+            AgentSession(id: "demo-\(h.rawValue)-\(title)", harness: h, model: m, modelName: name, title: title, activity: act,
+                         lastWrite: now, working: working)
+        }
+        return [
+            s(.claudeCode, .claude, "claude-opus-5-5", "agentshade", "editing"),
+            s(.claudeCode, .claude, "claude-sonnet-5-5", "dayshade", "running commands"),
+            s(.codex, .chatgpt, "gpt-6.1", "invoice-service", "reading"),
+            s(.craftAgents, .claude, "claude-opus-5-5", "Weekly planning", "searching"),
+            s(.craftAgents, .local, "qwen3:32b", "Draft newsletter", "editing"),
+            s(.craftAgents, .mistral, "mistral-large", "Translate course", nil, working: false),
+            s(.antigravity, .gemini, "gemini-3-pro", "Antigravity", "editing"),
+            s(.yab, .claude, "claude-haiku-5-5", "Research", "on the web"),
+        ]
+    }
+}

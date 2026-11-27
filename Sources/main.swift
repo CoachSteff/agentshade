@@ -1,0 +1,87 @@
+import AppKit
+import SwiftUI
+
+let args = CommandLine.arguments
+func value(_ flag: String) -> String? { args.firstIndex(of: flag).flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
+
+@MainActor
+func writePNG<V: View>(_ view: V, to path: String, scale: CGFloat = 1) {
+    let renderer = ImageRenderer(content: view)
+    renderer.scale = scale
+    guard let cg = renderer.cgImage, let png = NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:]) else {
+        FileHandle.standardError.write("render failed\n".data(using: .utf8)!)
+        exit(1)
+    }
+    try! png.write(to: URL(fileURLWithPath: path))
+}
+
+// `Agentshade --scan` prints the sessions it can see right now.
+if args.contains("--scan") {
+    let found = TranscriptScanner().scan(recent: 600, silence: 120)
+    for s in found.sorted(by: { $0.lastWrite > $1.lastWrite }) {
+        let age = Int(Date().timeIntervalSince(s.lastWrite))
+        print("\(s.working ? "WORKING" : "idle   ")  \(s.harness.name.padding(toLength: 13, withPad: " ", startingAt: 0)) \(s.model.name.padding(toLength: 8, withPad: " ", startingAt: 0)) \(s.modelName.padding(toLength: 20, withPad: " ", startingAt: 0)) \(s.title)  [\(s.activity ?? "-")]  \(age)s ago")
+    }
+    if found.isEmpty { print("No sessions in the last ten minutes.") }
+    exit(0)
+}
+
+// `Agentshade --render out.png [--size 2560x1600] [--live]` writes one frame of the overlay, with sample agents unless --live.
+if let out = value("--render") {
+    MainActor.assumeIsolated {
+        let size = (value("--size") ?? "2560x1600").split(separator: "x").compactMap { Double($0) }
+        let sessions = args.contains("--live") ? TranscriptScanner().scan(recent: 600, silence: 120) : AgentMonitor.demoSessions()
+        var settings = ShadeSettings.load()
+        settings.demo = false
+        let input = SceneInput(sessions: sessions, settings: settings, busySince: Date().addingTimeInterval(-754),
+                               lastFinished: nil, shownAt: nil)
+        writePNG(SceneView(input: input, fixedDate: Date()).frame(width: size[0], height: size[1]), to: out)
+        exit(0)
+    }
+}
+
+// `Agentshade --icon out.png` draws the app icon at 1024 px.
+if let out = value("--icon") {
+    MainActor.assumeIsolated {
+        writePNG(AppIcon().frame(width: 1024, height: 1024), to: out)
+        exit(0)
+    }
+}
+
+let app = NSApplication.shared
+let delegate = MainActor.assumeIsolated { AppDelegate() }
+app.delegate = delegate
+app.setActivationPolicy(.accessory)
+app.run()
+
+/// The app icon: the brain glowing inside its rings, on a deep squircle.
+struct AppIcon: View {
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 230, style: .continuous)
+        ZStack {
+            shape.fill(RadialGradient(colors: [Color(hex: "2A2370"), Color(hex: "0B0B22"), Color(hex: "04040C")],
+                                      center: .center, startRadius: 0, endRadius: 600))
+            ForEach(Array([0.34, 0.58, 0.81].enumerated()), id: \.offset) { i, f in
+                Circle().strokeBorder(.white.opacity(0.18 - Double(i) * 0.04), lineWidth: 6)
+                    .frame(width: 824 * f + 120, height: 824 * f + 120)
+            }
+            ForEach(Array(ModelFamily.core.enumerated()), id: \.offset) { i, m in
+                let a = -Double.pi / 2 + Double(i) / 5 * 2 * .pi
+                let r = (824 * 0.34 + 120) / 2
+                Circle().fill(m.color).frame(width: 46, height: 46)
+                    .shadow(color: m.color, radius: 18)
+                    .offset(x: cos(a) * r, y: sin(a) * r)
+            }
+            Circle().fill(RadialGradient(colors: [Color(hex: "A9C4FF").opacity(0.75), Color(hex: "7C6CFF").opacity(0.2), .clear],
+                                         center: .center, startRadius: 0, endRadius: 260))
+                .frame(width: 520, height: 520)
+            Image(systemName: "brain")
+                .font(.system(size: 250, weight: .regular))
+                .foregroundStyle(.white)
+                .shadow(color: Color(hex: "B9CCFF"), radius: 30)
+        }
+        .frame(width: 824, height: 824)
+        .clipShape(shape)
+        .frame(width: 1024, height: 1024)
+    }
+}
