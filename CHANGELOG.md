@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 · 28 November 2026
+
+- Antigravity is seen again. Newer versions keep a readable step-by-step transcript per conversation, so Agentshade now shows its model, the conversation title and what it is doing, and knows when a turn has ended. Older conversation files are still recognised by their timestamp.
+
 ## 1.0.0 · 27 November 2026
 
 The first release.

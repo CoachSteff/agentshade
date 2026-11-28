@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="1.0.0"
+VERSION="1.0.1"
 BUILD="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 APP="build/Agentshade.app"
 rm -rf "$APP"

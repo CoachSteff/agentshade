@@ -96,11 +96,11 @@ The live preview at the top shows every change as you make it, with your real ag
 | Claude Code | `~/.claude/projects` |
 | Codex | `~/.codex/sessions` |
 | Craft Agents | `~/.craft-agent/workspaces/*/sessions` |
-| Antigravity | `~/.gemini/antigravity/conversations` |
+| Antigravity | `~/.gemini/antigravity/brain/*/.system_generated/logs` |
 | Gemini CLI | `~/.gemini/tmp` |
 | Yab, other Claude Agent SDK apps | `~/.claude/projects` |
 
-Antigravity and Gemini CLI store their conversations in formats that only show *that* they are busy, not the model or the tool.
+Gemini CLI rewrites one whole file per chat, which only shows *that* it is busy, not the model or the tool.
 
 The night sky reads `~/Developer/LeftBrain` when it exists; choose any other folder of Markdown notes under Look › Night sky.
 

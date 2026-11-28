@@ -183,13 +183,29 @@ final class TranscriptScanner: @unchecked Sendable {
             }
         }
 
-        // Antigravity and Gemini CLI write binary or whole-file JSON, so only the timestamp tells.
-        for root in [".gemini/antigravity/conversations", ".gemini/antigravity-ide/conversations"] {
-            for (url, mtime) in files(in: home.appendingPathComponent(root), depthPattern: ["*.pb"], newerThan: now.addingTimeInterval(-recent)) {
-                out.append(AgentSession(id: url.path, harness: .antigravity, model: .gemini, modelName: "gemini", title: "Antigravity",
-                                        activity: nil, lastWrite: mtime, working: now.timeIntervalSince(mtime) < 30))
+        // Antigravity keeps a step-by-step transcript per conversation in its brain folder.
+        for root in [".gemini/antigravity", ".gemini/antigravity-ide"] {
+            let base = home.appendingPathComponent(root)
+            var seen: Set<String> = []
+            for (url, mtime) in files(in: base.appendingPathComponent("brain"), depthPattern: ["*", ".system_generated", "logs", "transcript.jsonl"], newerThan: now.addingTimeInterval(-recent)) {
+                let id = url.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().lastPathComponent
+                seen.insert(id)
+                var p = parsed(url, mtime) { parseAntigravity($0) }
+                if let t = annotationTitle(base.appendingPathComponent("annotations/\(id).pbtxt")) { p.title = t }
+                out.append(AgentSession(id: url.path, harness: .antigravity, model: .classify(p.model.isEmpty ? "gemini" : p.model),
+                                        modelName: p.model, title: p.title ?? "Antigravity", activity: p.activity, lastWrite: mtime,
+                                        working: isWorking(mtime, ended: p.ended, now: now, quiet: silence), ended: p.ended))
+            }
+            // Older conversations without a readable transcript: only the timestamp tells.
+            for ext in ["*.pb", "*.db"] {
+                for (url, mtime) in files(in: base.appendingPathComponent("conversations"), depthPattern: [ext], newerThan: now.addingTimeInterval(-recent))
+                where !seen.contains(url.deletingPathExtension().lastPathComponent) {
+                    out.append(AgentSession(id: url.path, harness: .antigravity, model: .gemini, modelName: "gemini", title: "Antigravity",
+                                            activity: nil, lastWrite: mtime, working: now.timeIntervalSince(mtime) < 30))
+                }
             }
         }
+        // Gemini CLI rewrites one whole JSON file, so only the timestamp tells.
         for (url, mtime) in files(in: home.appendingPathComponent(".gemini/tmp"), depthPattern: ["*", "chats", "*.json"], newerThan: now.addingTimeInterval(-recent)) {
             let project = url.deletingLastPathComponent().deletingLastPathComponent().lastPathComponent
             out.append(AgentSession(id: url.path, harness: .geminiCLI, model: .gemini, modelName: "gemini", title: project,
@@ -355,17 +371,52 @@ final class TranscriptScanner: @unchecked Sendable {
         return p
     }
 
+    /// Antigravity steps: a model response that calls no tools ends the turn.
+    private func parseAntigravity(_ url: URL) -> Parsed {
+        var p = Parsed()
+        let t = tail(url)
+        p.model = lastValue("model", in: t) ?? ""
+        let bookkeeping: Set<String> = ["update_focus", "update_steps", "task_boundary", "notify_user"]
+        let steps = lastLines(t, 40)
+        if let last = steps.first(where: { $0["type"] as? String != "SYSTEM_MESSAGE" }) {
+            p.ended = last["type"] as? String == "PLANNER_RESPONSE" && ((last["tool_calls"] as? [Any])?.isEmpty ?? true)
+        }
+        for obj in steps {
+            if let calls = obj["tool_calls"] as? [[String: Any]],
+               let name = calls.compactMap({ $0["name"] as? String }).last(where: { !bookkeeping.contains($0) }) {
+                p.activity = friendlyTool(name)
+                break
+            }
+        }
+        if p.title == nil, let first = head(url, bytes: 16_000).split(separator: "\n").first,
+           let obj = try? JSONSerialization.jsonObject(with: Data(first.utf8)) as? [String: Any],
+           let content = obj["content"] as? String {
+            let req = content.components(separatedBy: "<USER_REQUEST>").dropFirst().first?.components(separatedBy: "</USER_REQUEST>").first ?? content
+            let line = req.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: "\n").first.map(String.init) ?? ""
+            if !line.isEmpty { p.title = String(line.prefix(48)) }
+        }
+        if p.ended { p.activity = nil }
+        return p
+    }
+
+    private func annotationTitle(_ url: URL) -> String? {
+        guard let s = try? String(contentsOf: url, encoding: .utf8),
+              let r = s.range(of: "title:\""), let end = s[r.upperBound...].firstIndex(of: "\"") else { return nil }
+        let t = String(s[r.upperBound..<end])
+        return t.isEmpty ? nil : t
+    }
+
     private func friendlyTool(_ raw: String) -> String {
         if raw.hasPrefix("mcp__") {
             let parts = raw.split(separator: "_", omittingEmptySubsequences: true)
             return parts.last.map { String($0).replacingOccurrences(of: "-", with: " ") } ?? raw
         }
         switch raw {
-        case "Bash", "shell", "exec_command", "local_shell": return "running commands"
-        case "Read", "read_file": return "reading"
-        case "Edit", "Write", "MultiEdit", "apply_patch", "NotebookEdit": return "editing"
-        case "Grep", "Glob", "grep", "find": return "searching"
-        case "WebSearch", "WebFetch", "web_search": return "on the web"
+        case "Bash", "shell", "exec_command", "local_shell", "run_command": return "running commands"
+        case "Read", "read_file", "view_file", "view_file_outline": return "reading"
+        case "Edit", "Write", "MultiEdit", "apply_patch", "NotebookEdit", "write_to_file", "replace_file_content", "multi_replace_file_content": return "editing"
+        case "Grep", "Glob", "grep", "find", "grep_search", "find_by_name", "list_dir": return "searching"
+        case "WebSearch", "WebFetch", "web_search", "read_url_content", "search_web": return "on the web"
         case "Agent", "Task": return "delegating"
         default: return raw.replacingOccurrences(of: "_", with: " ").lowercased()
         }
