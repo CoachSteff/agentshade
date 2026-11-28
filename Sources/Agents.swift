@@ -124,6 +124,8 @@ final class TranscriptScanner: @unchecked Sendable {
         var entrypoint: String?
         var sdkSessionId: String?
         var cwd: String?
+        /// The last thing the agent did was call a tool that has not answered yet: a long build or test run.
+        var pending = false
     }
 
     /// `recent` is how far back finished sessions are kept (they fade out on the outer ring);
@@ -145,10 +147,13 @@ final class TranscriptScanner: @unchecked Sendable {
         }
 
         // Claude Code, plus everything built on the Claude Agent SDK (Craft Agents, Yab), writes here.
-        for (url, mtime) in files(in: home.appendingPathComponent(".claude/projects"), depthPattern: ["*", "*.jsonl"], newerThan: now.addingTimeInterval(-recent)) {
-            let p = parsed(url, mtime) { parseClaude($0) }
+        for (url, fileTime) in files(in: home.appendingPathComponent(".claude/projects"), depthPattern: ["*", "*.jsonl"], newerThan: now.addingTimeInterval(-max(recent, 3600))) {
+            let p = parsed(url, fileTime) { parseClaude($0) }
             let sessionId = url.deletingPathExtension().lastPathComponent
-            let working = isWorking(mtime, ended: p.ended, now: now, quiet: silence)
+            // Subagents write their own transcripts while the main one waits for them.
+            let sub = p.ended ? nil : files(in: url.deletingPathExtension().appendingPathComponent("subagents"), depthPattern: ["*.jsonl"], newerThan: fileTime).map(\.1).max()
+            let mtime = max(fileTime, sub ?? fileTime)
+            let working = isWorking(mtime, ended: p.ended, now: now, quiet: silence, pending: p.pending)
             if let i = craftBySdk[sessionId] {
                 // The same Craft session, seen through the SDK's own transcript, which is written live.
                 out[i].lastWrite = max(out[i].lastWrite, mtime)
@@ -179,7 +184,7 @@ final class TranscriptScanner: @unchecked Sendable {
                 let p = parsed(url, mtime) { parseCodex($0) }
                 out.append(AgentSession(id: url.path, harness: .codex, model: .classify(p.model.isEmpty ? "gpt" : p.model), modelName: p.model,
                                         title: p.title ?? "Codex", activity: p.activity, lastWrite: mtime,
-                                        working: isWorking(mtime, ended: p.ended, now: now, quiet: silence), ended: p.ended, cwd: p.cwd))
+                                        working: isWorking(mtime, ended: p.ended, now: now, quiet: silence, pending: p.pending), ended: p.ended, cwd: p.cwd))
             }
         }
 
@@ -192,9 +197,11 @@ final class TranscriptScanner: @unchecked Sendable {
                 seen.insert(id)
                 var p = parsed(url, mtime) { parseAntigravity($0) }
                 if let t = annotationTitle(base.appendingPathComponent("annotations/\(id).pbtxt")) { p.title = t }
+                // Antigravity sometimes writes a reply without tools mid-turn, then carries on within seconds.
+                if p.ended && now.timeIntervalSince(mtime) < 10 { p.ended = false; p.pending = true }
                 out.append(AgentSession(id: url.path, harness: .antigravity, model: .classify(p.model.isEmpty ? "gemini" : p.model),
                                         modelName: p.model, title: p.title ?? "Antigravity", activity: p.activity, lastWrite: mtime,
-                                        working: isWorking(mtime, ended: p.ended, now: now, quiet: silence), ended: p.ended))
+                                        working: isWorking(mtime, ended: p.ended, now: now, quiet: silence, pending: p.pending), ended: p.ended))
             }
             // Older conversations without a readable transcript: only the timestamp tells.
             for ext in ["*.pb", "*.db"] {
@@ -215,9 +222,10 @@ final class TranscriptScanner: @unchecked Sendable {
         return out.filter { $0.working || now.timeIntervalSince($0.lastWrite) < recent }
     }
 
-    private func isWorking(_ mtime: Date, ended: Bool, now: Date, quiet: TimeInterval) -> Bool {
-        let age = now.timeIntervalSince(mtime)
-        return ended ? false : age < quiet
+    /// A tool that is still running (a build, tests, a long download) keeps the agent at work for up to 15 minutes of silence.
+    private func isWorking(_ mtime: Date, ended: Bool, now: Date, quiet: TimeInterval, pending: Bool = false) -> Bool {
+        if ended { return false }
+        return now.timeIntervalSince(mtime) < (pending ? max(quiet, 900) : quiet)
     }
 
     private func parsed(_ url: URL, _ mtime: Date, _ parse: (URL) -> Parsed) -> Parsed {
@@ -317,6 +325,8 @@ final class TranscriptScanner: @unchecked Sendable {
             if type == "assistant" {
                 let msg = obj["message"] as? [String: Any]
                 p.ended = (msg?["stop_reason"] as? String) == "end_turn"
+                let blocks = msg?["content"] as? [[String: Any]] ?? []
+                p.pending = blocks.contains { $0["type"] as? String == "tool_use" }
                 break
             }
             if type == "system" {
@@ -346,6 +356,7 @@ final class TranscriptScanner: @unchecked Sendable {
             let kind = payload?["type"] as? String ?? ""
             if ["task_complete", "turn_aborted", "shutdown_complete"].contains(kind) { p.ended = true; break }
             if ["token_count", "thread_settings_applied"].contains(kind) || obj["type"] as? String == "token_usage_record" { continue }
+            p.pending = ["function_call", "custom_tool_call", "local_shell_call", "exec_command_begin"].contains(kind)
             break
         }
         if p.ended { p.activity = nil }
@@ -379,7 +390,9 @@ final class TranscriptScanner: @unchecked Sendable {
         let bookkeeping: Set<String> = ["update_focus", "update_steps", "task_boundary", "notify_user"]
         let steps = lastLines(t, 40)
         if let last = steps.first(where: { $0["type"] as? String != "SYSTEM_MESSAGE" }) {
-            p.ended = last["type"] as? String == "PLANNER_RESPONSE" && ((last["tool_calls"] as? [Any])?.isEmpty ?? true)
+            let calls = (last["tool_calls"] as? [Any])?.isEmpty == false
+            p.ended = last["type"] as? String == "PLANNER_RESPONSE" && !calls
+            p.pending = last["type"] as? String == "PLANNER_RESPONSE" && calls
         }
         for obj in steps {
             if let calls = obj["tool_calls"] as? [[String: Any]],
