@@ -1,13 +1,38 @@
 # Changelog
 
-## 1.0.1 · 28 November 2026
+Everything that ships in Agentshade, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org).
+Each line since 1.1.0 ends with its backlog item. Entries before that predate the backlog.
+
+## [Unreleased]
+
+## [1.1.0] - 2026-12-15
+
+### Added
+
+- `TRADEMARKS.md`: the CoachSteff brand is reserved, the code stays under the GPL, no third-party code is bundled (B-001).
+- `CONTRIBUTING.md` and a notice under the README title: an educational example, copy and adapt freely, no issues or
+  pull requests (B-001).
+
+### Changed
+
+- README top: icon, link to coachsteff.live, badges for release, licence, brand, purpose and contributions (B-001).
+- `CHANGELOG.md` follows Keep a Changelog; `AGENTS.md` points to the release process; GitHub issues and projects are
+  switched off (B-001).
+- The app reports version 1.1.0 (B-001).
+
+## [1.0.1] - 2026-11-28
+
+### Fixed
 
 - No more "All done" while an agent is still busy. A tool that is still running (a long build, tests, a download) now keeps the agent at work for up to 15 minutes of silence, Claude Code subagents count as work for their session, and Antigravity's brief pauses between steps no longer read as the end of a turn.
 - Antigravity is seen again. Newer versions keep a readable step-by-step transcript per conversation, so Agentshade now shows its model, the conversation title and what it is doing, and knows when a turn has ended. Older conversation files are still recognised by their timestamp.
 
-## 1.0.0 · 27 November 2026
+## [1.0.0] - 2026-11-27
 
 The first release.
+
+### Added
 
 - Knows when agents work in Claude Code, Codex, Craft Agents, Antigravity, Gemini CLI, Yab and other Claude Agent SDK apps, by reading their transcripts. No hooks, plug-ins or permissions.
 - A full-screen overlay with a star-cluster core inside rings of models, harnesses and sessions, light paths with flowing pulses, a turning dial and a legend.
@@ -21,3 +46,8 @@ The first release.
 - The ⌃⌥⌘A shortcut follows your keyboard layout, AZERTY included.
 - Settings window with a live preview: Overlay, Quiet Times, Notifications, Look, Agents and General.
 - Released under the GNU GPL v3 or later.
+
+[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/CoachSteff/agentshade/compare/v1.0.1...v1.1.0
+[1.0.1]: https://github.com/CoachSteff/agentshade/releases/tag/v1.0.1
+[1.0.0]: https://github.com/CoachSteff/agentshade/commit/cb840e4
