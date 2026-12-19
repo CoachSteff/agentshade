@@ -334,7 +334,7 @@ struct SceneRenderer {
 
     // MARK: Theme layers
 
-    /// Each theme's signature: parchment, sunbeams, a light grid floor, light shafts or aurora curtains.
+    /// Each theme's signature: parchment, sunbeams, a light grid floor, light shafts, aurora curtains or a snowy Christmas night.
     private func themeLayer(_ gc: inout GraphicsContext, center: CGPoint, R: Double, t: Double, alpha: Double) {
         guard alpha > 0 else { return }
         let w = size.width, h = size.height
@@ -422,6 +422,100 @@ struct SceneRenderer {
                                                                startPoint: CGPoint(x: x, y: base - height), endPoint: CGPoint(x: x, y: base + h * 0.01)))
                 }
             }
+
+        case .christmas:
+            christmasNight(&gc, t: t, alpha: alpha)
+        }
+    }
+
+    /// Snowy hills with decorated firs at both sides, clear of the rings and the legend, and fairy lights along the top.
+    private func christmasNight(_ gc: inout GraphicsContext, t: Double, alpha: Double) {
+        let w = size.width, h = size.height
+        let bulbs = [RGB(hex: "FF5A4F"), RGB(hex: "FFC85A"), RGB(hex: "55DB82"), RGB(hex: "7DB8FF")]
+        // Every light is sorted by colour and twinkle, so they cost a few fills however many there are.
+        let beats = 3
+        var halos = [Path](repeating: Path(), count: bulbs.count * beats), dots = halos
+        func light(_ p: CGPoint, _ r: Double, _ n: Int) {
+            let k = (n % bulbs.count) * beats + (n / bulbs.count) % beats
+            halos[k].addEllipse(in: CGRect(x: p.x - r * 2.6, y: p.y - r * 2.6, width: r * 5.2, height: r * 5.2))
+            dots[k].addEllipse(in: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2))
+        }
+
+        // Two ridges, high at the sides and low in the middle.
+        func ridge(_ x: Double, _ back: Bool) -> Double {
+            let side = pow(abs(x / w - 0.5) * 2, 1.6)
+            return h * ((back ? 0.93 : 0.97) - (back ? 0.17 : 0.11) * side) + sin(x / w * (back ? 9 : 13) + (back ? 1 : 4)) * h * 0.008
+        }
+        func hill(_ back: Bool) {
+            var p = Path()
+            p.move(to: CGPoint(x: 0, y: h))
+            for i in 0...80 { let x = w * Double(i) / 80; p.addLine(to: CGPoint(x: x, y: ridge(x, back))) }
+            p.addLine(to: CGPoint(x: w, y: h))
+            p.closeSubpath()
+            let snow = th.base.mix(RGB(hex: "A9C4E8"), back ? 0.2 : 0.28)
+            gc.fill(p, with: .linearGradient(Gradient(colors: [snow.color(alpha), th.base.mix(snow, 0.35).color(alpha)]),
+                                             startPoint: CGPoint(x: 0, y: h * 0.8), endPoint: CGPoint(x: 0, y: h)))
+        }
+
+        hill(true)
+        // Across the width, height as a share of the screen.
+        let firs: [(x: Double, tall: Double)] = [(0.035, 0.16), (0.2, 0.12), (0.1, 0.2), (0.8, 0.13), (0.965, 0.17), (0.9, 0.23)]
+        for (i, fir) in firs.enumerated() {
+            let x = fir.x * w, tall = fir.tall * h
+            let foot = ridge(x, true) + h * 0.012, top = foot - tall
+            let half = tall * 0.3
+            var trunk = Path()
+            trunk.addRect(CGRect(x: x - tall * 0.025, y: foot - tall * 0.1, width: tall * 0.05, height: tall * 0.12))
+            gc.fill(trunk, with: .color(RGB(hex: "2A1B12").color(alpha)))
+            // Four tiers of branches, each with a little snow on its edge.
+            for tier in (0..<4).reversed() {
+                let k = Double(tier)
+                let y0 = top + tall * 0.19 * k, y1 = y0 + tall * 0.36, span = half * (0.4 + 0.2 * k)
+                var branch = Path()
+                branch.move(to: CGPoint(x: x, y: y0))
+                branch.addQuadCurve(to: CGPoint(x: x + span, y: y1), control: CGPoint(x: x + span * 0.35, y: y0 + (y1 - y0) * 0.72))
+                branch.addQuadCurve(to: CGPoint(x: x - span, y: y1), control: CGPoint(x: x, y: y1 + tall * 0.06))
+                branch.addQuadCurve(to: CGPoint(x: x, y: y0), control: CGPoint(x: x - span * 0.35, y: y0 + (y1 - y0) * 0.72))
+                gc.fill(branch, with: .linearGradient(Gradient(colors: [RGB(hex: "1C4A33").color(alpha), RGB(hex: "0A2219").color(alpha)]),
+                                                      startPoint: CGPoint(x: x, y: y0), endPoint: CGPoint(x: x, y: y1)))
+                gc.stroke(branch, with: .color(RGB(hex: "DCEBFF").color(0.2 * alpha)), lineWidth: max(0.5, tall * 0.004))
+                // Lights hang along the lower edge of the tier.
+                let count = 2 + tier
+                for j in 0..<count {
+                    let u = (Double(j) + 0.5) / Double(count) * 2 - 1
+                    light(CGPoint(x: x + u * span * 0.82, y: y1 - tall * 0.02 + (1 - u * u) * tall * 0.02), tall * 0.011, i * 5 + tier * 3 + j)
+                }
+            }
+            // The star on top.
+            var star = Path()
+            for j in 0..<10 {
+                let p = polar(CGPoint(x: x, y: top), tall * (j % 2 == 0 ? 0.045 : 0.019), -.pi / 2 + Double(j) * .pi / 5)
+                j == 0 ? star.move(to: p) : star.addLine(to: p)
+            }
+            star.closeSubpath()
+            glow(&gc, CGPoint(x: x, y: top), tall * 0.16 * (0.9 + 0.1 * sin(t * 1.1 + Double(i))), th.core, 0.5 * alpha)
+            gc.fill(star, with: .color(th.core.mix(.white, 0.35).color(alpha)))
+        }
+        hill(false)
+
+        // Fairy lights in swags along the top edge, pinned up above the dial.
+        let swags = 6, perSwag = 9
+        var wire = Path()
+        for i in 0...(swags * perSwag) {
+            let u = Double(i % perSwag) / Double(perSwag)
+            let p = CGPoint(x: w * Double(i) / Double(swags * perSwag), y: h * (0.004 + 0.03 * 4 * u * (1 - u)))
+            i == 0 ? wire.move(to: p) : wire.addLine(to: p)
+            light(CGPoint(x: p.x, y: p.y + h * 0.004), h * 0.0032, i)
+        }
+        gc.stroke(wire, with: .color(RGB(hex: "2E5A40").color(0.9 * alpha)), lineWidth: max(0.6, h * 0.0012))
+
+        var add = gc
+        add.blendMode = .plusLighter
+        for (k, dot) in dots.enumerated() where !dot.isEmpty {
+            let rgb = bulbs[k / beats]
+            let twinkle = 0.72 + 0.28 * sin(t * (0.8 + Double(k % beats) * 0.3) + Double(k) * 1.9)
+            add.fill(halos[k], with: .color(rgb.color(0.2 * twinkle * s.glow * alpha)))
+            add.fill(dot, with: .color(rgb.mix(.white, 0.25).color(twinkle * alpha)))
         }
     }
 

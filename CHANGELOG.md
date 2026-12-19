@@ -6,6 +6,12 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-19
+
+### Added
+
+- A seventh theme, Christmas Eve: fairy lights, decorated firs on snowy hills and quiet snowfall (B-002).
+
 ## [1.1.0] - 2026-12-15
 
 ### Added
@@ -47,7 +53,8 @@ The first release.
 - Settings window with a live preview: Overlay, Quiet Times, Notifications, Look, Agents and General.
 - Released under the GNU GPL v3 or later.
 
-[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/CoachSteff/agentshade/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/CoachSteff/agentshade/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/CoachSteff/agentshade/releases/tag/v1.0.1
 [1.0.0]: https://github.com/CoachSteff/agentshade/commit/cb840e4

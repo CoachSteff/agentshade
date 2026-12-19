@@ -33,8 +33,10 @@ It knows by itself when Claude Code, Codex, Craft Agents, Antigravity and others
 | ![Elder Lore theme with runic lettering](docs/images/lore.jpg) | ![Neon Grid theme](docs/images/grid.jpg) |
 | **Living Forest** | **Deep Ocean** |
 | ![Living Forest theme](docs/images/forest.jpg) | ![Deep Ocean theme](docs/images/ocean.jpg) |
-| **Northern Lights** | **Exploring: one harness selected** |
-| ![Northern Lights theme](docs/images/aurora.jpg) | ![The overlay with Craft Agents selected and its detail panel open](docs/images/explore.jpg) |
+| **Northern Lights** | **Christmas Eve** |
+| ![Northern Lights theme](docs/images/aurora.jpg) | ![Christmas Eve theme](docs/images/christmas.jpg) |
+| **Exploring: one harness selected** | |
+| ![The overlay with Craft Agents selected and its detail panel open](docs/images/explore.jpg) | |
 
 The screenshots use sample agents and a made-up notes vault.
 
@@ -44,7 +46,7 @@ The screenshots use sample agents and a made-up notes vault.
 - **Shows the whole picture.** Five model families (Claude, ChatGPT, Gemini, Mistral, local models), the harnesses that drive them, and every session from the last ten minutes. Finished sessions fade from the outer ring; a harness can connect to several models, as Craft Agents often does.
 - **Lets you explore.** Hover and click a session, harness, model, the core or a constellation: its chain lights up and a panel shows the details, which you can select and copy, with buttons to open the app, the project folder or the transcript.
 - **Draws your notes as the night sky.** Every note in a Markdown vault, such as an Obsidian vault, is a star. Each folder is a constellation whose lines are the real links between its notes; the biggest folder becomes a Milky Way from oldest to newest. Notes written in the last quarter hour flare up, so you can watch memory being written while agents work.
-- **Six themes.** Deep Space, Elder Lore, Living Forest, Neon Grid, Deep Ocean and Northern Lights, each with its own colours, background light, particles, path style and lettering.
+- **Seven themes.** Deep Space, Elder Lore, Living Forest, Neon Grid, Deep Ocean, Northern Lights and Christmas Eve, each with its own colours, background light, particles, path style and lettering.
 - **Hides names in plain sight.** Write project, harness and model names in Braille, Runes, Ogham or any font you install (Aurebesh, Tengwar, pIqaD and the like), so the screen keeps its look while passers-by cannot read your work.
 - **Stays out of the way.** It never appears by itself during a call, while a video plays or a presentation runs, during calendar meetings or in quiet hours, and it can wait for longer runs only. It tells you with a notification when your agents finish.
 
@@ -99,7 +101,7 @@ The live preview at the top shows every change as you make it, with your real ag
 - A notification for each session as it stops, or one when all are done, with an optional chime, optionally only when you are away. A session that ends its turn is *done*; one that falls silent *may be waiting for you*. Runs under 15 seconds are never announced.
 
 **Look**
-- *Theme*: six worlds, each shown as a preview.
+- *Theme*: seven worlds, each shown as a preview.
 - *Night sky*: notes from a vault, or decorative stars. Only folder names are shown, never note titles.
 - *Backdrop*: deep space or frosted glass, with *Darkness*.
 - *Feel*: rotation, glow, particles and film grain.
@@ -147,7 +149,7 @@ build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600
 | `--scan` | Prints the sessions it sees right now |
 | `--quiet` | Says whether anything would keep the overlay away right now |
 | `--hotkey` | Prints which physical key the shortcut uses on this keyboard |
-| `--render out.png` | Draws one frame with sample agents; add `--live` for real ones, `--size WxH`, `--theme space\|lore\|forest\|grid\|ocean\|aurora`, `--text readable\|braille\|runes\|ogham`, `--font "Family"`, `--vault /path` |
+| `--render out.png` | Draws one frame with sample agents; add `--live` for real ones, `--size WxH`, `--theme space\|lore\|forest\|grid\|ocean\|aurora\|christmas`, `--text readable\|braille\|runes\|ogham`, `--font "Family"`, `--vault /path` |
 | `--explore out.png --select harness:codex` | Draws the overlay with something selected and its panel open (`session:…`, `harness:…`, `model:claude`, `core`, `group:0`) |
 | `--icon out.png` | Draws the app icon at 1024 px |
 | `-snapshotSettings out.png -settingsPane look` | Saves a picture of a Settings pane and quits |

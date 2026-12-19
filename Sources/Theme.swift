@@ -1,14 +1,14 @@
 import SwiftUI
 
 enum ThemeID: String, Codable, CaseIterable, Identifiable {
-    case space, lore, forest, grid, ocean, aurora
+    case space, lore, forest, grid, ocean, aurora, christmas
     var id: String { rawValue }
     var theme: Theme { Theme.all[self]! }
 }
 
 /// Everything that gives the overlay its mood. The layout and the meaning stay the same in every theme.
 struct Theme {
-    enum Layer { case none, parchment, canopy, grid, rays, aurora }
+    enum Layer { case none, parchment, canopy, grid, rays, aurora, christmas }
     enum Motes { case orbit, rise, drift, fall }
     enum Paths { case spiral, circuit, vine }
 
@@ -74,5 +74,13 @@ struct Theme {
                                 .mistral: RGB(hex: "FFE38A"), .local: RGB(hex: "C79BFF"), .other: RGB(hex: "AFC0D0")],
                        motes: RGB(hex: "F2F8FF"), moteMotion: .fall, stars: .white, plate: RGB(hex: "060D16"),
                        layer: .aurora, paths: .spiral, design: .default),
+
+        .christmas: Theme(name: "Christmas Eve", tagline: "Fairy lights, decorated firs and quiet snowfall",
+                          base: RGB(hex: "050A12"), nebula: [RGB(hex: "5A1420"), RGB(hex: "0F4028"), RGB(hex: "4A3210")],
+                          ink: RGB(hex: "FFF4E2"), core: RGB(hex: "FFCF70"),
+                          models: [.claude: RGB(hex: "FF6459"), .chatgpt: RGB(hex: "4FD67E"), .gemini: RGB(hex: "7CB8FF"),
+                                   .mistral: RGB(hex: "FFC24A"), .local: RGB(hex: "F2A0D0"), .other: RGB(hex: "C9CDD6")],
+                          motes: RGB(hex: "F7FAFF"), moteMotion: .fall, stars: RGB(hex: "FFF3D6"), plate: RGB(hex: "10131A"),
+                          layer: .christmas, paths: .spiral, design: .serif),
     ]
 }

@@ -9,7 +9,7 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 | `Agents.swift` | `TranscriptScanner` and `AgentMonitor`: which agents work, with which model, where |
 | `Vault.swift` | `VaultReader` and `VaultMonitor`: a Markdown vault turned into a star map |
 | `Scene.swift` | `SceneView` and `SceneRenderer`: everything drawn on the overlay |
-| `Theme.swift` | The six themes: colours, background layer, particle motion, path style, typeface |
+| `Theme.swift` | The seven themes: colours, background layer, particle motion, path style, typeface |
 | `Explore.swift` | `OverlayRoot` (hover, click, Return button) and `DetailPanel` |
 | `Quiet.swift` | `QuietDetector`: calls, video and presentations, calendar meetings, quiet hours |
 | `HotKey.swift` | The ⌃⌥⌘A shortcut through Carbon, mapped to the current keyboard layout |
@@ -42,7 +42,7 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 Drawing order, back to front:
 
 1. **Backdrop** in the theme's base colour, with three slow nebulae.
-2. **Theme layer**: parchment edges, sunbeams, the light grid floor, light shafts or aurora curtains (`themeLayer`).
+2. **Theme layer**: parchment edges, sunbeams, the light grid floor, light shafts, aurora curtains or a snowy Christmas night (`themeLayer`).
 3. **Night sky**: the vault's stars, constellation lines and labels, or decorative stars (`vaultSky`, `stars`). Thousands of notes are batched into a few dozen paths by group, twinkle phase and brightness.
 4. **Motes**: orbiting dust, rising embers or bubbles, wandering fireflies, falling snow or data.
 5. **Rings**: models, harnesses and sessions, each with a sweeping lit arc and its name written along it; the outer dial with curved telemetry text.
