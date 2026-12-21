@@ -14,7 +14,8 @@ last_groomed: 2026-12-15
 - Notes: code review of `Sources/App.swift` and `Sources/Agents.swift`: an empty eligible-finish list returns before the idle flush, so earlier completions can be omitted or carried into a later batch.
 - Promoted: 2026-12-20 · by: 261220-tall-pearl
 - Started: 2026-12-21
-- Sprint: 261221-spry-sand · worker: 261221-warm-cedar · attempt: 1 · model: claude-sonnet-5-5
+- Sprint: 261221-spry-sand · worker: 261221-onyx-owl · attempt: 2 · model: claude-opus-5-5
+- Notes: 2026-12-21 attempt 1 (261221-warm-cedar, Sonnet, 8028ca5) failed one criterion: grouped titles of 2+ runs say "All N agents are done" even when some went quiet.
 
 ## Ready
 ### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
