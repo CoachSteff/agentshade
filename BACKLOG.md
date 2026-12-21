@@ -43,6 +43,7 @@ last_groomed: 2026-12-15
   2. A new shortcut takes effect at once, without restarting, and the menu's Show Overlay Now item shows the chosen keys.
   3. When `RegisterEventHotKey` refuses the shortcut (another app holds it) or it is one the system reserves, Settings shows a warning naming the problem and the previous shortcut stays active.
   4. `./test.sh` covers storing, defaulting, clearing and the refused-registration path (injected registrar); Settings › Overlay captured in light and dark, with and without the warning, reviewed on Opus; `./build.sh` passes; README describes the shortcut.
+  5. The website says the shortcut can be changed in Settings (the tip at `website/index.html:84` names ⌃⌥⌘A as the default); any Settings picture on the site that shows the Overlay pane is retaken from the new build with demo data; the site is deployed with `tools/deploy-website.sh` and `--check` passes.
 - Notes: today the shortcut is fixed in `Sources/HotKey.swift:12`, shown in the menu at `Sources/App.swift:434`, with only an on/off toggle at `Sources/SettingsView.swift:238`.
 - Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
 
