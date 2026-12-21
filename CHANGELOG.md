@@ -6,6 +6,11 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+### Added
+
+- Explore works without a mouse: Tab, Shift-Tab and the arrow keys move between sessions, harnesses and models, Return or Space opens the details, Esc closes them and then Explore; VoiceOver reads every target with its name, status and selection (B-009).
+- `--explore` takes `--focus` to draw the keyboard focus ring in a picture (B-009).
+
 ### Changed
 
 - About Agentshade in the menu opens Settings on the About pane and brings it to the front, instead of the separate standard About window (B-015).

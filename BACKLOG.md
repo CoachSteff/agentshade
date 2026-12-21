@@ -19,14 +19,6 @@ last_groomed: 2026-12-15
 - Started: 2026-12-21
 - Sprint: 261221-lean-spring · worker: 261221-tidy-pond · attempt: 1 · model: claude-sonnet-5-5 · branch b-014
 
-### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
-- Added: 2026-12-21 · source: Dayshade B-007, session 261220-tall-pearl
-- Done when: without a mouse, a user can select a session, harness or model, read its details and return to work; VoiceOver exposes named targets, selection and status. Verify with demo agents and confirm Esc still dismisses and ordinary typing does not reach the underlying app.
-- Notes: `Sources/Explore.swift` selects Canvas targets by hover/click; `Sources/App.swift` currently swallows unmodified key presses in Explore.
-- Promoted: 2026-12-21 · by: 261220-tall-pearl
-- Started: 2026-12-21
-- Sprint: 261221-lean-spring · worker: 261221-ready-bluff · attempt: 1 · model: claude-sonnet-5-5 · branch b-009
-
 ### B-016 Let the user choose their own keyboard shortcut for the overlay  `P3`
 - Added: 2026-12-21 · source: Steff, session 261221-azure-heath
 - Done when:
@@ -47,6 +39,14 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
+- Added: 2026-12-21 · source: Dayshade B-007, session 261220-tall-pearl
+- Done when: without a mouse, a user can select a session, harness or model, read its details and return to work; VoiceOver exposes named targets, selection and status. Verify with demo agents and confirm Esc still dismisses and ordinary typing does not reach the underlying app.
+- Notes: `Sources/Explore.swift` selects Canvas targets by hover/click; `Sources/App.swift` currently swallows unmodified key presses in Explore.
+- Promoted: 2026-12-21 · by: 261220-tall-pearl
+- Started: 2026-12-21
+- Done: 2026-12-21 · evidence (lead, on b-009 f63d757): live build, keys only: Tab moved to a session (AXSelected), Return opened its panel (Close details present), Esc closed the panel, second Esc dismissed Explore (no AX buttons left); AX exposes named buttons per session (title, activity, harness, model), harness and model (n of m sessions working); worker's live check with TextEdit underneath: letters did not reach it; demo agents covered by Tests/ExploreFocusTests.swift; --explore --focus picture shows the focus ring; ./test.sh 209/0 and ./build.sh on merged main · commit d9becfd
+
 ### B-015 Open Settings › About from "About Agentshade"  `P3`
 - Added: 2026-12-21 · source: Steff, session 261221-azure-heath
 - Done when: clicking "About Agentshade" in the menu opens Settings on the About pane and brings the window to the front, also when Settings is already open on another pane; `orderFrontStandardAboutPanel` is no longer called (`grep` finds nothing); anything only the old panel showed, such as `AboutInfo.credits`, appears in the About pane; About pane captured in light and dark and reviewed on Opus; `./test.sh` and `./build.sh` pass.
