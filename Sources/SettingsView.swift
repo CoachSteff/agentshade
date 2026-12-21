@@ -2,7 +2,7 @@ import ServiceManagement
 import SwiftUI
 
 enum Pane: String, CaseIterable, Identifiable {
-    case overlay, quiet, notify, look, agents, general
+    case overlay, quiet, notify, look, agents, general, about
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -19,6 +19,7 @@ enum Pane: String, CaseIterable, Identifiable {
         case .look: "sparkles"
         case .agents: "brain"
         case .general: "gearshape.fill"
+        case .about: "info.circle.fill"
         }
     }
     var tint: Color {
@@ -29,6 +30,7 @@ enum Pane: String, CaseIterable, Identifiable {
         case .look: Color(hex: "E0609A")
         case .agents: Color(hex: "1FA8C9")
         case .general: .gray
+        case .about: .shade
         }
     }
 }
@@ -62,10 +64,12 @@ struct SettingsView: View {
         } detail: {
             VStack(spacing: 0) {
                 // Pinned above the scrolling cards, so it stays in view while you edit further down.
-                PreviewCard(state: state, monitor: monitor, vault: vault, fullScreen: preview)
-                    .frame(height: 230)
-                    .padding(.horizontal, 24).padding(.vertical, 16)
-                Divider()
+                if pane != .about {
+                    PreviewCard(state: state, monitor: monitor, vault: vault, fullScreen: preview)
+                        .frame(height: 230)
+                        .padding(.horizontal, 24).padding(.vertical, 16)
+                    Divider()
+                }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         switch pane {
@@ -75,6 +79,7 @@ struct SettingsView: View {
                         case .look: LookPane(state: state, vault: vault)
                         case .agents: AgentsPane(state: state, monitor: monitor)
                         case .general: GeneralPane(state: state)
+                        case .about: AboutPane(info: .current)
                         }
                     }
                     .padding(24)
@@ -610,7 +615,7 @@ struct GeneralPane: View {
 
         Card {
             HStack {
-                Text("Agentshade \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
+                Text("\(AboutInfo.current.name) \(AboutInfo.current.version)")
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button("Reset All Settings…", role: .destructive) { confirmReset = true }
@@ -629,5 +634,45 @@ struct GeneralPane: View {
             loginError = "\(error.localizedDescription) Move Agentshade to your Applications folder and try again."
         }
         loginEnabled = SMAppService.mainApp.status == .enabled
+    }
+}
+
+struct AboutPane: View {
+    let info: AboutInfo
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(nsImage: info.icon)
+                .resizable().frame(width: 96, height: 96)
+            Text(info.name).font(.title.weight(.semibold))
+            Text(info.versionLine).font(.callout).foregroundStyle(.secondary).monospacedDigit()
+            Text(AboutInfo.tagline)
+                .multilineTextAlignment(.center).padding(.top, 6)
+        }
+        .frame(maxWidth: .infinity)
+
+        Card {
+            HStack(spacing: 4) {
+                Text(AboutInfo.signaturePrefix)
+                Link(AboutInfo.designer.title, destination: AboutInfo.designer.url)
+            }
+            .font(.headline)
+            Text(info.copyright).foregroundStyle(.secondary)
+        }
+
+        Card(title: "Licence") {
+            Text(AboutInfo.licence).font(.callout)
+            Link(AboutInfo.licenceLink.display, destination: AboutInfo.licenceLink.url).font(.callout)
+        }
+
+        Card(title: "Links") {
+            ForEach([AboutInfo.designer, AboutInfo.source], id: \.url) { link in
+                HStack {
+                    Text(link == AboutInfo.designer ? "Website" : link.title)
+                    Spacer()
+                    Link(link.display, destination: link.url)
+                }
+            }
+        }
     }
 }

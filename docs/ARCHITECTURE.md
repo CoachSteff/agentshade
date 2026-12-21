@@ -14,7 +14,8 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 | `Quiet.swift` | `QuietDetector`: calls, video and presentations, calendar meetings, quiet hours |
 | `HotKey.swift` | The ⌃⌥⌘A shortcut through Carbon, mapped to the current keyboard layout |
 | `Settings.swift` | `ShadeSettings` (saved), `ShadeState` (live), text styles, colour helpers |
-| `SettingsView.swift` | The Settings window: Overlay, Quiet Times, Notifications, Look, Agents, General |
+| `SettingsView.swift` | The Settings window: Overlay, Quiet Times, Notifications, Look, Agents, General, About |
+| `AboutInfo.swift` | `AboutInfo`: name, version, build and copyright from the bundle's Info.plist, plus licence and links, shared by the menu's About panel and the About pane |
 
 ## Knowing when agents work
 

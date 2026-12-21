@@ -153,6 +153,7 @@ build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600
 | `--explore out.png --select harness:codex` | Draws the overlay with something selected and its panel open (`session:…`, `harness:…`, `model:claude`, `core`, `group:0`) |
 | `--icon out.png` | Draws the app icon at 1024 px |
 | `-snapshotSettings out.png -settingsPane look` | Saves a picture of a Settings pane and quits |
+| `-snapshotAppearance dark` | With `-snapshotSettings`, draws that picture in dark (or `light`) for this run only; the system appearance and saved settings are left alone |
 | `-showOverlay YES` | Starts with the overlay up |
 
 ## Building and changing it
