@@ -127,6 +127,187 @@ h1 { font-size: clamp(2.8rem, 8vw, 4.5rem); margin: 0; letter-spacing: -0.035em;
   background: #000;
 }
 
+/* ---------- Hero story ----------
+   A 16 second loop drawn over hero.jpg by layering four frames the app rendered itself
+   (--render --agents … --done …, sample agents, a made-up vault) under CSS-drawn decoration.
+   hero.js adds .play once the frames are decoded (never with reduced motion) and .paused
+   while the hero is off-screen or the tab is hidden. Only opacity and transform animate.
+
+   Timeline (percent of 16 s):
+    0      Desktop: three app windows, all idle. Same state as 100 %, so the loop has no seam.
+    4      Claude Code starts working (its window's dot turns orange). Caption 1.
+   10-16   The shade comes up: frame 1 (1 session, Claude Code, Claude), fading in from a slight zoom.
+   12-24   Pings on Claude Code, Claude and the agentshade session.
+   29-37   Codex joins: frame 2 fades in over frame 1. Caption 2. Pings 32-44.
+   49-57   Craft Agents joins on a local model: frame 3. Caption 3. Pings 52-64.
+   70-76   All three finish: frame 4 ("Standing by", sessions marked done). Caption 4.
+             The windows' dots turn to done checks underneath.
+   84-91   The shade fades back to the desktop. Caption 5.
+   92-93   Frames 2-4 reset while the shade is hidden.
+   94-98   Captions go and the done checks fade back to idle: the 0 % state. */
+
+.screen { position: relative; container-type: inline-size; }
+
+.story { display: none; position: absolute; inset: 0; overflow: hidden; }
+.screen.play .story { display: block; animation: story-in 1.2s ease both; }
+.screen.paused .story, .screen.paused .story *, .screen.paused .story *::before, .screen.paused .story *::after {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .story { display: none !important; }
+}
+
+.story .desk, .story .shade { position: absolute; inset: 0; }
+
+/* A plain desktop: wallpaper, menu bar and the three apps the agents run in. */
+.desk {
+  background:
+    radial-gradient(60% 70% at 18% 20%, #5b6fd6, transparent 70%),
+    radial-gradient(55% 60% at 85% 30%, #8a5bd0, transparent 70%),
+    radial-gradient(60% 60% at 60% 95%, #e0896a, transparent 70%),
+    #2a2c63;
+}
+.menubar { position: absolute; left: 0; right: 0; top: 0; height: 3.2%; background: rgba(255, 255, 255, 0.28); }
+.win {
+  position: absolute;
+  border-radius: 1.2cqw;
+  overflow: hidden;
+  box-shadow: 0 2cqw 4cqw -1cqw rgba(10, 10, 40, 0.55);
+  padding-bottom: 1cqw;
+}
+.win.term { background: #1c1e2b; color: #e9e9f4; }
+.win.app { background: #f4f4fa; color: #23243a; }
+.w1 { left: 7%; top: 17%; width: 36%; height: 36%; }
+.w2 { left: 52%; top: 11%; width: 38%; height: 34%; }
+.w3 { left: 25%; top: 56%; width: 46%; height: 36%; }
+/* On a phone the caption takes two lines, so the windows sit lower to keep their titles clear. */
+@container (max-width: 600px) {
+  .w1 { top: 31%; height: 31%; }
+  .w2 { top: 31%; height: 31%; }
+  .w3 { top: 65%; height: 31%; }
+}
+.win .bar {
+  display: flex;
+  align-items: center;
+  gap: 0.55cqw;
+  height: 3.4cqw;
+  min-height: 16px;
+  padding: 0 1.1cqw;
+  background: rgba(255, 255, 255, 0.07);
+}
+.win.app .bar { background: rgba(20, 20, 60, 0.06); }
+.win .bar i { width: 0.9cqw; height: 0.9cqw; min-width: 5px; min-height: 5px; border-radius: 50%; background: #ff6159; }
+.win .bar i:nth-child(2) { background: #ffbd2e; }
+.win .bar i:nth-child(3) { background: #28c941; }
+.win .bar b { flex: 1; text-align: center; font-size: clamp(8px, 1.25cqw, 14px); font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
+.win p { height: 0.7cqw; margin: 1.6cqw 1.6cqw 0; border-radius: 1cqw; background: currentColor; opacity: 0.16; width: 70%; }
+.win p:nth-of-type(2) { width: 52%; }
+.win p:nth-of-type(3) { width: 80%; }
+
+/* The status dot in each window's title bar: grey while idle, the model's colour while working, a check when done. */
+.dot { position: relative; width: 1.1cqw; height: 1.1cqw; min-width: 7px; min-height: 7px; border-radius: 50%; background: rgba(128, 128, 150, 0.6); }
+.dot::before, .dot::after { position: absolute; inset: 0; border-radius: 50%; opacity: 0; }
+.dot::before { content: ""; background: var(--c); box-shadow: 0 0 0.9cqw var(--c); }
+.dot::after {
+  content: "\2713";
+  background: #28c941;
+  color: #fff;
+  font-size: max(6px, 0.85cqw);
+  font-weight: 700;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+.c-claude { --c: #f39a63; }
+.c-chatgpt { --c: #4fe3b4; }
+.c-local { --c: #b993ff; }
+
+.story .shade img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1; }
+.story .shade img.f2, .story .shade img.f3, .story .shade img.f4 { opacity: 0; }
+
+/* A ring that swells once where a harness, model or session lights up. */
+.ping {
+  position: absolute;
+  width: 6cqw;
+  height: 6cqw;
+  margin: -3cqw 0 0 -3cqw;
+  border-radius: 50%;
+  border: max(1px, 0.18cqw) solid var(--c);
+  box-shadow: 0 0 1.5cqw var(--c), inset 0 0 1.2cqw var(--c);
+  opacity: 0;
+}
+.ping.at1 { left: 65.3%; top: 39.4%; }
+.ping.at2 { left: 55.6%; top: 36.1%; }
+.ping.at3 { left: 43.4%; top: 83.3%; }
+.ping.at4 { left: 55.6%; top: 72.9%; }
+.ping.at5 { left: 59.1%; top: 53.1%; }
+.ping.at6 { left: 28.2%; top: 37.9%; }
+.ping.at7 { left: 34.7%; top: 57.5%; }
+.ping.at8 { left: 44.4%; top: 36.1%; }
+.ping.at9 { left: 34.4%; top: 21.9%; }
+
+/* The story in one line at a time, top left, over the overlay's clock. */
+.caption {
+  position: absolute;
+  left: 2.4%;
+  top: 5%;
+  max-width: min(62%, 30em);
+  margin: 0;
+  display: grid;
+  padding: 0.5em 0.95em;
+  border-radius: 0.9em;
+  background: rgba(12, 13, 30, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: clamp(11px, 1.45cqw, 16px);
+  font-weight: 600;
+  line-height: 1.35;
+  opacity: 0;
+}
+.caption span { grid-area: 1 / 1; opacity: 0; }
+
+.screen.play .shade { animation: story-shade var(--story) linear infinite; }
+.screen.play .shade .f2 { animation: story-f2 var(--story) linear infinite; }
+.screen.play .shade .f3 { animation: story-f3 var(--story) linear infinite; }
+.screen.play .shade .f4 { animation: story-f4 var(--story) linear infinite; }
+.screen.play .p1 { animation: story-p1 var(--story) ease-out infinite; }
+.screen.play .p2 { animation: story-p2 var(--story) ease-out infinite; }
+.screen.play .p3 { animation: story-p3 var(--story) ease-out infinite; }
+.screen.play .caption { animation: story-chip var(--story) linear infinite; }
+.screen.play .caption span:nth-child(1) { animation: story-c1 var(--story) linear infinite; }
+.screen.play .caption span:nth-child(2) { animation: story-c2 var(--story) linear infinite; }
+.screen.play .caption span:nth-child(3) { animation: story-c3 var(--story) linear infinite; }
+.screen.play .caption span:nth-child(4) { animation: story-c4 var(--story) linear infinite; }
+.screen.play .caption span:nth-child(5) { animation: story-c5 var(--story) linear infinite; }
+.screen.play .w1 .dot::before { animation: story-work1 var(--story) linear infinite; }
+.screen.play .w2 .dot::before { animation: story-work2 var(--story) linear infinite; }
+.screen.play .w3 .dot::before { animation: story-work3 var(--story) linear infinite; }
+.screen.play .dot::after { animation: story-done var(--story) linear infinite; }
+.screen { --story: 16s; }
+
+@keyframes story-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes story-shade {
+  0%, 10% { opacity: 0; transform: scale(1.04); }
+  16%, 84% { opacity: 1; transform: none; }
+  91%, 100% { opacity: 0; transform: scale(1.015); }
+}
+@keyframes story-f2 { 0%, 29% { opacity: 0; } 37%, 92% { opacity: 1; } 93%, 100% { opacity: 0; } }
+@keyframes story-f3 { 0%, 49% { opacity: 0; } 57%, 92% { opacity: 1; } 93%, 100% { opacity: 0; } }
+@keyframes story-f4 { 0%, 70% { opacity: 0; } 76%, 92% { opacity: 1; } 93%, 100% { opacity: 0; } }
+@keyframes story-p1 { 0%, 12% { opacity: 0; transform: scale(0.4); } 14% { opacity: 0.9; } 24%, 100% { opacity: 0; transform: scale(1.8); } }
+@keyframes story-p2 { 0%, 32% { opacity: 0; transform: scale(0.4); } 34% { opacity: 0.9; } 44%, 100% { opacity: 0; transform: scale(1.8); } }
+@keyframes story-p3 { 0%, 52% { opacity: 0; transform: scale(0.4); } 54% { opacity: 0.9; } 64%, 100% { opacity: 0; transform: scale(1.8); } }
+@keyframes story-chip { 0%, 2.5% { opacity: 0; } 4%, 95% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes story-c1 { 0%, 2.5% { opacity: 0; } 4%, 28% { opacity: 1; } 30%, 100% { opacity: 0; } }
+@keyframes story-c2 { 0%, 29% { opacity: 0; } 31%, 48% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes story-c3 { 0%, 49% { opacity: 0; } 51%, 68% { opacity: 1; } 70%, 100% { opacity: 0; } }
+@keyframes story-c4 { 0%, 69% { opacity: 0; } 71%, 83% { opacity: 1; } 85%, 100% { opacity: 0; } }
+@keyframes story-c5 { 0%, 84% { opacity: 0; } 86%, 95% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes story-work1 { 0%, 4% { opacity: 0; } 5.5%, 71% { opacity: 1; } 74%, 100% { opacity: 0; } }
+@keyframes story-work2 { 0%, 30% { opacity: 0; } 31.5%, 71% { opacity: 1; } 74%, 100% { opacity: 0; } }
+@keyframes story-work3 { 0%, 50% { opacity: 0; } 51.5%, 71% { opacity: 1; } 74%, 100% { opacity: 0; } }
+@keyframes story-done { 0%, 72% { opacity: 0; } 75%, 94% { opacity: 1; } 98%, 100% { opacity: 0; } }
+
 /* ---------- Seven worlds ---------- */
 
 .frames { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }

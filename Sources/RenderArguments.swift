@@ -10,6 +10,9 @@ struct RenderRequest: Equatable {
     var path: String
     var width: Double
     var height: Double
+    /// `--agents`: the titles of the sample agents to draw (all of them when nil); `--done`: those of them shown as finished.
+    var agents: [String]? = nil
+    var done: [String] = []
 }
 
 /// Why a `--render` / `--explore` command line was refused. Each case is a usage error (exit 2).
@@ -18,6 +21,8 @@ enum RenderArgumentError: Error, Equatable {
     case missingValue(String)
     case invalidSize(String)
     case invalidTarget(String)
+    case unknownAgent(String)
+    case sampleWithLive
 
     var message: String {
         switch self {
@@ -27,6 +32,10 @@ enum RenderArgumentError: Error, Equatable {
             return "\(flag) needs a value"
         case .invalidTarget(let raw):
             return "--focus must be core, session:ID, harness:NAME, model:NAME or group:N, got '\(raw)'"
+        case .unknownAgent(let name):
+            return "--agents and --done take sample agent titles separated by commas, such as \(AgentMonitor.demoSessions().map(\.title).joined(separator: ",")); got '\(name)'"
+        case .sampleWithLive:
+            return "--agents and --done pick sample agents, so they cannot be used with --live"
         case .invalidSize(let raw):
             return "--size must be WIDTHxHEIGHT with two numbers from 1 to \(Int(renderSizeLimit)), for example 2560x1600, got '\(raw)'"
         }
@@ -64,7 +73,30 @@ func parseRenderArguments(_ args: [String]) -> Result<RenderRequest, RenderArgum
         guard let size = parseRenderSize(raw) else { return .failure(.invalidSize(raw)) }
         (width, height) = size
     }
-    return .success(RenderRequest(mode: .render, path: path, width: width, height: height))
+    var request = RenderRequest(mode: .render, path: path, width: width, height: height)
+    for f in ["--agents", "--done"] where args.contains(f) {
+        guard let v = value(f), !v.hasPrefix("-") else { return .failure(.missingValue(f)) }
+        let names = v.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        if f == "--agents" { request.agents = names } else { request.done = names }
+    }
+    if args.contains("--live") && (request.agents != nil || !request.done.isEmpty) { return .failure(.sampleWithLive) }
+    if case .failure(let e) = pickSampleSessions(AgentMonitor.demoSessions(), agents: request.agents, done: request.done) { return .failure(e) }
+    return .success(request)
+}
+
+/// The sample agents a `--render` draws: only those named in `agents` (by title, any case; all when nil), in their usual
+/// order, with those named in `done` shown as finished. A name that is not a sample agent is refused.
+func pickSampleSessions(_ all: [AgentSession], agents: [String]?, done: [String]) -> Result<[AgentSession], RenderArgumentError> {
+    let known = Set(all.map { $0.title.lowercased() })
+    for name in (agents ?? []) + done where !known.contains(name.lowercased()) { return .failure(.unknownAgent(name)) }
+    let keep = agents.map { Set($0.map { $0.lowercased() }) }
+    let finished = Set(done.map { $0.lowercased() })
+    return .success(all.compactMap { s in
+        guard keep?.contains(s.title.lowercased()) ?? true else { return nil }
+        var s = s
+        if finished.contains(s.title.lowercased()) { s.working = false; s.activity = nil }
+        return s
+    })
 }
 
 /// Parses "WIDTHxHEIGHT" into two finite numbers from 1 to `renderSizeLimit`.

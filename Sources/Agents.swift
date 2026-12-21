@@ -519,7 +519,7 @@ final class AgentMonitor {
     }
 
     /// Sample agents, for the preview, the --render option and Demo mode.
-    static func demoSessions(now: Date = Date()) -> [AgentSession] {
+    nonisolated static func demoSessions(now: Date = Date()) -> [AgentSession] {
         func s(_ h: Harness, _ m: ModelFamily, _ name: String, _ title: String, _ act: String?, working: Bool = true) -> AgentSession {
             AgentSession(id: "demo-\(h.rawValue)-\(title)", harness: h, model: m, modelName: name, title: title, activity: act,
                          lastWrite: now, working: working)

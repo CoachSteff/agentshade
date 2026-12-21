@@ -71,6 +71,31 @@
       <figure class="screen">
         <img src="img/hero.jpg" width="2400" height="1500"
              alt="Agentshade in the Deep Space theme: a bright star cluster in the middle, rings of models, harnesses such as Claude Code, Codex and Craft Agents, and sessions on the outside, joined by glowing paths. Folders of a notes vault shine as constellations at the edges.">
+        <!-- The hero story (hero.js, style.css "Hero story"): drawn over the still, decorative, never shown with reduced motion. -->
+        <div class="story" aria-hidden="true">
+          <div class="desk">
+            <div class="menubar"></div>
+            <div class="win term w1"><div class="bar"><i></i><i></i><i></i><b>Claude Code</b><span class="dot c-claude"></span></div><p></p><p></p><p></p></div>
+            <div class="win term w2"><div class="bar"><i></i><i></i><i></i><b>Codex</b><span class="dot c-chatgpt"></span></div><p></p><p></p><p></p></div>
+            <div class="win app w3"><div class="bar"><i></i><i></i><i></i><b>Craft Agents</b><span class="dot c-local"></span></div><p></p><p></p><p></p></div>
+          </div>
+          <div class="shade">
+            <img data-src="img/hero-1.webp" width="2000" height="1250" alt="">
+            <img data-src="img/hero-2.webp" width="2000" height="1250" alt="" class="f2">
+            <img data-src="img/hero-3.webp" width="2000" height="1250" alt="" class="f3">
+            <img data-src="img/hero-4.webp" width="2000" height="1250" alt="" class="f4">
+            <span class="ping p1 c-claude at1"></span>
+            <span class="ping p1 c-claude at2"></span>
+            <span class="ping p1 c-claude at3"></span>
+            <span class="ping p2 c-chatgpt at4"></span>
+            <span class="ping p2 c-chatgpt at5"></span>
+            <span class="ping p2 c-chatgpt at6"></span>
+            <span class="ping p3 c-local at7"></span>
+            <span class="ping p3 c-local at8"></span>
+            <span class="ping p3 c-local at9"></span>
+          </div>
+          <p class="caption"><span>Claude Code starts working</span><span>Codex joins: its harness, model and session light up</span><span>Craft Agents joins, on a local model</span><span>All three finish and are marked done</span><span>The shade fades back to your desktop</span></p>
+        </div>
       </figure>
     </div>
   </header>
@@ -257,7 +282,9 @@
     </a>
   </footer>
 
-  <!-- The only JavaScript on the page: the Copy buttons next to the install commands. -->
+  <!-- The hero story's player; it fetches nothing but the four frames beside hero.jpg. -->
+  <script src="hero.js" defer></script>
+  <!-- The Copy buttons next to the install commands. -->
   <script>
     document.querySelectorAll('.copy').forEach(function (button) {
       button.addEventListener('click', function () {

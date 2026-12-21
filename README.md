@@ -170,6 +170,7 @@ build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600
 | `--quiet` | Says whether anything would keep the overlay away right now |
 | `--hotkey` | Prints which physical key types A on this keyboard, the key the default shortcut uses |
 | `--render out.png` | Draws one frame with sample agents; add `--live` for real ones, `--size WxH`, `--theme space\|lore\|forest\|grid\|ocean\|aurora\|christmas`, `--text readable\|braille\|runes\|ogham`, `--font "Family"`, `--vault /path` |
+| `--render out.png --agents "agentshade,invoice-service" --done "agentshade"` | Draws only those sample agents (titles, comma-separated) and shows those after `--done` as finished; an unknown title, or either flag with `--live`, exits 2. The website's hero story is four such frames: `--size 2400x1500 --theme space --text readable --vault <made-up vault>` with `--agents agentshade`, then adding `invoice-service` and `Draft newsletter`, then all three `--done`, resized to 2000 px WebP in `website/img/hero-1.webp` to `hero-4.webp` |
 | `--explore out.png --select harness:codex` | Draws the overlay with something selected and its panel open (`session:…`, `harness:…`, `model:claude`, `core`, `group:0`) |
 | exit codes | `--render` and `--explore` exit 0 on success, 2 with a one-line message on bad arguments (`--size` takes 1 to 16384 per side), 1 when the file cannot be written |
 | `--explore out.png --select core --focus model:claude` | Also draws the keyboard focus ring on that target (same ids as `--select`); an unknown id or no value exits with 2 |
