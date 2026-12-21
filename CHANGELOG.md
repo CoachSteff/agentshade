@@ -6,6 +6,10 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+### Fixed
+
+- `--render` and `--explore` no longer crash or open the app on a bad `--size` or a missing output path: they exit 2 with a one-line message, and exit 1 naming the file when it cannot be written (B-006).
+
 ## [1.5.1] - 2026-12-21
 
 ### Changed

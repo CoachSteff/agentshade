@@ -35,14 +35,6 @@ last_groomed: 2026-12-15
 - Started: 2026-12-21
 - Sprint: 261221-lean-spring · worker: 261221-airy-marsh · attempt: 1 · model: claude-opus-5-5 · branch b-015
 
-### B-006 Report render command errors without crashing or launching the app  `P3`
-- Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl; refined 2026-12-21 from Dayshade B-006
-- Done when: a valid `--render out.png --size 640x400` writes a 640 × 400 PNG; a missing output path or missing, malformed, non-positive, non-finite or out-of-range `--size` value exits 2 with stderr; a failed write exits 1 with the destination and reason. Error cases produce no image, do not crash or open a window, and are covered by regression tests.
-- Notes: the fresh build trapped with exit 133 on `--render invalid.png --size 1280`. `Sources/main.swift` indexes dimensions unchecked, falls through to normal launch if the output path is absent, and force-tries the write. Dayshade commit `c01231b` separates argument validation from rendering.
-- Promoted: 2026-12-20 · by: 261220-tall-pearl
-- Started: 2026-12-21
-- Sprint: 261221-lean-spring · worker: 261221-swift-jasmine · attempt: 1 · model: claude-sonnet-5-5 · branch b-006
-
 ### B-016 Let the user choose their own keyboard shortcut for the overlay  `P3`
 - Added: 2026-12-21 · source: Steff, session 261221-azure-heath
 - Done when:
@@ -63,6 +55,14 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-006 Report render command errors without crashing or launching the app  `P3`
+- Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl; refined 2026-12-21 from Dayshade B-006
+- Done when: a valid `--render out.png --size 640x400` writes a 640 × 400 PNG; a missing output path or missing, malformed, non-positive, non-finite or out-of-range `--size` value exits 2 with stderr; a failed write exits 1 with the destination and reason. Error cases produce no image, do not crash or open a window, and are covered by regression tests.
+- Notes: the fresh build trapped with exit 133 on `--render invalid.png --size 1280`. `Sources/main.swift` indexes dimensions unchecked, falls through to normal launch if the output path is absent, and force-tries the write. Dayshade commit `c01231b` separates argument validation from rendering.
+- Promoted: 2026-12-20 · by: 261220-tall-pearl
+- Started: 2026-12-21
+- Done: 2026-12-21 · evidence (lead, on b-006 7b3c540): 640x400 render exits 0 and sips reads 640x400; missing path, missing value, 1280, abcxdef, 0x400, -640x400, infx400, nanx400, 100000x100000 each exit 2 with one stderr line and no file; missing directory exits 1 naming the destination; no try! in the render path; Tests/RenderArgumentsTests.swift, ./test.sh 161/0 on merged main; ./build.sh passes · commit 11add11
+
 ### B-013 Offer manual and automatic GitHub update checks  `P3`
 - Added: 2026-12-21 · source: Dayshade B-020 and Steff's approval of manual and automatic checks, session 261220-tall-pearl
 - Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 3; mirrors Dayshade B-020):
