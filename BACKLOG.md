@@ -6,17 +6,37 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-007 Add a local regression test runner  `P2`
-- Added: 2026-12-21 · source: Dayshade B-009 and v1.7.0 `test.sh`, session 261220-tall-pearl
+### B-003 Keep pending tool runs visible for their full grace period  `P1`
+- Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl
 - Done when (sharpened 2026-12-21, sprint 261221-spry-sand):
-  1. `./test.sh` exits 0 on a fresh `git clone` into /tmp, using only `swiftc`: it compiles `Sources/*.swift` except `main.swift` with `Tests/*.swift` into `build/AgentshadeTests` and runs it.
-  2. Synthetic fixtures (written to a temp dir by the tests, or under `Tests/Fixtures/`) cover: a Claude Code turn with a pending tool reads working; an ended turn (`end_turn`) and a Codex `task_complete` read not working; a Craft `session.jsonl` plus an SDK transcript sharing `sdkSessionId` yield exactly one session with Craft's name.
-  3. `TranscriptScanner` takes its root directory as a parameter (default the home folder); no test touches the real home folder, `UserDefaults.standard` or a notes vault.
-  4. Flipping any one assertion makes `./test.sh` exit nonzero.
-  5. README explains `./test.sh` and where tests live; `AGENTS.md` gets a pointer line; `./build.sh` still builds and `--scan` still runs.
-- Promoted: 2026-12-21 · by: 261220-tall-pearl
+  1. `./test.sh` has fixtures for Codex and Antigravity transcripts (and a Claude Code one as a regression check) whose last step is a pending tool and whose modification time is set to 660 s ago: each reads working. At 901 s none reads working.
+  2. An ended-turn transcript last written 660 s ago is not returned (the 10-minute history window holds).
+  3. `./test.sh` and `./build.sh` pass; `--scan` still runs on this Mac.
+- Notes: a synthetic Codex scan showed a pending tool at 550 seconds but omitted one at 660 seconds; the file age filter runs before the pending-tool check in `Sources/Agents.swift`. The Antigravity transcript scan uses the same cutoff.
+- Promoted: 2026-12-20 · by: 261220-tall-pearl
 - Started: 2026-12-21
-- Sprint: 261221-spry-sand · worker: 261221-azure-cascade · attempt: 1 · model: claude-sonnet-5-5
+- Sprint: 261221-spry-sand · worker: 261221-swift-wolf · attempt: 1 · model: claude-sonnet-5-5
+
+### B-005 Flush grouped notifications when the last agent stops  `P2`
+- Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl
+- Done when (sharpened 2026-12-21, sprint 261221-spry-sand):
+  1. The grouping decision lives in a testable type outside the views; `./test.sh` covers: A is eligible and finishes while B works, then B stops too soon to announce, giving exactly one grouped alert that names A, delivered once all real agents stop; the next busy period starts with an empty batch; a quiet timeout is not worded as a completed turn; notifications off, or the away-only condition failing at delivery, gives no alert.
+  2. `./test.sh` and `./build.sh` pass.
+- Notes: code review of `Sources/App.swift` and `Sources/Agents.swift`: an empty eligible-finish list returns before the idle flush, so earlier completions can be omitted or carried into a later batch.
+- Promoted: 2026-12-20 · by: 261220-tall-pearl
+- Started: 2026-12-21
+- Sprint: 261221-spry-sand · worker: 261221-warm-cedar · attempt: 1 · model: claude-sonnet-5-5
+
+### B-004 Keep the overlay state consistent when no display is available  `P2`
+- Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl
+- Done when (sharpened 2026-12-21, sprint 261221-spry-sand):
+  1. Choosing the overlay displays and reconciling windows is a pure function over a list of display IDs, `everyDisplay` and the main display, tested in `./test.sh`: an empty list gives no windows and no crash in both modes; going from list A to list B leaves exactly one window per intended display and retires the rest; display sleep blocks opening when work starts, and after wake a manual open and dismiss work.
+  2. The app observes display-configuration changes and reconciles while showing; the unchecked `NSScreen.screens[0]` fallback is gone.
+  3. Live check on this Mac (lead): `-showOverlay YES` shows the overlay, Esc dismisses it, and the app keeps running. Physical hot-plug is checked only by simulation and is recorded as such.
+- Notes: `Sources/App.swift` has a sleep check only in the idle path, an unchecked main-display fallback, and no display-change reconciliation. See Dayshade B-008 (commit `ee3da2a`) for lifecycle tests; AgentShade need not copy Dayshade's wallpaper observers.
+- Promoted: 2026-12-20 · by: 261220-tall-pearl
+- Started: 2026-12-21
+- Sprint: 261221-spry-sand · worker: 261221-aware-wolf · attempt: 1 · model: claude-sonnet-5-5
 
 ### B-008 Add a branded About pane to Settings  `P2`
 - Added: 2026-12-21 · source: Dayshade B-010, session 261220-tall-pearl
@@ -30,32 +50,6 @@ last_groomed: 2026-12-15
 - Sprint: 261221-spry-sand · worker: 261221-soft-cypress · attempt: 1 · model: claude-opus-5-5
 
 ## Ready
-### B-003 Keep pending tool runs visible for their full grace period  `P1`
-- Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl
-- Done when (sharpened 2026-12-21, sprint 261221-spry-sand):
-  1. `./test.sh` has fixtures for Codex and Antigravity transcripts (and a Claude Code one as a regression check) whose last step is a pending tool and whose modification time is set to 660 s ago: each reads working. At 901 s none reads working.
-  2. An ended-turn transcript last written 660 s ago is not returned (the 10-minute history window holds).
-  3. `./test.sh` and `./build.sh` pass; `--scan` still runs on this Mac.
-- Notes: a synthetic Codex scan showed a pending tool at 550 seconds but omitted one at 660 seconds; the file age filter runs before the pending-tool check in `Sources/Agents.swift`. The Antigravity transcript scan uses the same cutoff.
-- Promoted: 2026-12-20 · by: 261220-tall-pearl
-
-### B-004 Keep the overlay state consistent when no display is available  `P2`
-- Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl
-- Done when (sharpened 2026-12-21, sprint 261221-spry-sand):
-  1. Choosing the overlay displays and reconciling windows is a pure function over a list of display IDs, `everyDisplay` and the main display, tested in `./test.sh`: an empty list gives no windows and no crash in both modes; going from list A to list B leaves exactly one window per intended display and retires the rest; display sleep blocks opening when work starts, and after wake a manual open and dismiss work.
-  2. The app observes display-configuration changes and reconciles while showing; the unchecked `NSScreen.screens[0]` fallback is gone.
-  3. Live check on this Mac (lead): `-showOverlay YES` shows the overlay, Esc dismisses it, and the app keeps running. Physical hot-plug is checked only by simulation and is recorded as such.
-- Notes: `Sources/App.swift` has a sleep check only in the idle path, an unchecked main-display fallback, and no display-change reconciliation. See Dayshade B-008 (commit `ee3da2a`) for lifecycle tests; AgentShade need not copy Dayshade's wallpaper observers.
-- Promoted: 2026-12-20 · by: 261220-tall-pearl
-
-### B-005 Flush grouped notifications when the last agent stops  `P2`
-- Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl
-- Done when (sharpened 2026-12-21, sprint 261221-spry-sand):
-  1. The grouping decision lives in a testable type outside the views; `./test.sh` covers: A is eligible and finishes while B works, then B stops too soon to announce, giving exactly one grouped alert that names A, delivered once all real agents stop; the next busy period starts with an empty batch; a quiet timeout is not worded as a completed turn; notifications off, or the away-only condition failing at delivery, gives no alert.
-  2. `./test.sh` and `./build.sh` pass.
-- Notes: code review of `Sources/App.swift` and `Sources/Agents.swift`: an empty eligible-finish list returns before the idle flush, so earlier completions can be omitted or carried into a later batch.
-- Promoted: 2026-12-20 · by: 261220-tall-pearl
-
 ### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
 - Added: 2026-12-21 · source: Dayshade B-007, session 261220-tall-pearl
 - Done when: without a mouse, a user can select a session, harness or model, read its details and return to work; VoiceOver exposes named targets, selection and status. Verify with demo agents and confirm Esc still dismisses and ordinary typing does not reach the underlying app.
@@ -94,6 +88,18 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-007 Add a local regression test runner  `P2`
+- Added: 2026-12-21 · source: Dayshade B-009 and v1.7.0 `test.sh`, session 261220-tall-pearl
+- Done when (sharpened 2026-12-21, sprint 261221-spry-sand):
+  1. `./test.sh` exits 0 on a fresh `git clone` into /tmp, using only `swiftc`: it compiles `Sources/*.swift` except `main.swift` with `Tests/*.swift` into `build/AgentshadeTests` and runs it.
+  2. Synthetic fixtures (written to a temp dir by the tests, or under `Tests/Fixtures/`) cover: a Claude Code turn with a pending tool reads working; an ended turn (`end_turn`) and a Codex `task_complete` read not working; a Craft `session.jsonl` plus an SDK transcript sharing `sdkSessionId` yield exactly one session with Craft's name.
+  3. `TranscriptScanner` takes its root directory as a parameter (default the home folder); no test touches the real home folder, `UserDefaults.standard` or a notes vault.
+  4. Flipping any one assertion makes `./test.sh` exit nonzero.
+  5. README explains `./test.sh` and where tests live; `AGENTS.md` gets a pointer line; `./build.sh` still builds and `--scan` still runs.
+- Promoted: 2026-12-21 · by: 261220-tall-pearl
+- Done: 2026-12-21 · evidence: fresh clone `./test.sh` 7 passed exit 0; flipped pending assertion gives 1 failed exit 1; tests use `TranscriptScanner(root:)` temp dir, no home/defaults/vault refs in Tests/; `./build.sh` ok, `--scan` runs; README Tests section, AGENTS.md pointer · commit c1a543f (merge f12b6da)
+- Changelog: none, internal
+
 ### B-002 Add a Christmas theme  `P2`
 - Added: 2026-12-19 · source: Steff
 - Done when: `--render --theme christmas` draws the theme with the legend and captions readable, and Settings › Look lists it.
