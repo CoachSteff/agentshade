@@ -6,6 +6,11 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+### Added
+
+- The website's top picture now plays a short story of agents starting in different apps and the shade coming up, changing and fading back; with reduced motion it stays a still picture (B-018).
+- `--render` takes `--agents` and `--done` to draw a chosen set of sample sessions, working or finished (B-018).
+
 ## [1.6.1] - 2026-12-21
 
 ### Fixed

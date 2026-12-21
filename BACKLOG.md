@@ -6,6 +6,11 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
+## Ready
+## Open
+## Blocked
+
+## Done
 ### B-018 Animate the website hero to show how Agentshade works  `P2`
 - Added: 2026-12-21 · source: Steff via coordinator 261221-silver-surge (20:12)
 - Done when:
@@ -16,14 +21,8 @@ last_groomed: 2026-12-15
   5. Lighthouse (headless Chrome, mobile preset) on the local site before and after: performance score drops by at most 3 points, CLS stays at or below 0.02; numbers reported.
   6. `./test.sh` passes; deployed with `tools/deploy-website.sh` (lead, under Steff's website-only grant of 21 Dec 2026) and `--check` passes; the live page plays the animation.
 - Notes: hero is `website/img/hero.jpg` (2400 x 1500, 297 KB) in `figure.screen` at index.html:71-74; frame CSS at style.css:121; the page already honours reduced motion at style.css:88. If a render flag is needed for the frames, that app change merges without a release.
-- Started: 2026-12-21
-- Sprint: 261221-lean-spring · worker: 261221-silent-torrent · attempt: 1 · model: claude-opus-5-5 · branch b-018
+- Done: 2026-12-21 · evidence (lead, on b-018 dedcf50 and merged main): 1. 16 s loop, Claude Code, Codex, Craft Agents join, marked done, fade to desktop, 0% and 100% states identical (style.css timeline comment); lead's headless capture at 9.5 s shows Craft Agents joining. 2. four frames from --render with sample agents and a made-up vault (new render-only --agents/--done with tests); no video, no external URL in hero.js; website 984 KB to 1136 KB (+152). 3. reduced-motion capture shows only the still; story layer aria-hidden, alt kept. 4. worker captures at 1440/390, light and dark, reviewed by the lead on Opus via contact sheets. 5. Lighthouse mobile, lead's run after: performance 99, CLS 0 (worker: median 99 before and after). 6. ./test.sh 282/0 on merged main; tools/deploy-website.sh live and in step; live capture at 12.5 s shows the story · commit 3e49aca
 
-## Ready
-## Open
-## Blocked
-
-## Done
 ### B-017 Handle a shortcut that another app already holds  `P3`
 - Added: 2026-12-21 · source: sprint 261221-lean-spring, B-016 review
 - Done when:
