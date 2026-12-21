@@ -18,17 +18,17 @@ last_groomed: 2026-12-15
 - Notes: the tap does not exist on GitHub yet (checked 2026-12-21) and Dayshade's backlog has no item for it; whichever app goes first creates it with a README listing both casks. Creating the repo, pushing the cask and deploying the site are outward-facing: they need Steff's grant per sprint.
 - Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
 
-### B-015 Open Settings › About from "About Agentshade"  `P3`
-- Added: 2026-12-21 · source: Steff, session 261221-azure-heath
-- Done when: clicking "About Agentshade" in the menu opens Settings on the About pane and brings the window to the front, also when Settings is already open on another pane; `orderFrontStandardAboutPanel` is no longer called (`grep` finds nothing); anything only the old panel showed, such as `AboutInfo.credits`, appears in the About pane; About pane captured in light and dark and reviewed on Opus; `./test.sh` and `./build.sh` pass.
-- Notes: `showAbout()` is at `Sources/App.swift:360`, the credits at `Sources/AboutInfo.swift:43`.
-- Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
-
 ### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
 - Added: 2026-12-21 · source: Dayshade B-007, session 261220-tall-pearl
 - Done when: without a mouse, a user can select a session, harness or model, read its details and return to work; VoiceOver exposes named targets, selection and status. Verify with demo agents and confirm Esc still dismisses and ordinary typing does not reach the underlying app.
 - Notes: `Sources/Explore.swift` selects Canvas targets by hover/click; `Sources/App.swift` currently swallows unmodified key presses in Explore.
 - Promoted: 2026-12-21 · by: 261220-tall-pearl
+
+### B-015 Open Settings › About from "About Agentshade"  `P3`
+- Added: 2026-12-21 · source: Steff, session 261221-azure-heath
+- Done when: clicking "About Agentshade" in the menu opens Settings on the About pane and brings the window to the front, also when Settings is already open on another pane; `orderFrontStandardAboutPanel` is no longer called (`grep` finds nothing); anything only the old panel showed, such as `AboutInfo.credits`, appears in the About pane; About pane captured in light and dark and reviewed on Opus; `./test.sh` and `./build.sh` pass.
+- Notes: `showAbout()` is at `Sources/App.swift:360`, the credits at `Sources/AboutInfo.swift:43`.
+- Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
 
 ### B-006 Report render command errors without crashing or launching the app  `P3`
 - Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl; refined 2026-12-21 from Dayshade B-006
