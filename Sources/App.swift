@@ -36,28 +36,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if let look = UserDefaults.standard.string(forKey: "snapshotAppearance") {
                 NSApp.appearance = NSAppearance(named: look == "dark" ? .darkAqua : .aqua)
             }
+            if let name = UserDefaults.standard.string(forKey: "settingsPane"), Pane.named(name) == nil {
+                FileHandle.standardError.write(Data("Unknown pane \"\(name)\"; one of \(Pane.allCases.map(\.rawValue).joined(separator: ", "))\n".utf8))
+                exit(2)
+            }
             openSettings()
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
-                func scrollers(_ v: NSView) -> [NSScrollView] { ((v as? NSScrollView).map { [$0] } ?? []) + v.subviews.flatMap(scrollers) }
-                let content = self?.settingsWindow?.contentView
-                if let view = content, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
-                    view.cacheDisplay(in: view.bounds, to: rep)
-                    // The window's own backdrop is not part of the cached view; lay it under, in the window's appearance.
-                    let picture = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: rep.pixelsWide, pixelsHigh: rep.pixelsHigh,
-                                                   bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-                                                   colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) ?? rep
-                    picture.size = rep.size
-                    if picture !== rep, let ctx = NSGraphicsContext(bitmapImageRep: picture) {
-                        NSGraphicsContext.saveGraphicsState()
-                        NSGraphicsContext.current = ctx
-                        view.effectiveAppearance.performAsCurrentDrawingAppearance {
-                            NSColor.windowBackgroundColor.setFill()
-                            view.bounds.fill()
-                        }
-                        rep.draw(in: view.bounds, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: false, hints: nil)
-                        NSGraphicsContext.restoreGraphicsState()
-                    }
-                    try? picture.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: out))
+                // `-snapshotScale 2` saves a Retina picture, twice the pixel size.
+                let scale = SettingsSnapshot.scale(UserDefaults.standard.integer(forKey: "snapshotScale"))
+                if let window = self?.settingsWindow, !SettingsSnapshot.save(window, scale: scale, to: URL(fileURLWithPath: out)) {
+                    FileHandle.standardError.write(Data("Could not capture the Settings window\n".utf8))
                 }
                 NSApp.terminate(nil)
             }
