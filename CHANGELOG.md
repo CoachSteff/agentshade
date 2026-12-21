@@ -8,7 +8,9 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ### Added
 
-- The website's top picture now plays a short story of agents starting in different apps and the shade coming up, changing and fading back; with reduced motion it stays a still picture (B-018).
+- The website's top picture shows the shade itself running, drawn from the app's own renderer; the story of agents starting and finishing moved to its own section further down (B-019).
+- The website's story section plays a short story of agents starting in different apps and the shade coming up, changing and fading back; with reduced motion it stays a still picture (B-018).
+- `--render` takes `--time`, `--phase` and `--layer` to draw one moment or one layer of the map (B-019).
 - `--render` takes `--agents` and `--done` to draw a chosen set of sample sessions, working or finished (B-018).
 
 ## [1.6.1] - 2026-12-21

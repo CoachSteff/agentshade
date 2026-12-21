@@ -6,6 +6,11 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
+## Ready
+## Open
+## Blocked
+
+## Done
 ### B-019 Show the shade itself running in the website's top picture  `P1`
 - Added: 2026-12-21 · source: Steff via coordinator 261221-silver-surge (20:48): "for the top image, just show a simulation of the app running"; corrects B-018
 - Done when:
@@ -16,14 +21,8 @@ last_groomed: 2026-12-15
   5. website/ is at most 1234 KB (`du -sk website`; 984 KB before B-018 plus 250 KB); Lighthouse mobile performance at least 96 and CLS at most 0.02.
   6. Headless Chrome captures at 1440 and 390 px, light and dark, of the top picture two frames a few seconds apart and of the story section, reviewed on Opus; the lead sends two top frames and a motion description to the coordinator and deploys with `tools/deploy-website.sh` only after its reply (Steff's website-only grant of 20:12); `--check` passes and `./test.sh` passes.
 - Notes: rotation is `memory.phase += dt * s.rotation` (Scene.swift:172) with rings at 0.9, 0.62 and 0.42 times the phase (Scene.swift:202); nodes sit on rings and paths join them, so rotating flat layers in CSS will tear the paths. B-018 already added 152 KB, leaving about 98 KB.
-- Started: 2026-12-21
-- Sprint: 261221-lean-spring · worker: 261221-vital-tide · attempt: 1 · model: claude-opus-5-5 · branch b-019
+- Done: 2026-12-21 · evidence (lead, on b-019 cbe1b0f and merged main): 1. top shows only the map running (worker's frames 4 s apart; coordinator's own captures matched Steff's words); live real-time Chrome capture: timer 00:12:39 then 00:12:43 four seconds later, rings moved. 2. shade.js is a canvas port of SceneRenderer citing Scene.swift:172, :202 and the theme lines; static layers and hero.jpg rendered by the app (--time/--phase/--layer, with tests); worker's frame comparison against app renders: mean difference 0.8/255. 3. story moved to its own section above Click to explore, plays in view. 4. reduced motion shows hero.jpg and the story still (worker's captures). 5. website 1208 KB (limit 1234); Lighthouse mobile median 99, CLS 0 (worker). 6. ./test.sh 297/0 on merged main; coordinator said go at 21:14; deployed with tools/deploy-website.sh, live and in step · commit 9cc1ffd
 
-## Ready
-## Open
-## Blocked
-
-## Done
 ### B-018 Animate the website hero to show how Agentshade works  `P2`
 - Added: 2026-12-21 · source: Steff via coordinator 261221-silver-surge (20:12)
 - Done when:
