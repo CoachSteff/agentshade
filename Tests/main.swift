@@ -14,6 +14,7 @@ func check(_ condition: @autoclosure () -> Bool, _ message: String,
 }
 
 transcriptTests()
+displayTests()
 
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)
