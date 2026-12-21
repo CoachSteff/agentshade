@@ -19,6 +19,8 @@ displayTests()
 notificationTests()
 snapshotTests()
 MainActor.assumeIsolated { updateCheckTests() }
+renderArgumentsTests()
+MainActor.assumeIsolated { settingsNavigationTests() }
 shortcutTests()
 
 print("\(passes) passed, \(failures) failed")

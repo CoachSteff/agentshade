@@ -6,7 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-## Ready
 ### B-014 Offer an install and update through Homebrew  `P2`
 - Added: 2026-12-21 · source: Steff, session 261221-azure-heath
 - Done when:
@@ -17,24 +16,16 @@ last_groomed: 2026-12-15
   5. README and website show `brew install --cask coachsteff/tap/agentshade` beside the DMG download, and that `brew upgrade` updates it; the site is deployed with `tools/deploy-website.sh` and `--check` passes.
 - Notes: the tap does not exist on GitHub yet (checked 2026-12-21) and Dayshade's backlog has no item for it; whichever app goes first creates it with a README listing both casks. Creating the repo, pushing the cask and deploying the site are outward-facing: they need Steff's grant per sprint.
 - Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
+- Started: 2026-12-21
+- Sprint: 261221-lean-spring · worker: 261221-tidy-pond · attempt: 1 · model: claude-sonnet-5-5 · branch b-014
 
 ### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
 - Added: 2026-12-21 · source: Dayshade B-007, session 261220-tall-pearl
 - Done when: without a mouse, a user can select a session, harness or model, read its details and return to work; VoiceOver exposes named targets, selection and status. Verify with demo agents and confirm Esc still dismisses and ordinary typing does not reach the underlying app.
 - Notes: `Sources/Explore.swift` selects Canvas targets by hover/click; `Sources/App.swift` currently swallows unmodified key presses in Explore.
 - Promoted: 2026-12-21 · by: 261220-tall-pearl
-
-### B-015 Open Settings › About from "About Agentshade"  `P3`
-- Added: 2026-12-21 · source: Steff, session 261221-azure-heath
-- Done when: clicking "About Agentshade" in the menu opens Settings on the About pane and brings the window to the front, also when Settings is already open on another pane; `orderFrontStandardAboutPanel` is no longer called (`grep` finds nothing); anything only the old panel showed, such as `AboutInfo.credits`, appears in the About pane; About pane captured in light and dark and reviewed on Opus; `./test.sh` and `./build.sh` pass.
-- Notes: `showAbout()` is at `Sources/App.swift:360`, the credits at `Sources/AboutInfo.swift:43`.
-- Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
-
-### B-006 Report render command errors without crashing or launching the app  `P3`
-- Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl; refined 2026-12-21 from Dayshade B-006
-- Done when: a valid `--render out.png --size 640x400` writes a 640 × 400 PNG; a missing output path or missing, malformed, non-positive, non-finite or out-of-range `--size` value exits 2 with stderr; a failed write exits 1 with the destination and reason. Error cases produce no image, do not crash or open a window, and are covered by regression tests.
-- Notes: the fresh build trapped with exit 133 on `--render invalid.png --size 1280`. `Sources/main.swift` indexes dimensions unchecked, falls through to normal launch if the output path is absent, and force-tries the write. Dayshade commit `c01231b` separates argument validation from rendering.
-- Promoted: 2026-12-20 · by: 261220-tall-pearl
+- Started: 2026-12-21
+- Sprint: 261221-lean-spring · worker: 261221-ready-bluff · attempt: 1 · model: claude-sonnet-5-5 · branch b-009
 
 ### B-016 Let the user choose their own keyboard shortcut for the overlay  `P3`
 - Added: 2026-12-21 · source: Steff, session 261221-azure-heath
@@ -46,12 +37,32 @@ last_groomed: 2026-12-15
   5. The website says the shortcut can be changed in Settings (the tip at `website/index.html:84` names ⌃⌥⌘A as the default); any Settings picture on the site that shows the Overlay pane is retaken from the new build with demo data; the site is deployed with `tools/deploy-website.sh` and `--check` passes.
 - Notes: today the shortcut is fixed in `Sources/HotKey.swift:12`, shown in the menu at `Sources/App.swift:434`, with only an on/off toggle at `Sources/SettingsView.swift:238`.
 - Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
+- Started: 2026-12-21
+- Sprint: 261221-lean-spring · worker: 261221-dynamic-peak · attempt: 1 · model: claude-opus-5-5 · branch b-016
+
+## Ready
 
 ## Open
 
 ## Blocked
 
 ## Done
+### B-015 Open Settings › About from "About Agentshade"  `P3`
+- Added: 2026-12-21 · source: Steff, session 261221-azure-heath
+- Done when: clicking "About Agentshade" in the menu opens Settings on the About pane and brings the window to the front, also when Settings is already open on another pane; `orderFrontStandardAboutPanel` is no longer called (`grep` finds nothing); anything only the old panel showed, such as `AboutInfo.credits`, appears in the About pane; About pane captured in light and dark and reviewed on Opus; `./test.sh` and `./build.sh` pass.
+- Notes: `showAbout()` is at `Sources/App.swift:360`, the credits at `Sources/AboutInfo.swift:43`.
+- Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
+- Started: 2026-12-21
+- Done: 2026-12-21 · evidence (lead, on b-015 1f38cca): live copy opened on Look with Finder in front, menu About Agentshade pressed via AX: window title About, About row selected, app frontmost; grep orderFrontStandardAboutPanel Sources finds nothing; About pane shows name, icon, version and build, tagline, Designed by, copyright, licence and links (credits had no other use and were removed); about light and dark at 2x reviewed by the lead on Opus, no clipping; Tests/SettingsNavigationTests.swift, ./test.sh 168/0 and ./build.sh on merged main · commit be6b46d
+
+### B-006 Report render command errors without crashing or launching the app  `P3`
+- Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl; refined 2026-12-21 from Dayshade B-006
+- Done when: a valid `--render out.png --size 640x400` writes a 640 × 400 PNG; a missing output path or missing, malformed, non-positive, non-finite or out-of-range `--size` value exits 2 with stderr; a failed write exits 1 with the destination and reason. Error cases produce no image, do not crash or open a window, and are covered by regression tests.
+- Notes: the fresh build trapped with exit 133 on `--render invalid.png --size 1280`. `Sources/main.swift` indexes dimensions unchecked, falls through to normal launch if the output path is absent, and force-tries the write. Dayshade commit `c01231b` separates argument validation from rendering.
+- Promoted: 2026-12-20 · by: 261220-tall-pearl
+- Started: 2026-12-21
+- Done: 2026-12-21 · evidence (lead, on b-006 7b3c540): 640x400 render exits 0 and sips reads 640x400; missing path, missing value, 1280, abcxdef, 0x400, -640x400, infx400, nanx400, 100000x100000 each exit 2 with one stderr line and no file; missing directory exits 1 naming the destination; no try! in the render path; Tests/RenderArgumentsTests.swift, ./test.sh 161/0 on merged main; ./build.sh passes · commit 11add11
+
 ### B-013 Offer manual and automatic GitHub update checks  `P3`
 - Added: 2026-12-21 · source: Dayshade B-020 and Steff's approval of manual and automatic checks, session 261220-tall-pearl
 - Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 3; mirrors Dayshade B-020):

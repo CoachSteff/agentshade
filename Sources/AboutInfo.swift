@@ -1,6 +1,6 @@
 import AppKit
 
-/// The facts the About panel (menu) and the About pane (Settings) both show, in one place.
+/// The facts the About pane (Settings, also opened by the menu's About item) shows, in one place.
 /// Name, version, build and copyright come from the bundle's info dictionary, which `build.sh` writes.
 struct AboutInfo {
     struct Link: Equatable {
@@ -38,17 +38,4 @@ struct AboutInfo {
                              url: URL(string: "https://github.com/CoachSteff/agentshade")!)
     static let licenceLink = Link(title: "Licence", display: "GPL-3.0-or-later",
                                   url: URL(string: "https://github.com/CoachSteff/agentshade/blob/main/LICENSE")!)
-
-    /// The credits text of the menu's About panel, paragraph by paragraph.
-    static var credits: String {
-        """
-        \(tagline)
-
-        \(signature) (\(designer.display)).
-
-        \(licence)
-
-        \(source.title): \(source.display)
-        """
-    }
 }
