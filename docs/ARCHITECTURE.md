@@ -16,7 +16,7 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 | `Shortcut.swift` | The shortcut model (keys, display string, reserved keys), the keyboard layout and `ShortcutController`, which swaps shortcuts and keeps the old one when macOS refuses |
 | `ShortcutField.swift` | The recorder in Settings › Overlay |
 | `Settings.swift` | `ShadeSettings` (saved), `ShadeState` (live), text styles, colour helpers |
-| `SettingsView.swift` | The Settings window: Overlay, Quiet Times, Notifications, Look, Agents, General, About |
+| `SettingsView.swift` | The Settings window: Overlay, Quiet Times, Notifications, Look, Agents, General, About. Every setting is a `SettingRow` (label left, control right on one trailing edge, optional `Footnote` under it); `ToggleRow` and `SliderRow` build on it |
 | `SettingsNavigation.swift` | `SettingsNavigation`: the pane Settings shows, which `openSettings(on:)` switches before bringing the window to the front |
 | `AboutInfo.swift` | `AboutInfo`: name, version, build and copyright from the bundle's Info.plist, plus licence and links, shown by the About pane (the menu's About item opens Settings on it) |
 | `Display.swift` | `OverlayPlan`: which displays get an overlay window and which windows retire, from plain display IDs (no display, sleep, displays changing) |

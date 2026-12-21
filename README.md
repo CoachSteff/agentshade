@@ -181,7 +181,7 @@ build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600
 | `-snapshotScale 2` | With `-snapshotSettings`, a Retina picture at twice the pixel size, also from a non-Retina screen |
 | `-simulatedLatestVersion 9.9.9` | Answers the update check with this release instead of asking GitHub: no network, nothing stored. With `-snapshotSettings` it is the only way an update notice appears in the picture |
 | `-simulatedShortcutClash YES` | With `-snapshotSettings`, shows the warning for ⌃⌥⌘K held exclusively by another app, as if you had just pressed it; nothing is registered |
-| `-settingsScrollTo shortcut` | With `-snapshotSettings` (or `-openSettings YES`), scrolls the Overlay pane to its Shortcut card |
+| `-settingsScrollTo shortcut` | With `-snapshotSettings` (or `-openSettings YES`), scrolls the Overlay pane to its Shortcut card; any card title in lower case works too (`feel`, `night sky`), and `end` scrolls to the bottom of the pane |
 | `-showOverlay YES` | Starts with the overlay up |
 
 To check all fourteen Settings pictures, look at each one beside a `screencapture -l` of the same window: the sidebar drawn with the pane selected, labels and controls readable. Settings opens on your screen for a few seconds per picture, and your saved settings stay as they were:
