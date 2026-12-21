@@ -42,6 +42,12 @@ last_groomed: 2026-12-15
 - Notes: `Sources/Explore.swift` selects Canvas targets by hover/click; `Sources/App.swift` currently swallows unmodified key presses in Explore.
 - Promoted: 2026-12-21 · by: 261220-tall-pearl
 
+### B-012 Offer a signed and notarised Mac download  `P2`
+- Added: 2026-12-21 · source: Dayshade B-014, B-018, B-019 and B-022, session 261220-tall-pearl
+- Done when: an explicit release build makes a Developer ID-signed, notarised and stapled DMG with an Applications link, while the ordinary local build still works without release credentials. A quarantined copy passes Gatekeeper and opens on a clean Apple-silicon macOS 15 install; demo overlay, Esc, menu bar and Settings work. The approved GitHub release serves a stable DMG URL and the README leads with that verified download while retaining source instructions.
+- Decision: 2026-12-21 · Steff approved using the CS Workx Developer ID and Apple notarisation to publish the downloadable GitHub release.
+- Promoted: 2026-12-21 · by: 261220-tall-pearl
+
 ### B-006 Report render command errors without crashing or launching the app  `P3`
 - Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl; refined 2026-12-21 from Dayshade B-006
 - Done when: a valid `--render out.png --size 640x400` writes a 640 × 400 PNG; a missing output path or missing, malformed, non-positive, non-finite or out-of-range `--size` value exits 2 with stderr; a failed write exits 1 with the destination and reason. Error cases produce no image, do not crash or open a window, and are covered by regression tests.
@@ -58,21 +64,14 @@ last_groomed: 2026-12-15
 - Done when: a local static preview shows what AgentShade does, supported Macs, privacy, install instructions and the designed-by-coachsteff signature; hero and Explore images use demo agents and a made-up vault; layout and contrast are checked at 390 px and desktop widths in light and dark. Use source install until B-012 ships a verified download; do not deploy as part of this item.
 - Promoted: 2026-12-21 · by: 261220-tall-pearl
 
+### B-013 Offer manual and automatic GitHub update checks  `P3`
+- Added: 2026-12-21 · source: Dayshade B-020 and Steff's approval of manual and automatic checks, session 261220-tall-pearl
+- Done when: the menu offers Check for Updates and Settings has an automatic-check toggle; when enabled, scheduled checks run at most once per 24 hours, and manual checks work with the toggle off. Checks request only the latest AgentShade release from GitHub and send no transcript, vault or calendar data. A newer version produces a notice linking to the release page without downloading or installing anything. Tests cover version comparison, scheduling, disabled automatic checks and failures; README replaces the no-network claim with what is requested and when.
+- Promoted: 2026-12-21 · by: 261220-tall-pearl
+
 ## Open
 
 ## Blocked
-### B-012 Offer a signed and notarised Mac download  `P2`
-- Added: 2026-12-21 · source: Dayshade B-014, B-018, B-019 and B-022, session 261220-tall-pearl
-- Done when: an explicit release build makes a Developer ID-signed, notarised and stapled DMG with an Applications link, while the ordinary local build still works without release credentials. A quarantined copy passes Gatekeeper and opens on a clean Apple-silicon macOS 15 install; demo overlay, Esc, menu bar and Settings work. The approved GitHub release serves a stable DMG URL and the README leads with that verified download while retaining source instructions.
-- Waiting on: Steff, may AgentShade use the CS Workx Developer ID and Apple notarisation to publish a downloadable GitHub release?
-- Checked: 2026-12-21
-
-### B-013 Decide whether to offer an update notice  `P3`
-- Added: 2026-12-21 · source: Dayshade B-020, session 261220-tall-pearl
-- Done when: the privacy decision is recorded. If approved, a user-initiated check sends only a request for the latest AgentShade release, reports a newer version and opens its release page without downloading or installing anything; simulated responses test the comparison and failure states, and README describes the request. Automatic checks remain off unless separately approved.
-- Waiting on: Steff, should AgentShade stay entirely offline or offer an opt-in GitHub update check?
-- Notes: Dayshade checks daily by default; AgentShade's README explicitly promises no network code, so that default should not carry over.
-- Checked: 2026-12-21
 
 ## Done
 ### B-002 Add a Christmas theme  `P2`
