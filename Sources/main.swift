@@ -64,7 +64,7 @@ if let out = value("--render") {
 }
 
 // `Agentshade --explore out.png --select session:…|harness:craftAgents|model:claude|core|group:1` draws the overlay with sample agents and that selection.
-if let out = value("--explore"), let sel = value("--select") {
+if let out = value("--explore"), value("--select") != nil || value("--focus") != nil {
     MainActor.assumeIsolated {
         let state = ShadeState()
         state.persist = false
@@ -75,7 +75,7 @@ if let out = value("--explore"), let sel = value("--select") {
         monitor.demo = true
         let vault = VaultMonitor()
         vault.sky = (value("--vault") ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) }
-        let view = OverlayRoot(state: state, monitor: monitor, vault: vault, selection: sel, leave: {})
+        let view = OverlayRoot(state: state, monitor: monitor, vault: vault, selection: value("--select"), focus: value("--focus"), leave: {})
         writePNG(view.frame(width: 1800, height: 1125), to: out)
         exit(0)
     }

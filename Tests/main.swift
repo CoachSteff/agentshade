@@ -19,6 +19,7 @@ displayTests()
 notificationTests()
 snapshotTests()
 MainActor.assumeIsolated { updateCheckTests() }
+MainActor.assumeIsolated { exploreFocusTests() }
 
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)

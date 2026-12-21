@@ -98,7 +98,7 @@ The brain in the menu bar fills in while agents work. Its menu lists the session
 
 If you use a menu bar manager such as Ice, Bartender or Thaw, the icon may start in its hidden section; drag it out once and it stays. Opening Agentshade again from Applications always brings up Settings.
 
-On the overlay, hover and click to explore. **Esc**, the **Return to work** button or **⌃⌥⌘A** takes you back.
+On the overlay, hover and click to explore, or use the keyboard: **Tab**/**Shift-Tab** or the arrow keys move between targets, **Return** or **Space** opens the panel (VoiceOver reads each target), **Esc** closes the panel first. **Esc**, the **Return to work** button or **⌃⌥⌘A** takes you back.
 
 ### Settings
 

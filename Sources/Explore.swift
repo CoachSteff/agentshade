@@ -10,12 +10,23 @@ struct OverlayRoot: View {
     var leave: () -> Void
 
     @State private var memory = SceneMemory()
-    @State private var selection: String?
     @State private var hover: String?
+    let model: ExploreModel
 
-    init(state: ShadeState, monitor: AgentMonitor, vault: VaultMonitor, selection: String? = nil, leave: @escaping () -> Void) {
+    init(state: ShadeState, monitor: AgentMonitor, vault: VaultMonitor, selection: String? = nil, focus: String? = nil,
+         model: ExploreModel? = nil, leave: @escaping () -> Void) {
         self.state = state; self.monitor = monitor; self.vault = vault; self.leave = leave
-        _selection = State(initialValue: selection)
+        self.model = model ?? ExploreModel()
+        if selection != nil || focus != nil {
+            self.model.focus.current = focus ?? selection
+            self.model.focus.selected = selection
+            self.model.keyboard = focus != nil
+        }
+    }
+
+    private var selection: String? { model.focus.selected }
+    private var targets: [ExploreTarget] {
+        ExploreTargets.make(sessions: monitor.sessions, disabledHarnesses: state.settings.disabledHarnesses, groups: sky?.groups ?? [])
     }
 
     private var explore: Bool { state.settings.interaction == .explore }
@@ -25,7 +36,9 @@ struct OverlayRoot: View {
         let input = SceneInput(sessions: monitor.sessions, settings: state.settings, busySince: monitor.busySince,
                                lastFinished: monitor.lastFinished, shownAt: state.shownAt, sky: sky,
                                selection: selection, hover: hover,
-                               hint: explore ? "Click anything to explore  ·  Esc or ⌃⌥⌘A to return" : "Move the mouse, click or press Esc to return")
+                               focus: explore && model.keyboard ? model.focus.current : nil,
+                               hint: explore ? "Click anything, or Tab and arrows then Return, to explore  ·  Esc or ⌃⌥⌘A to return" : "Move the mouse, click or press Esc to return")
+        let targets = self.targets
         ZStack(alignment: .topTrailing) {
             SceneView(input: input, memory: memory)
                 .contentShape(Rectangle())
@@ -43,8 +56,18 @@ struct OverlayRoot: View {
                 .onTapGesture { p in
                     guard explore else { return }
                     let id = memory.hit(p)
-                    withAnimation(.easeOut(duration: 0.25)) { selection = (id == selection) ? nil : id }
+                    withAnimation(.easeOut(duration: 0.25)) { model.focus.click(id) }
                 }
+                .accessibilityChildren {
+                    if explore {
+                        ForEach(targets) { t in
+                            Button(t.label) { withAnimation(.easeOut(duration: 0.25)) { model.focus.click(t.id) } }
+                                .accessibilityValue(t.value)
+                                .accessibilityAddTraits(t.id == model.focus.current ? .isSelected : [])
+                        }
+                    }
+                }
+                .onChange(of: targets, initial: true) { _, new in model.focus.setTargets(new) }
 
             if explore {
                 Button(action: leave) {
@@ -65,8 +88,8 @@ struct OverlayRoot: View {
 
             if explore, let selection {
                 DetailPanel(id: selection, monitor: monitor, sky: sky, settings: state.settings,
-                            select: { id in withAnimation(.easeOut(duration: 0.25)) { self.selection = id } },
-                            close: { withAnimation(.easeOut(duration: 0.2)) { self.selection = nil } },
+                            select: { id in withAnimation(.easeOut(duration: 0.25)) { model.focus.current = id; model.focus.selected = id } },
+                            close: { withAnimation(.easeOut(duration: 0.2)) { model.focus.selected = nil } },
                             leave: leave)
                     .frame(width: 360)
                     .frame(maxHeight: .infinity, alignment: .center)
@@ -99,7 +122,7 @@ struct DetailPanel: View {
                 content.header
                 Spacer()
                 Button(action: close) { Image(systemName: "xmark").font(.system(size: 11, weight: .bold)) }
-                    .buttonStyle(.plain).foregroundStyle(.white.opacity(0.6))
+                    .buttonStyle(.plain).accessibilityLabel("Close details").foregroundStyle(.white.opacity(0.6))
             }
             content.body
         }
