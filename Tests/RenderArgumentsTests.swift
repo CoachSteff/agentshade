@@ -27,4 +27,17 @@ func renderArgumentsTests() {
     for bad in ["1280", "abcxdef", "0x400", "-640x400", "infx400", "nanx400", "100000x100000", "16385x400", "640x", "1x2x3"] {
         fails(["--render", "o.png", "--size", bad], .invalidSize(bad), "size \(bad)")
     }
+    // --agents and --done pick sample agents for the website's hero frames.
+    check(parse(["--render", "o.png", "--agents", "agentshade, invoice-service", "--done", "AGENTSHADE"]) == .success(RenderRequest(mode: .render, path: "o.png", width: 2560, height: 1600, agents: ["agentshade", "invoice-service"], done: ["AGENTSHADE"])), "render args: agents and done")
+    fails(["--render", "o.png", "--agents"], .missingValue("--agents"), "agents without value")
+    fails(["--render", "o.png", "--done", "--live"], .missingValue("--done"), "done with flag as value")
+    fails(["--render", "o.png", "--agents", "agentshade,nobody"], .unknownAgent("nobody"), "unknown agent")
+    fails(["--render", "o.png", "--done", "nobody"], .unknownAgent("nobody"), "unknown done agent")
+    fails(["--render", "o.png", "--live", "--agents", "agentshade"], .sampleWithLive, "agents with live")
+    let all = AgentMonitor.demoSessions()
+    let picked = (try? pickSampleSessions(all, agents: ["Draft newsletter", "agentshade", "invoice-service"], done: ["invoice-service"]).get()) ?? []
+    check(picked.map(\.title) == ["agentshade", "invoice-service", "Draft newsletter"], "render args: picked agents keep the sample order")
+    check(picked.map(\.working) == [true, false, true] && picked[1].activity == nil, "render args: done agents are finished")
+    check(((try? pickSampleSessions(all, agents: nil, done: []).get()) ?? []) == all, "render args: no --agents draws every sample agent")
+    check(RenderArgumentError.unknownAgent("x").message.contains("invoice-service"), "render args: unknown agent lists the sample titles")
 }

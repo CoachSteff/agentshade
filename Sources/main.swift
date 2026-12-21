@@ -48,7 +48,8 @@ if args.contains("--quiet") {
     }
 }
 
-// `Agentshade --render out.png [--size 2560x1600] [--live]` writes one frame of the overlay, with sample agents unless --live.
+// `Agentshade --render out.png [--size 2560x1600] [--live]` writes one frame of the overlay, with sample agents unless --live;
+// `--agents "agentshade,invoice-service"` draws only those sample agents and `--done "agentshade"` shows those as finished.
 // `Agentshade --explore out.png --select session:…|harness:craftAgents|model:claude|core|group:1 [--focus <same kinds>]` draws the overlay with sample agents, that selection and, with --focus, the keyboard focus ring there.
 // Bad arguments print one line to stderr and exit 2; a failed write exits 1. Neither reaches the app.
 if let parsed = parseRenderArguments(args) {
@@ -62,7 +63,8 @@ if let parsed = parseRenderArguments(args) {
     MainActor.assumeIsolated {
         switch request.mode {
         case .render:
-            let sessions = args.contains("--live") ? TranscriptScanner().scan(recent: 600, silence: 120) : AgentMonitor.demoSessions()
+            let sample = (try? pickSampleSessions(AgentMonitor.demoSessions(), agents: request.agents, done: request.done).get()) ?? []
+            let sessions = args.contains("--live") ? TranscriptScanner().scan(recent: 600, silence: 120) : sample
             var settings = ShadeSettings.load()
             settings.demo = false
             if let theme = value("--theme").flatMap(ThemeID.init(rawValue:)) { settings.theme = theme }
