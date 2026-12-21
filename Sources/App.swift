@@ -27,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var shownAutomatically = false
     private var screensAsleep = false
     private lazy var updates = UpdateChecker.forApp()
+    private let settingsNavigation = SettingsNavigation(initial: UserDefaults.standard.string(forKey: "settingsPane"))
     private var updateTimer: Timer?
 
     func applicationDidFinishLaunching(_ note: Notification) {
@@ -336,9 +337,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if statusItem?.button?.image != image { statusItem?.button?.image = image }
     }
 
-    @objc func openSettings() {
+    @objc func openSettings() { openSettings(on: nil) }
+
+    /// The one way into Settings: opens the window if needed, switches to `pane` (nil keeps the current one)
+    /// and brings it to the front, also when it is already open behind other windows.
+    func openSettings(on pane: Pane?) {
+        settingsNavigation.show(pane)
         if settingsWindow == nil {
             let host = NSHostingController(rootView: SettingsView(state: state, monitor: monitor, vault: vault, quiet: quiet, updates: updates,
+                                                                  navigation: settingsNavigation,
                                                                   askNotifications: { [weak self] in self?.requestNotifications() },
                                                                   preview: { [weak self] in self?.showOverlay(automatic: false) }))
             let win = NSWindow(contentViewController: host)
@@ -357,21 +364,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         settingsWindow?.orderFrontRegardless()
     }
 
-    @objc private func showAbout() {
-        let info = AboutInfo.current
-        let body = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-        let para = NSMutableParagraphStyle()
-        para.alignment = .center
-        para.paragraphSpacing = 6
-        let credits = NSAttributedString(string: AboutInfo.credits,
-                                         attributes: [.font: body, .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: para])
-        NSApp.activate()
-        NSApp.orderFrontStandardAboutPanel(options: [
-            .credits: credits, .applicationName: info.name, .applicationIcon: info.icon,
-            .applicationVersion: info.version, .version: info.build,
-            NSApplication.AboutPanelOptionKey(rawValue: "Copyright"): info.copyright,
-        ])
-    }
+    /// The menu's About item shows the About pane of Settings, which holds everything the standard panel did.
+    @objc private func showAbout() { openSettings(on: .about) }
 
     /// The menu item: always asks, whatever the automatic setting, and says what it found.
     @objc private func checkForUpdates() {
@@ -443,7 +437,7 @@ extension AppDelegate: NSMenuDelegate {
         _ = item("About Agentshade", #selector(showAbout))
         if let title = updates.menuTitle { _ = item(title, #selector(openRelease)) }
         _ = item("Check for Updates…", #selector(checkForUpdates))
-        _ = item("Settings…", #selector(openSettings), key: ",")
+        _ = item("Settings…", #selector(openSettings as () -> Void), key: ",")
         menu.addItem(NSMenuItem(title: "Quit Agentshade", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 }
