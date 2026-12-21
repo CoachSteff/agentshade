@@ -6,17 +6,36 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
+### B-012 Offer a signed and notarised Mac download  `P2`
+- Added: 2026-12-21 · source: Dayshade B-014, B-018, B-019 and B-022, session 261220-tall-pearl
+- Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 2):
+  1. `./build.sh` with no argument still builds and ad-hoc signs without any credentials; `./build.sh release` signs with `Developer ID Application: CS Workx (BE)` (hardened runtime, secure timestamp, the entitlements the app needs, e.g. calendars), notarises with keychain profile `cs-workx-notary`, staples, and writes `build/Agentshade.dmg` (with an Applications link), `build/Agentshade-X.Y.Z.dmg` and `build/Agentshade-X.Y.Z.zip`.
+  2. `codesign --verify --deep --strict`, `spctl -a -vv` (app) and `spctl -a -vv -t open --context context:primary-signature` (DMG) report Notarized Developer ID; `xcrun stapler validate` passes on app and DMG.
+  3. On a fresh Tart clone of macos-sequoia-vanilla with Gatekeeper enabled, a quarantined copy of the DMG opens, installs to Applications and launches without a Gatekeeper block; the demo overlay (`-showOverlay YES`), Esc, the menu bar menu and Settings work; screenshots reviewed on Opus.
+  4. README leads with the download link `https://github.com/CoachSteff/agentshade/releases/latest/download/Agentshade.dmg` and keeps the build-from-source instructions; README and AGENTS.md name `./build.sh release`.
+  5. After the lead's release: the public `latest/download/Agentshade.dmg` link serves the same bytes as the build (shasum), and a downloaded, quarantined copy passes `spctl`.
+- Decision: 2026-12-21 · Steff approved using the CS Workx Developer ID and Apple notarisation to publish the downloadable GitHub release.
+- Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
+- Started: 2026-12-21
+- Sprint: 261221-spry-sand · worker: 261221-brave-glade · attempt: 1 · model: claude-opus-5-5
+
+### B-010 Make Settings snapshots reliable in light and dark  `P3`
+- Notes: 2026-12-21, sprint 261221-spry-sand: snapshots draw a blank sidebar for every pane, and `-settingsPane look` captured General on main; `-snapshotAppearance light|dark` now exists (B-008).
+- Added: 2026-12-21 · source: Dayshade B-011, B-012 and B-013, session 261220-tall-pearl
+- Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 2):
+  1. `-snapshotSettings out.png -settingsPane <pane> -snapshotAppearance light|dark` shows the requested pane (all seven panes: overlay, quiet, notify, look, agents, general, about) with the sidebar drawn and that pane selected, in both appearances.
+  2. Snapshots use demo agents, leave the system appearance and the saved defaults byte-identical, and need no screen recording.
+  3. An optional `-snapshotScale 2` gives retina pictures for the website.
+  4. Labels, selection and controls are legible in all 14 pictures, compared against one `screencapture -l` of the real window per appearance; the lead reviews them on Opus. README documents the repeatable check; `./test.sh` and `./build.sh` pass.
+- Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
+- Started: 2026-12-21
+- Sprint: 261221-spry-sand · worker: 261221-fit-mesa · attempt: 1 · model: claude-opus-5-5
+
 ## Ready
 ### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
 - Added: 2026-12-21 · source: Dayshade B-007, session 261220-tall-pearl
 - Done when: without a mouse, a user can select a session, harness or model, read its details and return to work; VoiceOver exposes named targets, selection and status. Verify with demo agents and confirm Esc still dismisses and ordinary typing does not reach the underlying app.
 - Notes: `Sources/Explore.swift` selects Canvas targets by hover/click; `Sources/App.swift` currently swallows unmodified key presses in Explore.
-- Promoted: 2026-12-21 · by: 261220-tall-pearl
-
-### B-012 Offer a signed and notarised Mac download  `P2`
-- Added: 2026-12-21 · source: Dayshade B-014, B-018, B-019 and B-022, session 261220-tall-pearl
-- Done when: an explicit release build makes a Developer ID-signed, notarised and stapled DMG with an Applications link, while the ordinary local build still works without release credentials. A quarantined copy passes Gatekeeper and opens on a clean Apple-silicon macOS 15 install; demo overlay, Esc, menu bar and Settings work. The approved GitHub release serves a stable DMG URL and the README leads with that verified download while retaining source instructions.
-- Decision: 2026-12-21 · Steff approved using the CS Workx Developer ID and Apple notarisation to publish the downloadable GitHub release.
 - Promoted: 2026-12-21 · by: 261220-tall-pearl
 
 ### B-006 Report render command errors without crashing or launching the app  `P3`
@@ -25,16 +44,15 @@ last_groomed: 2026-12-15
 - Notes: the fresh build trapped with exit 133 on `--render invalid.png --size 1280`. `Sources/main.swift` indexes dimensions unchecked, falls through to normal launch if the output path is absent, and force-tries the write. Dayshade commit `c01231b` separates argument validation from rendering.
 - Promoted: 2026-12-20 · by: 261220-tall-pearl
 
-### B-010 Make Settings snapshots reliable in light and dark  `P3`
-- Notes: 2026-12-21, sprint 261221-spry-sand: snapshots draw a blank sidebar for every pane, and `-settingsPane look` captured General on main; `-snapshotAppearance light|dark` now exists (B-008).
-- Added: 2026-12-21 · source: Dayshade B-011, B-012 and B-013, session 261220-tall-pearl
-- Done when: the same Settings pane and sidebar can be captured in both appearances without changing system appearance or leaving preference changes; snapshots use demo data and show legible labels, selection and controls when compared with app-window-only captures. Document the repeatable check without capturing the full desktop.
-- Promoted: 2026-12-21 · by: 261220-tall-pearl
-
 ### B-011 Draft a one-page AgentShade site using demo data  `P3`
 - Added: 2026-12-21 · source: Dayshade B-013, B-017, B-019, B-021 and B-023, session 261220-tall-pearl
-- Done when: a local static preview shows what AgentShade does, supported Macs, privacy, install instructions and the designed-by-coachsteff signature; hero and Explore images use demo agents and a made-up vault; layout and contrast are checked at 390 px and desktop widths in light and dark. Use source install until B-012 ships a verified download; do not deploy as part of this item.
-- Promoted: 2026-12-21 · by: 261220-tall-pearl
+- Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 2; Steff: mirror https://dayshade.coachsteff.live and publish):
+  1. `website/` is a static one-pager in the structure and style of Dayshade's `website/` (no build step, relative paths, no analytics or third-party scripts), with AgentShade's own content: what it does, supported Macs (Apple silicon, macOS 15 or later), privacy, the signed download as main button plus build-from-source, licence (GPL v3 or later) and the full Designed by CoachSteff signature.
+  2. Every image uses demo agents and a made-up vault: hero from `--render`, Explore from `--explore`, Settings in light and dark from B-010's snapshots; favicon, apple-touch-icon and og image present.
+  3. Layout and contrast checked at 390 px and 1440 px in light and dark with `playwright screenshot --channel=chrome --color-scheme=light|dark`; the lead reviews the eight pictures on Opus.
+  4. `tools/deploy-website.sh` rsyncs only `website/` to `hostinger-web:/var/www/sites/agentshade.coachsteff.live/public/`, and `--check` verifies live equals `website/`, shows the version from `build.sh` and the download link; AGENTS.md points to it.
+  5. https://agentshade.coachsteff.live serves the page over HTTPS with the current version and a working download link (lead deploys, after the release).
+- Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
 
 ### B-013 Offer manual and automatic GitHub update checks  `P3`
 - Added: 2026-12-21 · source: Dayshade B-020 and Steff's approval of manual and automatic checks, session 261220-tall-pearl
