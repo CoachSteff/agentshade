@@ -1,12 +1,29 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 14
+next_id: 16
 last_groomed: 2026-12-15
 ---
 
 ## Doing
 ## Ready
+### B-014 Offer an install and update through Homebrew  `P2`
+- Added: 2026-12-21 · source: Steff, session 261221-azure-heath
+- Done when:
+  1. `CoachSteff/homebrew-tap` (public, the same tap Dayshade will use: one tap holds many casks) has `Casks/agentshade.rb`: the versioned `Agentshade-X.Y.Z.dmg` from the GitHub release with its sha256, `depends_on macos: ">= :sequoia"` and `arch: :arm64`, `livecheck` on GitHub releases, and `zap` for `io.github.coachsteff.agentshade`'s preferences.
+  2. `brew audit --cask --strict --online coachsteff/tap/agentshade` and `brew style` pass.
+  3. On a fresh Tart clone of macos-sequoia-vanilla: `brew install --cask coachsteff/tap/agentshade` installs to /Applications and the app launches without a Gatekeeper block; with the cask set one version back, `brew upgrade --cask agentshade` brings it to the current release; `brew uninstall --zap` removes it.
+  4. The `release` steps (AGENTS.md) bump the cask's version and sha256 after each release, ideally by a script with a `--check` that compares the cask to the latest release.
+  5. README and website show `brew install --cask coachsteff/tap/agentshade` beside the DMG download, and that `brew upgrade` updates it; the site is deployed with `tools/deploy-website.sh` and `--check` passes.
+- Notes: the tap does not exist on GitHub yet (checked 2026-12-21) and Dayshade's backlog has no item for it; whichever app goes first creates it with a README listing both casks. Creating the repo, pushing the cask and deploying the site are outward-facing: they need Steff's grant per sprint.
+- Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
+
+### B-015 Open Settings › About from "About Agentshade"  `P3`
+- Added: 2026-12-21 · source: Steff, session 261221-azure-heath
+- Done when: clicking "About Agentshade" in the menu opens Settings on the About pane and brings the window to the front, also when Settings is already open on another pane; `orderFrontStandardAboutPanel` is no longer called (`grep` finds nothing); anything only the old panel showed, such as `AboutInfo.credits`, appears in the About pane; About pane captured in light and dark and reviewed on Opus; `./test.sh` and `./build.sh` pass.
+- Notes: `showAbout()` is at `Sources/App.swift:360`, the credits at `Sources/AboutInfo.swift:43`.
+- Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
+
 ### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
 - Added: 2026-12-21 · source: Dayshade B-007, session 261220-tall-pearl
 - Done when: without a mouse, a user can select a session, harness or model, read its details and return to work; VoiceOver exposes named targets, selection and status. Verify with demo agents and confirm Esc still dismisses and ordinary typing does not reach the underlying app.
