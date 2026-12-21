@@ -26,6 +26,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var previousApp: NSRunningApplication?
     private var shownAutomatically = false
     private var screensAsleep = false
+    private lazy var updates = UpdateChecker.forApp()
+    private var updateTimer: Timer?
 
     func applicationDidFinishLaunching(_ note: Notification) {
         // Testing aid: `-snapshotSettings out.png -settingsPane look` saves a picture of Settings and quits.
@@ -40,6 +42,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 FileHandle.standardError.write(Data("Unknown pane \"\(name)\"; one of \(Pane.allCases.map(\.rawValue).joined(separator: ", "))\n".utf8))
                 exit(2)
             }
+            // Only a simulated answer (`-simulatedLatestVersion`) shows a notice here: a snapshot never asks GitHub.
+            if UserDefaults.standard.string(forKey: "simulatedLatestVersion") != nil { updates.checkNow() }
             openSettings()
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
                 // `-snapshotScale 2` saves a Retina picture, twice the pixel size.
@@ -68,13 +72,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             ws.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in
                     self?.screensAsleep = asleep
-                    if asleep { self?.hideOverlay() }
+                    if asleep { self?.hideOverlay() } else { self?.checkForUpdatesIfDue() }
                 }
             }
         }
         // Displays connected, disconnected or rearranged while the overlay shows.
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.reconcileOverlays() }
+        }
+        // The daily check runs at launch, on wake and from this hourly timer; each asks only when a day has passed.
+        updateTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.checkForUpdatesIfDue() }
         }
         if UserDefaults.standard.bool(forKey: "openSettings") { openSettings() }
         if UserDefaults.standard.bool(forKey: "showOverlay") { showOverlay(automatic: false) }
@@ -85,8 +93,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return false
     }
 
+    private func checkForUpdatesIfDue() { updates.checkIfDue(automatic: state.settings.checkForUpdates) }
+
     private func applySettings() {
         statusItem?.isVisible = state.settings.showMenuIcon
+        checkForUpdatesIfDue()
         monitor.demo = state.settings.demo
         monitor.silence = state.settings.silence
         monitor.enabled = Set(Harness.allCases).subtracting(state.settings.disabledHarnesses)
@@ -327,7 +338,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc func openSettings() {
         if settingsWindow == nil {
-            let host = NSHostingController(rootView: SettingsView(state: state, monitor: monitor, vault: vault, quiet: quiet,
+            let host = NSHostingController(rootView: SettingsView(state: state, monitor: monitor, vault: vault, quiet: quiet, updates: updates,
                                                                   askNotifications: { [weak self] in self?.requestNotifications() },
                                                                   preview: { [weak self] in self?.showOverlay(automatic: false) }))
             let win = NSWindow(contentViewController: host)
@@ -360,6 +371,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             .applicationVersion: info.version, .version: info.build,
             NSApplication.AboutPanelOptionKey(rawValue: "Copyright"): info.copyright,
         ])
+    }
+
+    /// The menu item: always asks, whatever the automatic setting, and says what it found.
+    @objc private func checkForUpdates() {
+        updates.checkNow { outcome in
+            let alert = NSAlert()
+            switch outcome {
+            case .available(let release):
+                alert.messageText = "Agentshade \(release.version.display) is available"
+                alert.informativeText = "You have \(AboutInfo.current.version). The release page has the download."
+                alert.addButton(withTitle: "View Release")
+                alert.addButton(withTitle: "Later")
+            case .upToDate:
+                alert.messageText = "Agentshade is up to date"
+                alert.informativeText = "Version \(AboutInfo.current.version) is the latest release."
+            case .failed:
+                alert.messageText = "Could not check for updates"
+                alert.informativeText = "GitHub did not answer. Try again later."
+            }
+            NSApp.activate()
+            if alert.runModal() == .alertFirstButtonReturn, case .available(let release) = outcome {
+                NSWorkspace.shared.open(release.url)
+            }
+        }
+    }
+
+    @objc private func openRelease() {
+        if let url = updates.available?.url { NSWorkspace.shared.open(url) }
     }
 
     @objc private func toggleIdle() { state.settings.showWhenIdle.toggle() }
@@ -402,6 +441,8 @@ extension AppDelegate: NSMenuDelegate {
         _ = item("Demo Agents", #selector(toggleDemo), on: state.settings.demo)
         menu.addItem(.separator())
         _ = item("About Agentshade", #selector(showAbout))
+        if let title = updates.menuTitle { _ = item(title, #selector(openRelease)) }
+        _ = item("Check for Updates…", #selector(checkForUpdates))
         _ = item("Settings…", #selector(openSettings), key: ",")
         menu.addItem(NSMenuItem(title: "Quit Agentshade", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }

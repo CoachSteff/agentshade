@@ -45,6 +45,7 @@ struct SettingsView: View {
     let monitor: AgentMonitor
     let vault: VaultMonitor
     let quiet: QuietDetector
+    let updates: UpdateChecker
     var askNotifications: () -> Void
     var preview: () -> Void
 
@@ -84,7 +85,7 @@ struct SettingsView: View {
                         case .look: LookPane(state: state, vault: vault)
                         case .agents: AgentsPane(state: state, monitor: monitor)
                         case .general: GeneralPane(state: state)
-                        case .about: AboutPane(info: .current)
+                        case .about: AboutPane(info: .current, updates: updates)
                         }
                     }
                     .padding(24)
@@ -618,6 +619,12 @@ struct GeneralPane: View {
             }
         }
 
+        Card(title: "Updates") {
+            Toggle("Check for updates automatically", isOn: $state.settings.checkForUpdates)
+            Text("Once a day, Agentshade asks GitHub for the number of the latest release and tells you when a newer one is out. It sends nothing else and installs nothing. Check for Updates… in the menu works either way.")
+                .font(.callout).foregroundStyle(.secondary)
+        }
+
         Card {
             HStack {
                 Text("\(AboutInfo.current.name) \(AboutInfo.current.version)")
@@ -644,6 +651,7 @@ struct GeneralPane: View {
 
 struct AboutPane: View {
     let info: AboutInfo
+    let updates: UpdateChecker
 
     var body: some View {
         VStack(spacing: 6) {
@@ -655,6 +663,16 @@ struct AboutPane: View {
                 .multilineTextAlignment(.center).padding(.top, 6)
         }
         .frame(maxWidth: .infinity)
+
+        if let release = updates.available, let title = updates.menuTitle {
+            Card {
+                HStack {
+                    Label(title, systemImage: "arrow.down.circle")
+                    Spacer()
+                    Button("View Release") { NSWorkspace.shared.open(release.url) }
+                }
+            }
+        }
 
         Card {
             HStack(spacing: 4) {

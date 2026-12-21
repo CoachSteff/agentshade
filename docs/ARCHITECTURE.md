@@ -19,6 +19,7 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 | `Display.swift` | `OverlayPlan`: which displays get an overlay window and which windows retire, from plain display IDs (no display, sleep, displays changing) |
 | `Snapshot.swift` | `SettingsSnapshot`: the `-snapshotSettings` test aid, a window server picture of the Settings window, sharpened to twice the pixels on a non-Retina screen |
 | `Notifications.swift` | `NotificationBatcher`: what to announce when agents stop, per session or once when all are done |
+| `UpdateCheck.swift` | `AppVersion`, `UpdateCheck` (parsing, comparison, the daily schedule) and `UpdateChecker`: the update notice, from one GET to GitHub's latest release through an injectable `UpdateBackend`; never downloads |
 
 ## Knowing when agents work
 
