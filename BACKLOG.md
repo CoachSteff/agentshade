@@ -6,34 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-011 Draft a one-page AgentShade site using demo data  `P3`
-- Added: 2026-12-21 · source: Dayshade B-013, B-017, B-019, B-021 and B-023, session 261220-tall-pearl
-- Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 2; Steff: mirror https://dayshade.coachsteff.live and publish):
-  1. `website/` is a static one-pager in the structure and style of Dayshade's `website/` (no build step, relative paths, no analytics or third-party scripts), with AgentShade's own content: what it does, supported Macs (Apple silicon, macOS 15 or later), privacy, the signed download as main button plus build-from-source, licence (GPL v3 or later) and the full Designed by CoachSteff signature.
-  2. Every image uses demo agents and a made-up vault: hero from `--render`, Explore from `--explore`, Settings in light and dark from B-010's snapshots; favicon, apple-touch-icon and og image present.
-  3. Layout and contrast checked at 390 px and 1440 px in light and dark with `playwright screenshot --channel=chrome --color-scheme=light|dark`; the lead reviews the eight pictures on Opus.
-  4. `tools/deploy-website.sh` rsyncs only `website/` to `hostinger-web:/var/www/sites/agentshade.coachsteff.live/public/`, and `--check` verifies live equals `website/`, shows the version from `build.sh` and the download link; AGENTS.md points to it.
-  5. https://agentshade.coachsteff.live serves the page over HTTPS with the current version and a working download link (lead deploys, after the release).
-- Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
-- Started: 2026-12-21
-- Sprint: 261221-spry-sand · worker: 261221-fluid-sequoia · attempt: 1 · model: claude-opus-5-5
-- Released: v1.4.0
-
-### B-012 Offer a signed and notarised Mac download  `P2`
-- Added: 2026-12-21 · source: Dayshade B-014, B-018, B-019 and B-022, session 261220-tall-pearl
-- Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 2):
-  1. `./build.sh` with no argument still builds and ad-hoc signs without any credentials; `./build.sh release` signs with `Developer ID Application: CS Workx (BE)` (hardened runtime, secure timestamp, the entitlements the app needs, e.g. calendars), notarises with keychain profile `cs-workx-notary`, staples, and writes `build/Agentshade.dmg` (with an Applications link), `build/Agentshade-X.Y.Z.dmg` and `build/Agentshade-X.Y.Z.zip`.
-  2. `codesign --verify --deep --strict`, `spctl -a -vv` (app) and `spctl -a -vv -t open --context context:primary-signature` (DMG) report Notarized Developer ID; `xcrun stapler validate` passes on app and DMG.
-  3. On a fresh Tart clone of macos-sequoia-vanilla with Gatekeeper enabled, a quarantined copy of the DMG opens, installs to Applications and launches without a Gatekeeper block; the demo overlay (`-showOverlay YES`), Esc, the menu bar menu and Settings work; screenshots reviewed on Opus.
-  4. README leads with the download link `https://github.com/CoachSteff/agentshade/releases/latest/download/Agentshade.dmg` and keeps the build-from-source instructions; README and AGENTS.md name `./build.sh release`.
-  5. After the lead's release: the public `latest/download/Agentshade.dmg` link serves the same bytes as the build (shasum), and a downloaded, quarantined copy passes `spctl`.
-- Decision: 2026-12-21 · Steff approved using the CS Workx Developer ID and Apple notarisation to publish the downloadable GitHub release.
-- Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
-- Started: 2026-12-21
-- Sprint: 261221-spry-sand · worker: 261221-brave-glade · attempt: 1 · model: claude-opus-5-5
-- Notes: 2026-12-21 lead review: criteria 1-4 pass (DMG and app `spctl` Notarized Developer ID, stapled, runtime + timestamp, calendars entitlement only; VM screenshots reviewed on Opus; plain build still ad hoc); merged b-012 (b96e32c). Criterion 5 waits for the v1.4.0 release.
-- Released: v1.4.0
-
 ## Ready
 ### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
 - Added: 2026-12-21 · source: Dayshade B-007, session 261220-tall-pearl
@@ -57,6 +29,31 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-011 Draft a one-page AgentShade site using demo data  `P3`
+- Added: 2026-12-21 · source: Dayshade B-013, B-017, B-019, B-021 and B-023, session 261220-tall-pearl
+- Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 2; Steff: mirror https://dayshade.coachsteff.live and publish):
+  1. `website/` is a static one-pager in the structure and style of Dayshade's `website/` (no build step, relative paths, no analytics or third-party scripts), with AgentShade's own content: what it does, supported Macs (Apple silicon, macOS 15 or later), privacy, the signed download as main button plus build-from-source, licence (GPL v3 or later) and the full Designed by CoachSteff signature.
+  2. Every image uses demo agents and a made-up vault: hero from `--render`, Explore from `--explore`, Settings in light and dark from B-010's snapshots; favicon, apple-touch-icon and og image present.
+  3. Layout and contrast checked at 390 px and 1440 px in light and dark with `playwright screenshot --channel=chrome --color-scheme=light|dark`; the lead reviews the eight pictures on Opus.
+  4. `tools/deploy-website.sh` rsyncs only `website/` to `hostinger-web:/var/www/sites/agentshade.coachsteff.live/public/`, and `--check` verifies live equals `website/`, shows the version from `build.sh` and the download link; AGENTS.md points to it.
+  5. https://agentshade.coachsteff.live serves the page over HTTPS with the current version and a working download link (lead deploys, after the release).
+- Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
+- Released: v1.4.0
+- Done: 2026-12-21 · evidence: `website/` mirrors Dayshade's (984 KB, no third-party scripts); 8 playwright pictures (390/1440, light/dark) reviewed on Opus, demo data only; `tools/badges.swift --check` in `./test.sh`; Caddy site created on hostinger-web; `tools/deploy-website.sh` reports live in step, https://agentshade.coachsteff.live shows v1.4.0 and the download link, http redirects 308 · commit 87af520, release v1.4.0
+
+### B-012 Offer a signed and notarised Mac download  `P2`
+- Added: 2026-12-21 · source: Dayshade B-014, B-018, B-019 and B-022, session 261220-tall-pearl
+- Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 2):
+  1. `./build.sh` with no argument still builds and ad-hoc signs without any credentials; `./build.sh release` signs with `Developer ID Application: CS Workx (BE)` (hardened runtime, secure timestamp, the entitlements the app needs, e.g. calendars), notarises with keychain profile `cs-workx-notary`, staples, and writes `build/Agentshade.dmg` (with an Applications link), `build/Agentshade-X.Y.Z.dmg` and `build/Agentshade-X.Y.Z.zip`.
+  2. `codesign --verify --deep --strict`, `spctl -a -vv` (app) and `spctl -a -vv -t open --context context:primary-signature` (DMG) report Notarized Developer ID; `xcrun stapler validate` passes on app and DMG.
+  3. On a fresh Tart clone of macos-sequoia-vanilla with Gatekeeper enabled, a quarantined copy of the DMG opens, installs to Applications and launches without a Gatekeeper block; the demo overlay (`-showOverlay YES`), Esc, the menu bar menu and Settings work; screenshots reviewed on Opus.
+  4. README leads with the download link `https://github.com/CoachSteff/agentshade/releases/latest/download/Agentshade.dmg` and keeps the build-from-source instructions; README and AGENTS.md name `./build.sh release`.
+  5. After the lead's release: the public `latest/download/Agentshade.dmg` link serves the same bytes as the build (shasum), and a downloaded, quarantined copy passes `spctl`.
+- Decision: 2026-12-21 · Steff approved using the CS Workx Developer ID and Apple notarisation to publish the downloadable GitHub release.
+- Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
+- Released: v1.4.0
+- Done: 2026-12-21 · evidence: `./build.sh release` v1.4.0 notarised (both submissions Accepted), app and DMG `spctl` Notarized Developer ID and stapled; plain build ad hoc; VM test on fresh macOS 15.7.7 with Gatekeeper on (screenshots reviewed on Opus); README Download section; public `releases/latest/download/Agentshade.dmg` sha256 40652ef7… equals the build and a quarantined download passes `spctl` · commit b96e32c, release v1.4.0
+
 ### B-010 Make Settings snapshots reliable in light and dark  `P3`
 - Notes: 2026-12-21, sprint 261221-spry-sand: snapshots draw a blank sidebar for every pane, and `-settingsPane look` captured General on main; `-snapshotAppearance light|dark` now exists (B-008).
 - Added: 2026-12-21 · source: Dayshade B-011, B-012 and B-013, session 261220-tall-pearl
