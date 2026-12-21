@@ -1,12 +1,22 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 20
+next_id: 21
 last_groomed: 2026-12-15
 ---
 
 ## Doing
 ## Ready
+### B-020 Right-align the controls in every Settings pane  `P1`
+- Added: 2026-12-21 · source: Steff via coordinator 261221-silver-surge (22:18): "all controls in the settings panes aligned to the right as much as possible", modelled on Dayshade's General pane (Dayshade B-044)
+- Done when:
+  1. In all seven panes (Overlay, Quiet Times, Notifications, Look, Agents, General, About) every setting row is label on the left and control on the right, all controls ending on the same trailing edge of their card (within 1 pt, measured in `-snapshotSettings -snapshotScale 2` output); segmented pickers, pop-ups, sliders, steppers and the shortcut recorder no longer sit inline after their label.
+  2. Explanatory text sits under its row, left-aligned, in the secondary style, with the same spacing in every card; anything that cannot sensibly go right (e.g. the theme grid, the live preview, the agents list) is named in the commit with why.
+  3. Before and after pictures of all seven panes, light and dark, at `-snapshotScale 2` with demo data, side by side with the Dayshade reference (`/tmp/b020/dayshade-general-reference.png`), reviewed on Opus; the coordinator sees them before the release.
+  4. One shared row view (label, trailing control, optional footnote) used throughout; no setting lost or changed in behaviour; `./test.sh` and `./build.sh` pass; Steff's `settings.v1` byte-identical after any live check.
+  5. Website and README Settings pictures that show a changed pane are retaken from the new build (same command style, demo data, made-up `--vault`, never the Quiet pane); deployed with the release.
+- Notes: rows are ad hoc in `Sources/SettingsView.swift`; the B-016 shortcut card and B-017 hint live there too.
+
 ## Open
 ## Blocked
 
