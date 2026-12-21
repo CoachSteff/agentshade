@@ -20,6 +20,16 @@
   <a href="CHANGELOG.md"><img alt="Keep a Changelog" src="https://img.shields.io/badge/changelog-keep%20a%20changelog-393939"></a>
 </p>
 
+## Download
+
+**[Download Agentshade for macOS](https://github.com/CoachSteff/agentshade/releases/latest/download/Agentshade.dmg)** (macOS 15 Sequoia or later, Apple silicon). The app is signed with the Developer ID of CS Workx (BE) and notarized by Apple.
+
+1. Open `Agentshade.dmg` and drag **Agentshade** onto the **Applications** shortcut.
+2. Open Agentshade from Applications. macOS asks once whether you want to open an app downloaded from the internet; choose **Open**.
+3. Agentshade lives in the menu bar, not the Dock. Click its icon there for the menu and Settings.
+
+To build it yourself from source instead, see [Install](#install).
+
 > **An educational example, not a project to contribute to.** Agentshade is published so you can read it, copy it and adapt it under the GPL, without the CoachSteff brand ([TRADEMARKS.md](TRADEMARKS.md)). Please do not open issues or pull requests; they are closed without review. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Agentshade is a screen shade for macOS that appears while your AI agents work. Step away from your Mac and it covers every display with a slowly turning, glowing map of everything that is running: a dense star cluster at the centre, a ring of models around it, a ring of harnesses around that, and an outer ring of live sessions, each saying what it is doing right now. Light flows from every session through its harness and model into the core.
@@ -58,6 +68,8 @@ It runs as a small menu bar app. While the overlay is up, key presses go nowhere
 - Xcode command line tools to build it (`xcode-select --install`)
 
 ## Install
+
+To build from source:
 
 ```bash
 git clone https://github.com/CoachSteff/agentshade.git
@@ -161,6 +173,19 @@ build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600
 The code is plain Swift and SwiftUI with no packages, built by `swiftc` from `build.sh`. The version number lives in `build.sh`. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit together, and [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 Settings are stored in the user defaults domain `io.github.coachsteff.agentshade`.
+
+### Release build
+
+`./build.sh release` builds the same app, signs it with the Developer ID of CS Workx (BE) with the hardened runtime and a secure timestamp, has Apple notarize it, staples the ticket and leaves three files ready to attach to a GitHub release: `build/Agentshade.dmg` (the app and an Applications shortcut, itself signed, notarized and stapled), the same image as `build/Agentshade-<version>.dmg`, and `build/Agentshade-<version>.zip`. It stops at the first step that fails. Add `install` to install that copy too. The plain `./build.sh` signs ad hoc, needs no credentials and stays the way to build for yourself.
+
+It needs two things in the keychain of the Mac that builds:
+
+- the identity "Developer ID Application: CS Workx (BE) (D285U6J897)" (`security find-identity -v -p codesigning`);
+- a notarytool profile named `cs-workx-notary`, made once from an App Store Connect API key: `xcrun notarytool store-credentials cs-workx-notary --key <AuthKey.p8> --key-id <key id> --issuer <issuer id>`.
+
+`AGENTSHADE_SIGN_IDENTITY` and `AGENTSHADE_NOTARY_PROFILE` override both names. `Resources/Agentshade.entitlements` grants the hardened runtime access to the calendar, so the meeting check can ask for it; the microphone and camera checks only read whether a device is in use and need no entitlement. To check a result: `spctl --assess --type execute -vv build/Agentshade.app` says `source=Notarized Developer ID`, `spctl --assess --type open --context context:primary-signature -vv build/Agentshade.dmg` says the same, and `xcrun stapler validate` passes on both.
+
+When publishing, attach `Agentshade.dmg` under exactly that name: the download link above, `releases/latest/download/Agentshade.dmg`, depends on it.
 
 ### Tests
 

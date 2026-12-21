@@ -1,7 +1,23 @@
 #!/bin/bash
-# Builds "Agentshade.app" into ./build. Pass "install" to also copy it to ~/Applications and launch it.
+# Builds "Agentshade.app" into ./build, signed ad hoc for local work.
+#   ./build.sh install           also copy it to ~/Applications and launch it
+#   ./build.sh release           sign with Developer ID, notarize and staple; makes build/Agentshade.dmg,
+#                                build/Agentshade-<version>.dmg and build/Agentshade-<version>.zip
+#   ./build.sh release install   both
+# Release needs the Developer ID identity in the keychain and a notarytool profile (see README, "Release build").
 set -euo pipefail
 cd "$(dirname "$0")"
+
+RELEASE=0; INSTALL=0
+for arg in "$@"; do
+  case "$arg" in
+    release) RELEASE=1 ;;
+    install) INSTALL=1 ;;
+    *) echo "Unknown argument: $arg (use release and/or install)" >&2; exit 2 ;;
+  esac
+done
+SIGN_IDENTITY="${AGENTSHADE_SIGN_IDENTITY:-Developer ID Application: CS Workx (BE) (D285U6J897)}"
+NOTARY_PROFILE="${AGENTSHADE_NOTARY_PROFILE:-cs-workx-notary}"
 
 VERSION="1.3.0"
 BUILD="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
@@ -46,10 +62,45 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-codesign --force --sign - "$APP"
-echo "Built $APP"
+if [[ $RELEASE == 1 ]]; then
+  codesign --force --options runtime --timestamp \
+    --entitlements Resources/Agentshade.entitlements \
+    --sign "$SIGN_IDENTITY" "$APP"
+  codesign --verify --deep --strict --verbose=2 "$APP"
+  ZIP="build/Agentshade-$VERSION.zip"
+  rm -f "$ZIP"
+  ditto -c -k --keepParent "$APP" "$ZIP"
+  xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --wait
+  xcrun stapler staple "$APP"
+  xcrun stapler validate "$APP"
+  # Zip again so the download carries the stapled ticket and opens offline.
+  rm -f "$ZIP"
+  ditto -c -k --keepParent "$APP" "$ZIP"
+  spctl --assess --type execute -vv "$APP"
 
-if [[ "${1:-}" == "install" ]]; then
+  # The download most people get: a disk image with Agentshade and a shortcut to Applications to drag it onto.
+  DMG="build/Agentshade-$VERSION.dmg"
+  STAGE=build/dmg
+  rm -rf "$STAGE" "$DMG"
+  mkdir -p "$STAGE"
+  ditto "$APP" "$STAGE/Agentshade.app"
+  ln -s /Applications "$STAGE/Applications"
+  hdiutil create -volname "Agentshade" -srcfolder "$STAGE" -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov "$DMG" >/dev/null
+  rm -rf "$STAGE"
+  codesign --force --timestamp --sign "$SIGN_IDENTITY" "$DMG"
+  xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
+  xcrun stapler staple "$DMG"
+  xcrun stapler validate "$DMG"
+  spctl --assess --type open --context context:primary-signature -vv "$DMG"
+  # The same image under the fixed name the README's download link points at (releases/latest/download/Agentshade.dmg).
+  cp "$DMG" build/Agentshade.dmg
+  echo "Built, notarized and stapled $APP; release files build/Agentshade.dmg, $DMG and $ZIP"
+else
+  codesign --force --sign - "$APP"
+  echo "Built $APP"
+fi
+
+if [[ $INSTALL == 1 ]]; then
   mkdir -p ~/Applications
   pkill -x "Agentshade" || true
   rm -rf ~/Applications/"Agentshade.app"
