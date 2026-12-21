@@ -19,6 +19,8 @@ displayTests()
 notificationTests()
 snapshotTests()
 MainActor.assumeIsolated { updateCheckTests() }
+renderArgumentsTests()
+MainActor.assumeIsolated { settingsNavigationTests() }
 MainActor.assumeIsolated { exploreFocusTests() }
 
 print("\(passes) passed, \(failures) failed")

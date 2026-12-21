@@ -46,14 +46,15 @@ struct SettingsView: View {
     let vault: VaultMonitor
     let quiet: QuietDetector
     let updates: UpdateChecker
+    @Bindable var navigation: SettingsNavigation
     var askNotifications: () -> Void
     var preview: () -> Void
 
-    @State private var pane: Pane = Pane.named(UserDefaults.standard.string(forKey: "settingsPane")) ?? .overlay
+    private var pane: Pane { navigation.pane }
 
     var body: some View {
         NavigationSplitView {
-            List(Pane.allCases, selection: $pane) { p in
+            List(Pane.allCases, selection: $navigation.pane) { p in
                 Label {
                     Text(p.title)
                 } icon: {
