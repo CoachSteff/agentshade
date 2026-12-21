@@ -11,6 +11,11 @@ enum Pane: String, CaseIterable, Identifiable {
         default: rawValue.capitalized
         }
     }
+    /// The pane a `-settingsPane` argument names, by its key (`notify`) or its title (`Notifications`, `quiet times`).
+    static func named(_ name: String?) -> Pane? {
+        let key = (name ?? "").lowercased().filter { $0.isLetter }
+        return allCases.first { $0.rawValue == key || $0.title.lowercased().filter { $0.isLetter } == key }
+    }
     var symbol: String {
         switch self {
         case .overlay: "rectangle.inset.filled.on.rectangle"
@@ -43,7 +48,7 @@ struct SettingsView: View {
     var askNotifications: () -> Void
     var preview: () -> Void
 
-    @State private var pane: Pane = Pane(rawValue: UserDefaults.standard.string(forKey: "settingsPane") ?? "") ?? .overlay
+    @State private var pane: Pane = Pane.named(UserDefaults.standard.string(forKey: "settingsPane")) ?? .overlay
 
     var body: some View {
         NavigationSplitView {

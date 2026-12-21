@@ -164,9 +164,20 @@ build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600
 | `--render out.png` | Draws one frame with sample agents; add `--live` for real ones, `--size WxH`, `--theme space\|lore\|forest\|grid\|ocean\|aurora\|christmas`, `--text readable\|braille\|runes\|ogham`, `--font "Family"`, `--vault /path` |
 | `--explore out.png --select harness:codex` | Draws the overlay with something selected and its panel open (`session:…`, `harness:…`, `model:claude`, `core`, `group:0`) |
 | `--icon out.png` | Draws the app icon at 1024 px |
-| `-snapshotSettings out.png -settingsPane look` | Saves a picture of a Settings pane and quits |
+| `-snapshotSettings out.png -settingsPane look` | Saves a picture of the Settings window, sidebar included, with that pane selected (`overlay`, `quiet`, `notify`, `look`, `agents`, `general`, `about`), using demo agents, and quits. The window server takes the picture, as on screen; your own window needs no screen recording permission |
 | `-snapshotAppearance dark` | With `-snapshotSettings`, draws that picture in dark (or `light`) for this run only; the system appearance and saved settings are left alone |
+| `-snapshotScale 2` | With `-snapshotSettings`, a Retina picture at twice the pixel size, also from a non-Retina screen |
 | `-showOverlay YES` | Starts with the overlay up |
+
+To check all fourteen Settings pictures, look at each one beside a `screencapture -l` of the same window: the sidebar drawn with the pane selected, labels and controls readable. Settings opens on your screen for a few seconds per picture, and your saved settings stay as they were:
+
+```bash
+mkdir -p /tmp/shots && defaults export io.github.coachsteff.agentshade /tmp/before.plist
+for pane in overlay quiet notify look agents general about; do for look in light dark; do
+  build/Agentshade.app/Contents/MacOS/Agentshade -snapshotSettings /tmp/shots/$pane-$look.png -settingsPane $pane -snapshotAppearance $look
+done; done
+defaults export io.github.coachsteff.agentshade /tmp/after.plist && cmp /tmp/before.plist /tmp/after.plist
+```
 
 ## Building and changing it
 
