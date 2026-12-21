@@ -6,13 +6,16 @@ func value(_ flag: String) -> String? { args.firstIndex(of: flag).flatMap { $0 +
 
 @MainActor
 func writePNG<V: View>(_ view: V, to path: String, scale: CGFloat = 1) {
+    func fail(_ why: String) -> Never {
+        FileHandle.standardError.write("cannot write \(path): \(why)\n".data(using: .utf8)!)
+        exit(1)
+    }
     let renderer = ImageRenderer(content: view)
     renderer.scale = scale
     guard let cg = renderer.cgImage, let png = NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:]) else {
-        FileHandle.standardError.write("render failed\n".data(using: .utf8)!)
-        exit(1)
+        fail("the image could not be drawn")
     }
-    try! png.write(to: URL(fileURLWithPath: path))
+    do { try png.write(to: URL(fileURLWithPath: path)) } catch { fail(error.localizedDescription) }
 }
 
 // `Agentshade --scan` prints the sessions it can see right now.
@@ -46,37 +49,42 @@ if args.contains("--quiet") {
 }
 
 // `Agentshade --render out.png [--size 2560x1600] [--live]` writes one frame of the overlay, with sample agents unless --live.
-if let out = value("--render") {
-    MainActor.assumeIsolated {
-        let size = (value("--size") ?? "2560x1600").split(separator: "x").compactMap { Double($0) }
-        let sessions = args.contains("--live") ? TranscriptScanner().scan(recent: 600, silence: 120) : AgentMonitor.demoSessions()
-        var settings = ShadeSettings.load()
-        settings.demo = false
-        if let theme = value("--theme").flatMap(ThemeID.init(rawValue:)) { settings.theme = theme }
-        if let style = value("--text").flatMap(TextStyle.init(rawValue:)) { settings.textStyle = style }
-        if let font = value("--font") { settings.textStyle = .font; settings.scriptFont = font }
-        let input = SceneInput(sessions: sessions, settings: settings, busySince: Date().addingTimeInterval(-754),
-                               lastFinished: nil, shownAt: nil,
-                               sky: settings.vaultStars ? (value("--vault") ?? settings.vaultPath ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) } : nil)
-        writePNG(SceneView(input: input, fixedDate: Date()).frame(width: size[0], height: size[1]), to: out)
-        exit(0)
-    }
-}
-
 // `Agentshade --explore out.png --select session:…|harness:craftAgents|model:claude|core|group:1` draws the overlay with sample agents and that selection.
-if let out = value("--explore"), let sel = value("--select") {
+// Bad arguments print one line to stderr and exit 2; a failed write exits 1. Neither reaches the app.
+if let parsed = parseRenderArguments(args) {
+    let request: RenderRequest
+    switch parsed {
+    case .failure(let e):
+        FileHandle.standardError.write("\(e.message)\n".data(using: .utf8)!)
+        exit(2)
+    case .success(let r): request = r
+    }
     MainActor.assumeIsolated {
-        let state = ShadeState()
-        state.persist = false
-        state.settings.theme = value("--theme").flatMap(ThemeID.init(rawValue:)) ?? .space
-        state.settings.textStyle = .readable
-        state.settings.demo = false
-        let monitor = AgentMonitor()
-        monitor.demo = true
-        let vault = VaultMonitor()
-        vault.sky = (value("--vault") ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) }
-        let view = OverlayRoot(state: state, monitor: monitor, vault: vault, selection: sel, leave: {})
-        writePNG(view.frame(width: 1800, height: 1125), to: out)
+        switch request.mode {
+        case .render:
+            let sessions = args.contains("--live") ? TranscriptScanner().scan(recent: 600, silence: 120) : AgentMonitor.demoSessions()
+            var settings = ShadeSettings.load()
+            settings.demo = false
+            if let theme = value("--theme").flatMap(ThemeID.init(rawValue:)) { settings.theme = theme }
+            if let style = value("--text").flatMap(TextStyle.init(rawValue:)) { settings.textStyle = style }
+            if let font = value("--font") { settings.textStyle = .font; settings.scriptFont = font }
+            let input = SceneInput(sessions: sessions, settings: settings, busySince: Date().addingTimeInterval(-754),
+                                   lastFinished: nil, shownAt: nil,
+                                   sky: settings.vaultStars ? (value("--vault") ?? settings.vaultPath ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) } : nil)
+            writePNG(SceneView(input: input, fixedDate: Date()).frame(width: request.width, height: request.height), to: request.path)
+        case .explore(let sel):
+            let state = ShadeState()
+            state.persist = false
+            state.settings.theme = value("--theme").flatMap(ThemeID.init(rawValue:)) ?? .space
+            state.settings.textStyle = .readable
+            state.settings.demo = false
+            let monitor = AgentMonitor()
+            monitor.demo = true
+            let vault = VaultMonitor()
+            vault.sky = (value("--vault") ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) }
+            let view = OverlayRoot(state: state, monitor: monitor, vault: vault, selection: sel, leave: {})
+            writePNG(view.frame(width: request.width, height: request.height), to: request.path)
+        }
         exit(0)
     }
 }
