@@ -10,6 +10,11 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 - An About pane at the end of Settings, with version, build, licence and links, sharing its facts with the menu's About window (B-008).
 
+### Fixed
+
+- Codex and Antigravity agents waiting on a long tool run (a build, tests) now stay at work for the full 15 minutes instead of dropping out after 10 (B-003).
+- The overlay no longer crashes or opens with no display or while displays sleep, and it follows displays that are connected, removed or rearranged while it shows (B-004).
+
 ## [1.2.0] - 2026-12-19
 
 ### Added
