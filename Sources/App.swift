@@ -46,7 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             }
             // Only a simulated answer (`-simulatedLatestVersion`) shows a notice here: a snapshot never asks GitHub.
             if UserDefaults.standard.string(forKey: "simulatedLatestVersion") != nil { updates.checkNow() }
-            // `-simulatedShortcutClash YES` shows the warning for ⌃⌥⌘K taken by another app; nothing is registered.
+            // `-simulatedShortcutClash YES` shows the warning for ⌃⌥⌘K held exclusively by another app; nothing is registered.
             if UserDefaults.standard.bool(forKey: "simulatedShortcutClash") {
                 state.shortcutWarning = SimulatedClash.warning(keeping: state.settings.shortcut)
             }

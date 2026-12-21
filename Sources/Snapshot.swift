@@ -140,11 +140,11 @@ enum SettingsSnapshot {
     }
 }
 
-/// A registrar that holds whatever it is given but refuses one shortcut, as if another app had it.
+/// A registrar that holds whatever it is given, except that one shortcut is refused exclusively, as if another app held it so.
 final class SimulatedClash: HotKeyRegistrar {
     let refused: Shortcut
     init(refusing refused: Shortcut) { self.refused = refused }
-    func register(_ shortcut: Shortcut) -> OSStatus { shortcut == refused ? OSStatus(eventHotKeyExistsErr) : noErr }
+    func register(_ shortcut: Shortcut, exclusive: Bool) -> OSStatus { exclusive && shortcut == refused ? OSStatus(eventHotKeyExistsErr) : noErr }
     func unregister() {}
 
     /// The warning Settings shows when ⌃⌥⌘K is taken while `current` is the shortcut, through the real controller.

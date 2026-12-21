@@ -2,15 +2,19 @@ import AppKit
 import Carbon.HIToolbox
 import Foundation
 
-/// Stands in for Carbon: records what was asked and refuses the shortcuts in `refuse`.
+/// Stands in for Carbon as measured in docs/shortcut-clash.md: `refuse` is held by this process (every registration
+/// refused), `elsewhere` by another app exclusively (only an exclusive registration refused).
 private final class FakeRegistrar: HotKeyRegistrar {
     var refuse: [Shortcut] = []
+    var elsewhere: [Shortcut] = []
     var held: Shortcut?
+    var heldExclusively = false
     var log: [String] = []
-    func register(_ shortcut: Shortcut) -> OSStatus {
-        log.append("register \(shortcut.keyCode)/\(shortcut.modifiers)")
-        if refuse.contains(shortcut) { return OSStatus(eventHotKeyExistsErr) }
+    func register(_ shortcut: Shortcut, exclusive: Bool) -> OSStatus {
+        log.append("register \(shortcut.keyCode)/\(shortcut.modifiers)\(exclusive ? " exclusive" : "")")
+        if refuse.contains(shortcut) || (exclusive && elsewhere.contains(shortcut)) { return OSStatus(eventHotKeyExistsErr) }
         held = shortcut
+        heldExclusively = exclusive
         return noErr
     }
     func unregister() { log.append("unregister"); held = nil }
@@ -99,14 +103,26 @@ func shortcutTests() {
     let controller = ShortcutController(registrar: fake, name: qwerty, system: { [Shortcut(keyCode: UInt32(kVK_ANSI_L), modifiers: UInt32(controlKey | cmdKey))] })
     check(controller.start(a) == nil && controller.active == a && fake.held == a, "the saved shortcut is registered at launch")
     check(controller.change(to: k) == nil && controller.active == k && fake.held == k, "a new shortcut replaces the old one at once")
-    check(fake.log.suffix(2) == ["unregister", "register \(k.keyCode)/\(k.modifiers)"], "the old shortcut is unregistered before the new one")
+    check(fake.log.suffix(4) == ["unregister", "register \(k.keyCode)/\(k.modifiers) exclusive", "unregister", "register \(k.keyCode)/\(k.modifiers)"],
+          "the old shortcut is unregistered first; the new one is tried exclusively, then held shared")
+    check(!fake.heldExclusively, "a working shortcut is shared like other apps' shortcuts, never kept exclusively")
     check(controller.change(to: .none) == nil && controller.active.isNone && fake.held == nil, "clearing unregisters the shortcut")
     _ = controller.change(to: a)
 
-    fake.refuse = [k]
+    fake.elsewhere = [k]
     let warning = controller.change(to: k)
-    check(warning == "Another app already uses ⌃⌥⌘K. ⌃⌥⌘A stays the shortcut.", "a refused shortcut gives a warning naming it, got \(warning ?? "nil")")
+    check(warning == "Another app already uses ⌃⌥⌘K. ⌃⌥⌘A stays the shortcut.", "keys another app holds exclusively give a warning naming them, got \(warning ?? "nil")")
+    check(controller.active == a && fake.held == a && !fake.heldExclusively, "after a clash the previous shortcut is registered again, shared")
+    fake.elsewhere = []
+
+    fake.refuse = [k]
+    let refused = controller.change(to: k)
+    check(refused == "macOS did not accept ⌃⌥⌘K. ⌃⌥⌘A stays the shortcut.", "a refusal for this app itself does not blame another app, got \(refused ?? "nil")")
     check(controller.active == a && fake.held == a, "after a refusal the previous shortcut is registered again")
+    fake.refuse = []
+    check(Shortcut.clashHint == "macOS does not tell apps about most other apps' shortcuts: if the overlay does not respond, choose other keys.",
+          "Settings says a clash with another app mostly goes unseen")
+    check(!Shortcut.clashHint.contains("Another app already uses"), "the hint claims no clash")
 
     let emoji = Shortcut(keyCode: UInt32(kVK_Space), modifiers: UInt32(controlKey | cmdKey | optionKey))
     check(emoji.problem(qwerty, system: [emoji]) == .system, "a shortcut turned on in System Settings is reserved")
@@ -123,9 +139,14 @@ func shortcutTests() {
           "a shortcut without ⌘, ⌃ or ⌥ gives a warning")
 
     let lone = FakeRegistrar()
-    lone.refuse = [a]
+    lone.elsewhere = [a]
     let fresh = ShortcutController(registrar: lone, name: qwerty, system: { [] })
-    check(fresh.start(a)?.hasPrefix("Another app already uses ⌃⌥⌘A") == true && fresh.active.isNone, "a saved shortcut taken at launch warns and nothing is active")
+    check(fresh.start(a) == "Another app already uses ⌃⌥⌘A, so it does nothing here. Choose other keys." && fresh.active.isNone && lone.held == nil,
+          "a saved shortcut another app holds exclusively warns at launch and nothing is active")
+    let selfRefused = FakeRegistrar()
+    selfRefused.refuse = [a]
+    check(ShortcutController(registrar: selfRefused, name: qwerty, system: { [] }).start(a) == "macOS did not accept ⌃⌥⌘A, so it does nothing here. Choose other keys.",
+          "a saved shortcut refused for this app itself says macOS refused it at launch")
     check(fresh.change(to: k) == nil && fresh.active == k, "another shortcut can then be chosen")
 
     // Recording suspends the shortcut and puts it back.
@@ -136,4 +157,7 @@ func shortcutTests() {
 
     // The snapshot aid goes through the same path.
     check(SimulatedClash.warning(keeping: .standard)?.hasPrefix("Another app already uses ⌃⌥⌘") == true, "the simulated clash shows a warning")
+    let simulated = SimulatedClash(refusing: k)
+    check(simulated.register(k, exclusive: true) != noErr && simulated.register(k, exclusive: false) == noErr,
+          "the simulated clash behaves like an app holding the keys exclusively")
 }
