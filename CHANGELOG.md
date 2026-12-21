@@ -6,6 +6,10 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+### Changed
+
+- About Agentshade in the menu opens Settings on the About pane and brings it to the front, instead of the separate standard About window (B-015).
+
 ### Fixed
 
 - `--render` and `--explore` no longer crash or open the app on a bad `--size` or a missing output path: they exit 2 with a one-line message, and exit 1 naming the file when it cannot be written (B-006).

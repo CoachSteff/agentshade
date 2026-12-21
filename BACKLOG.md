@@ -27,14 +27,6 @@ last_groomed: 2026-12-15
 - Started: 2026-12-21
 - Sprint: 261221-lean-spring · worker: 261221-ready-bluff · attempt: 1 · model: claude-sonnet-5-5 · branch b-009
 
-### B-015 Open Settings › About from "About Agentshade"  `P3`
-- Added: 2026-12-21 · source: Steff, session 261221-azure-heath
-- Done when: clicking "About Agentshade" in the menu opens Settings on the About pane and brings the window to the front, also when Settings is already open on another pane; `orderFrontStandardAboutPanel` is no longer called (`grep` finds nothing); anything only the old panel showed, such as `AboutInfo.credits`, appears in the About pane; About pane captured in light and dark and reviewed on Opus; `./test.sh` and `./build.sh` pass.
-- Notes: `showAbout()` is at `Sources/App.swift:360`, the credits at `Sources/AboutInfo.swift:43`.
-- Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
-- Started: 2026-12-21
-- Sprint: 261221-lean-spring · worker: 261221-airy-marsh · attempt: 1 · model: claude-opus-5-5 · branch b-015
-
 ### B-016 Let the user choose their own keyboard shortcut for the overlay  `P3`
 - Added: 2026-12-21 · source: Steff, session 261221-azure-heath
 - Done when:
@@ -55,6 +47,14 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-015 Open Settings › About from "About Agentshade"  `P3`
+- Added: 2026-12-21 · source: Steff, session 261221-azure-heath
+- Done when: clicking "About Agentshade" in the menu opens Settings on the About pane and brings the window to the front, also when Settings is already open on another pane; `orderFrontStandardAboutPanel` is no longer called (`grep` finds nothing); anything only the old panel showed, such as `AboutInfo.credits`, appears in the About pane; About pane captured in light and dark and reviewed on Opus; `./test.sh` and `./build.sh` pass.
+- Notes: `showAbout()` is at `Sources/App.swift:360`, the credits at `Sources/AboutInfo.swift:43`.
+- Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
+- Started: 2026-12-21
+- Done: 2026-12-21 · evidence (lead, on b-015 1f38cca): live copy opened on Look with Finder in front, menu About Agentshade pressed via AX: window title About, About row selected, app frontmost; grep orderFrontStandardAboutPanel Sources finds nothing; About pane shows name, icon, version and build, tagline, Designed by, copyright, licence and links (credits had no other use and were removed); about light and dark at 2x reviewed by the lead on Opus, no clipping; Tests/SettingsNavigationTests.swift, ./test.sh 168/0 and ./build.sh on merged main · commit be6b46d
+
 ### B-006 Report render command errors without crashing or launching the app  `P3`
 - Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl; refined 2026-12-21 from Dayshade B-006
 - Done when: a valid `--render out.png --size 640x400` writes a 640 × 400 PNG; a missing output path or missing, malformed, non-positive, non-finite or out-of-range `--size` value exits 2 with stderr; a failed write exits 1 with the destination and reason. Error cases produce no image, do not crash or open a window, and are covered by regression tests.
