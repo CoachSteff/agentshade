@@ -6,7 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-## Ready
 ### B-020 Right-align the controls in every Settings pane  `P1`
 - Added: 2026-12-21 · source: Steff via coordinator 261221-silver-surge (22:18): "all controls in the settings panes aligned to the right as much as possible", modelled on Dayshade's General pane (Dayshade B-044)
 - Done when:
@@ -16,7 +15,10 @@ last_groomed: 2026-12-15
   4. One shared row view (label, trailing control, optional footnote) used throughout; no setting lost or changed in behaviour; `./test.sh` and `./build.sh` pass; Steff's `settings.v1` byte-identical after any live check.
   5. Website and README Settings pictures that show a changed pane are retaken from the new build (same command style, demo data, made-up `--vault`, never the Quiet pane); deployed with the release.
 - Notes: rows are ad hoc in `Sources/SettingsView.swift`; the B-016 shortcut card and B-017 hint live there too.
+- Started: 2026-12-21
+- Sprint: 261221-lean-spring · worker: 261221-silent-geyser · attempt: 1 · model: claude-opus-5-5 · branch b-020
 
+## Ready
 ## Open
 ## Blocked
 
