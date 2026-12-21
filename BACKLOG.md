@@ -7,14 +7,20 @@ last_groomed: 2026-12-15
 
 ## Doing
 ## Ready
+### B-017 Handle a shortcut that another app already holds  `P3`
+- Added: 2026-12-21 · source: sprint 261221-lean-spring, B-016 review
+- Done when:
+  1. A short spike note in `docs/shortcut-clash.md` records what was tested on this Mac, with commands: two processes (a test helper and a test build, never Steff's copy) registering the same keys with `RegisterEventHotKey`; the return codes, and which process gets the press (first, last or both); and whether any public, permission-free, side-effect-free API (`CopySymbolicHotKeys`, Carbon event status, NSEvent monitors, a listen-only event tap) can tell that another process holds the keys. It ends with the decision: detect, or say honestly that it cannot be detected.
+  2. If detection is reliable and needs no new permission and sends no keystrokes: choosing keys another process holds shows the "Another app already uses" warning and the previous shortcut stays, verified live against a helper process holding ⌃⌥⌘K. Otherwise: no message claims "Another app already uses" for a case that is really an in-process refusal; the in-process refusal gets a truthful message; Settings › Overlay's hint says macOS does not tell apps about other apps' shortcuts and to choose other keys if the overlay does not respond; README and docs/ARCHITECTURE.md say the same.
+  3. `Tests/ShortcutTests.swift` covers the chosen behaviour, including the message texts; `./test.sh` and `./build.sh` pass.
+  4. Settings › Overlay captured at `-snapshotScale 2` in light and dark in the changed state (and with the warning, if one remains), reviewed on Opus.
+  5. Every live check holds `/tmp/agentshade-app.lock`, uses ⌃⌥⌘K or another key Steff's copy does not use, and leaves Steff's `settings.v1` byte-identical to an export taken before (compared and reported).
+  6. If the website names the clash warning, `website/` is updated in the same branch; not deployed (no release grant this round).
+- Notes: today the warning text is at `Sources/Shortcut.swift:99` and `:217`, the system list at `:180`, the test registrar in `Sources/Snapshot.swift:147`; ARCHITECTURE.md:44 already states the limitation.
+- Promoted: 2026-12-21 · by: 261221-lean-spring · scope: coordinator 261221-silver-surge (Steff, 19:54)
+
 
 ## Open
-### B-017 Detect a shortcut that another app already holds  `P3`
-- Added: 2026-12-21 · source: sprint 261221-lean-spring, B-016 review
-- Done when: (not yet defined) RegisterEventHotKey returns noErr for keys another process registered, so the clash warning from B-016 only fires for in-process and system-reserved shortcuts; find whether any public API can tell, else drop.
-- Checked: 2026-12-21
-
-
 ## Blocked
 
 ## Done
