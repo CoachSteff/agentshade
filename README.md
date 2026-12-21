@@ -5,12 +5,14 @@
 <h1 align="center">Agentshade</h1>
 
 <p align="center">
-  A screen shade for macOS that shows your AI agents at work. By Steff Vanhaverbeke, <a href="https://coachsteff.live">CoachSteff.live</a>.
+  A screen shade for macOS that shows your AI agents at work. By Steff Vanhaverbeke, <a href="https://coachsteff.live">CoachSteff.live</a>.<br>
+  Website: <a href="https://agentshade.coachsteff.live">agentshade.coachsteff.live</a>
 </p>
 
 <p align="center">
+  <!-- badges:start -->
   <a href="https://github.com/CoachSteff/agentshade/releases"><img alt="Release" src="https://img.shields.io/github/v/release/CoachSteff/agentshade?label=release"></a>
-  <a href="LICENSE"><img alt="Licence: GPL-3.0-or-later" src="https://img.shields.io/badge/licence-GPL--3.0--or--later-blue"></a>
+  <a href="LICENSE"><img alt="Code licence: GPL-3.0-or-later" src="https://img.shields.io/badge/code-GPL--3.0--or--later-blue"></a>
   <a href="TRADEMARKS.md"><img alt="Brand: all rights reserved" src="https://img.shields.io/badge/brand-all%20rights%20reserved-393939"></a>
   <a href="CONTRIBUTING.md"><img alt="Purpose: educational example" src="https://img.shields.io/badge/purpose-educational%20example-393939"></a>
   <a href="CONTRIBUTING.md"><img alt="Contributions: not accepted" src="https://img.shields.io/badge/contributions-not%20accepted-393939"></a>
@@ -18,6 +20,7 @@
   <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-000000?logo=apple&logoColor=white">
   <img alt="Swift and SwiftUI" src="https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white">
   <a href="CHANGELOG.md"><img alt="Keep a Changelog" src="https://img.shields.io/badge/changelog-keep%20a%20changelog-393939"></a>
+  <!-- badges:end -->
 </p>
 
 ## Download
@@ -196,7 +199,13 @@ It needs two things in the keychain of the Mac that builds:
 
 `AGENTSHADE_SIGN_IDENTITY` and `AGENTSHADE_NOTARY_PROFILE` override both names. `Resources/Agentshade.entitlements` grants the hardened runtime access to the calendar, so the meeting check can ask for it; the microphone and camera checks only read whether a device is in use and need no entitlement. To check a result: `spctl --assess --type execute -vv build/Agentshade.app` says `source=Notarized Developer ID`, `spctl --assess --type open --context context:primary-signature -vv build/Agentshade.dmg` says the same, and `xcrun stapler validate` passes on both.
 
-When publishing, attach `Agentshade.dmg` under exactly that name: the download link above, `releases/latest/download/Agentshade.dmg`, depends on it.
+When publishing, attach `Agentshade.dmg` under exactly that name: the download link above and the website's, `releases/latest/download/Agentshade.dmg`, depend on it.
+
+### Website
+
+`website/` is the static one-page site at [agentshade.coachsteff.live](https://agentshade.coachsteff.live): plain HTML and CSS, no build step and no third-party scripts or fonts. Its pictures come from the app itself (`--render` and `--explore` with sample agents and a made-up vault, `-snapshotSettings … -snapshotScale 2` in light and dark). After every release and every change in `website/`, `tools/deploy-website.sh` publishes it and checks that the live site matches `website/`, shows the version in `build.sh` and has the download link; `tools/deploy-website.sh --check` only checks.
+
+The badges at the top of this README and the pills on the website come from one list in `tools/badges.swift`; the release pill takes its version from `build.sh`. After changing either, run `swift tools/badges.swift`. `./test.sh` fails while they are out of step.
 
 ### Tests
 
@@ -210,4 +219,4 @@ Model, harness and app names are used only to say what Agentshade recognises; th
 
 ## Author
 
-Made by Steff Vanhaverbeke, alongside [Dayshade](https://github.com/CoachSteff/dayshade).
+Made by Steff Vanhaverbeke, alongside [Dayshade](https://github.com/CoachSteff/dayshade). Website: [agentshade.coachsteff.live](https://agentshade.coachsteff.live).

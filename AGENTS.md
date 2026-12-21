@@ -8,6 +8,8 @@ Pointers only; the substance lives in the documents below.
 - Build and install: `./build.sh` (add `install` to copy to ~/Applications and launch)
 - Signed, notarized release build (DMG and zip): `./build.sh release`, README "Release build"
 - Tests: `./test.sh`, described in the README
+- Website: `tools/deploy-website.sh` after every release and every change in `website/`
+- Badges and website pills: `swift tools/badges.swift` after a version bump or badge change; `./test.sh` checks them
 - Visual checks without screen recording: `--render`, `--explore`, `--scan` and `-snapshotSettings`, in the README
 - Changes ship as releases: BACKLOG.md, CHANGELOG.md, the release skill.
 - Brand, licence and what may be copied: [TRADEMARKS.md](TRADEMARKS.md), [CONTRIBUTING.md](CONTRIBUTING.md)
