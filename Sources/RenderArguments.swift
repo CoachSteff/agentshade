@@ -5,7 +5,7 @@ let renderSizeLimit = 16384.0
 
 /// A valid `--render` or `--explore` request, ready for the renderer.
 struct RenderRequest: Equatable {
-    enum Mode: Equatable { case render, explore(selection: String) }
+    enum Mode: Equatable { case render, explore(selection: String, focus: String? = nil) }
     var mode: Mode
     var path: String
     var width: Double
@@ -17,6 +17,7 @@ enum RenderArgumentError: Error, Equatable {
     case missingPath(String)
     case missingValue(String)
     case invalidSize(String)
+    case invalidTarget(String)
 
     var message: String {
         switch self {
@@ -24,6 +25,8 @@ enum RenderArgumentError: Error, Equatable {
             return "\(flag) needs an output path, for example \(flag) out.png"
         case .missingValue(let flag):
             return "\(flag) needs a value"
+        case .invalidTarget(let raw):
+            return "--focus must be core, session:ID, harness:NAME, model:NAME or group:N, got '\(raw)'"
         case .invalidSize(let raw):
             return "--size must be WIDTHxHEIGHT with two numbers from 1 to \(Int(renderSizeLimit)), for example 2560x1600, got '\(raw)'"
         }
@@ -47,7 +50,13 @@ func parseRenderArguments(_ args: [String]) -> Result<RenderRequest, RenderArgum
 
     if flag == "--explore" {
         guard let sel = value("--select"), !sel.hasPrefix("-") else { return .failure(.missingValue("--select")) }
-        return .success(RenderRequest(mode: .explore(selection: sel), path: path, width: 1800, height: 1125))
+        var focus: String?
+        if args.contains("--focus") {
+            guard let f = value("--focus"), !f.hasPrefix("-") else { return .failure(.missingValue("--focus")) }
+            guard isExploreTarget(f) else { return .failure(.invalidTarget(f)) }
+            focus = f
+        }
+        return .success(RenderRequest(mode: .explore(selection: sel, focus: focus), path: path, width: 1800, height: 1125))
     }
     if missing("--size") { return .failure(.missingValue("--size")) }
     var width = 2560.0, height = 1600.0
@@ -64,4 +73,18 @@ func parseRenderSize(_ raw: String) -> (Double, Double)? {
     guard parts.count == 2, let w = Double(parts[0]), let h = Double(parts[1]),
           w.isFinite, h.isFinite, w >= 1, h >= 1, w <= renderSizeLimit, h <= renderSizeLimit else { return nil }
     return (w, h)
+}
+
+/// True for the ids Explore uses: "core", "session:…", "harness:<known>", "model:<known>" or "group:<number>".
+func isExploreTarget(_ id: String) -> Bool {
+    if id == "core" { return true }
+    let parts = id.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
+    guard parts.count == 2, !parts[1].isEmpty else { return false }
+    switch parts[0] {
+    case "session": return true
+    case "harness": return Harness(rawValue: parts[1]) != nil
+    case "model": return ModelFamily(rawValue: parts[1]) != nil
+    case "group": return Int(parts[1]).map { $0 >= 0 } ?? false
+    default: return false
+    }
 }

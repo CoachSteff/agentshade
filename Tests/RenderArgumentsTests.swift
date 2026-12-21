@@ -14,6 +14,15 @@ func renderArgumentsTests() {
     fails(["--render", "--live"], .missingPath("--render"), "render with flag as path")
     fails(["--explore"], .missingPath("--explore"), "explore without path")
     fails(["--explore", "o.png"], .missingValue("--select"), "explore without select")
+    check(parse(["--explore", "o.png", "--select", "core", "--focus", "model:claude"]) == .success(RenderRequest(mode: .explore(selection: "core", focus: "model:claude"), path: "o.png", width: 1800, height: 1125)), "render args: explore with focus")
+    fails(["--explore", "o.png", "--select", "core", "--focus"], .missingValue("--focus"), "focus without value")
+    fails(["--explore", "o.png", "--select", "core", "--focus", "--live"], .missingValue("--focus"), "focus with flag as value")
+    for bad in ["nope", "model:gpt9", "harness:", "harness:vim", "group:x", "group:-1", "session:", "core:1"] {
+        fails(["--explore", "o.png", "--select", "core", "--focus", bad], .invalidTarget(bad), "focus \(bad)")
+    }
+    for good in ["core", "session:abc", "harness:codex", "group:0"] {
+        check(parse(["--explore", "o.png", "--select", "core", "--focus", good]) == .success(RenderRequest(mode: .explore(selection: "core", focus: good), path: "o.png", width: 1800, height: 1125)), "render args: focus \(good) accepted")
+    }
     fails(["--render", "o.png", "--size"], .missingValue("--size"), "size without value")
     for bad in ["1280", "abcxdef", "0x400", "-640x400", "infx400", "nanx400", "100000x100000", "16385x400", "640x", "1x2x3"] {
         fails(["--render", "o.png", "--size", bad], .invalidSize(bad), "size \(bad)")

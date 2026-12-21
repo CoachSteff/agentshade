@@ -98,7 +98,7 @@ The brain in the menu bar fills in while agents work. Its menu lists the session
 
 If you use a menu bar manager such as Ice, Bartender or Thaw, the icon may start in its hidden section; drag it out once and it stays. Opening Agentshade again from Applications always brings up Settings.
 
-On the overlay, hover and click to explore. **Esc**, the **Return to work** button or **⌃⌥⌘A** takes you back.
+On the overlay, hover and click to explore, or use the keyboard: **Tab**/**Shift-Tab** or the arrow keys move between targets, **Return** or **Space** opens the panel (VoiceOver reads each target), **Esc** closes the panel first. **Esc**, the **Return to work** button or **⌃⌥⌘A** takes you back.
 
 ### Settings
 
@@ -169,6 +169,7 @@ build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600
 | `--render out.png` | Draws one frame with sample agents; add `--live` for real ones, `--size WxH`, `--theme space\|lore\|forest\|grid\|ocean\|aurora\|christmas`, `--text readable\|braille\|runes\|ogham`, `--font "Family"`, `--vault /path` |
 | `--explore out.png --select harness:codex` | Draws the overlay with something selected and its panel open (`session:…`, `harness:…`, `model:claude`, `core`, `group:0`) |
 | exit codes | `--render` and `--explore` exit 0 on success, 2 with a one-line message on bad arguments (`--size` takes 1 to 16384 per side), 1 when the file cannot be written |
+| `--explore out.png --select core --focus model:claude` | Also draws the keyboard focus ring on that target (same ids as `--select`); an unknown id or no value exits with 2 |
 | `--icon out.png` | Draws the app icon at 1024 px |
 | `-snapshotSettings out.png -settingsPane look` | Saves a picture of the Settings window, sidebar included, with that pane selected (`overlay`, `quiet`, `notify`, `look`, `agents`, `general`, `about`), using demo agents, and quits. The window server takes the picture, as on screen; your own window needs no screen recording permission |
 | `-snapshotAppearance dark` | With `-snapshotSettings`, draws that picture in dark (or `light`) for this run only; the system appearance and saved settings are left alone |

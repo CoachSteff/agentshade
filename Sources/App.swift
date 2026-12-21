@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let quiet = QuietDetector()
     private var batcher = NotificationBatcher()
     private var eventMonitor: Any?
+    private var exploreModel = ExploreModel()
     private var overlays: [(id: UInt32, window: NSWindow)] = []
     private var statusItem: NSStatusItem!
     private var settingsWindow: NSWindow?
@@ -211,6 +212,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // Asleep or no display: nothing to cover, so nothing is shown and no state changes.
         guard !plan.target.isEmpty else { return }
         shownAutomatically = automatic
+        exploreModel = ExploreModel()
         previousApp = NSWorkspace.shared.frontmostApplication
         state.shownAt = Date()
         applyPlan(plan, screens: screens)
@@ -223,9 +225,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown,
                                                                    .mouseMoved, .scrollWheel, .flagsChanged]) { [weak self] event in
             guard let self, let shown = self.state.shownAt else { return event }
-            if event.type == .keyDown && event.keyCode == 53 { self.hideOverlay(byYou: true); return nil }
+            if event.type == .keyDown && event.keyCode == 53 {
+                // Explore: Esc closes an open panel first, then the overlay.
+                if explore, self.exploreModel.focus.back() == .closedPanel { return nil }
+                self.hideOverlay(byYou: true); return nil
+            }
             if explore {
-                if event.type == .keyDown { return event.modifierFlags.contains(.command) ? event : nil }
+                if event.type == .keyDown {
+                    if event.modifierFlags.contains(.command) { return event }
+                    _ = self.exploreModel.handle(keyCode: event.keyCode, shift: event.modifierFlags.contains(.shift))
+                    return nil
+                }
                 return event
             }
             let grace = event.type == .mouseMoved ? 1.2 : 0.3
@@ -283,7 +293,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         win.isReleasedWhenClosed = false
         win.alphaValue = 0
         win.acceptsMouseMovedEvents = true
-        let host = NSHostingView(rootView: OverlayRoot(state: state, monitor: monitor, vault: vault,
+        let host = NSHostingView(rootView: OverlayRoot(state: state, monitor: monitor, vault: vault, model: exploreModel,
                                                        leave: { [weak self] in self?.hideOverlay(byYou: true) }))
         if state.settings.backdrop == .frosted {
             let blur = NSVisualEffectView(frame: CGRect(origin: .zero, size: screen.frame.size))

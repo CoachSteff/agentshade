@@ -49,7 +49,7 @@ if args.contains("--quiet") {
 }
 
 // `Agentshade --render out.png [--size 2560x1600] [--live]` writes one frame of the overlay, with sample agents unless --live.
-// `Agentshade --explore out.png --select session:…|harness:craftAgents|model:claude|core|group:1` draws the overlay with sample agents and that selection.
+// `Agentshade --explore out.png --select session:…|harness:craftAgents|model:claude|core|group:1 [--focus <same kinds>]` draws the overlay with sample agents, that selection and, with --focus, the keyboard focus ring there.
 // Bad arguments print one line to stderr and exit 2; a failed write exits 1. Neither reaches the app.
 if let parsed = parseRenderArguments(args) {
     let request: RenderRequest
@@ -72,7 +72,7 @@ if let parsed = parseRenderArguments(args) {
                                    lastFinished: nil, shownAt: nil,
                                    sky: settings.vaultStars ? (value("--vault") ?? settings.vaultPath ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) } : nil)
             writePNG(SceneView(input: input, fixedDate: Date()).frame(width: request.width, height: request.height), to: request.path)
-        case .explore(let sel):
+        case .explore(let sel, let focus):
             let state = ShadeState()
             state.persist = false
             state.settings.theme = value("--theme").flatMap(ThemeID.init(rawValue:)) ?? .space
@@ -82,7 +82,7 @@ if let parsed = parseRenderArguments(args) {
             monitor.demo = true
             let vault = VaultMonitor()
             vault.sky = (value("--vault") ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) }
-            let view = OverlayRoot(state: state, monitor: monitor, vault: vault, selection: sel, leave: {})
+            let view = OverlayRoot(state: state, monitor: monitor, vault: vault, selection: sel, focus: focus, leave: {})
             writePNG(view.frame(width: request.width, height: request.height), to: request.path)
         }
         exit(0)

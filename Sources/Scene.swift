@@ -16,6 +16,8 @@ struct SceneInput {
     /// What you clicked and what the pointer is over: "session:…", "harness:…", "model:…", "group:3" or "core".
     var selection: String? = nil
     var hover: String? = nil
+    /// The target the keyboard is on; drawn as a solid double ring.
+    var focus: String? = nil
     var hint = "Move the mouse, click or press Esc to return"
 }
 
@@ -285,6 +287,15 @@ struct SceneRenderer {
             ring.addArc(center: t0.point, radius: r, startAngle: .zero, endAngle: .degrees(360), clockwise: false)
             gc.stroke(ring, with: .color(ink.color(strong ? 0.75 : 0.35)),
                       style: StrokeStyle(lineWidth: max(1, unit * (strong ? 0.08 : 0.05)), dash: [unit * 0.5, unit * 0.35], dashPhase: t * unit * 0.8))
+        }
+
+        if let id = input.focus, let t0 = memory.targets.first(where: { $0.id == id }) {
+            let r = id == "core" ? R * 0.26 : t0.radius * 0.95
+            for (k, w) in [(1.0, 0.16), (1.22, 0.07)] {
+                var ring = Path()
+                ring.addArc(center: t0.point, radius: r * k, startAngle: .zero, endAngle: .degrees(360), clockwise: false)
+                gc.stroke(ring, with: .color(.white.opacity(0.95)), style: StrokeStyle(lineWidth: max(1.5, unit * w)))
+            }
         }
 
         captions(&gc, center: center, R: R, unit: unit, working: working, alpha: stage(4))
