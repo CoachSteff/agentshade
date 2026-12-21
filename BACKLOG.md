@@ -6,7 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-## Ready
 ### B-018 Animate the website hero to show how Agentshade works  `P2`
 - Added: 2026-12-21 · source: Steff via coordinator 261221-silver-surge (20:12)
 - Done when:
@@ -17,7 +16,10 @@ last_groomed: 2026-12-15
   5. Lighthouse (headless Chrome, mobile preset) on the local site before and after: performance score drops by at most 3 points, CLS stays at or below 0.02; numbers reported.
   6. `./test.sh` passes; deployed with `tools/deploy-website.sh` (lead, under Steff's website-only grant of 21 Dec 2026) and `--check` passes; the live page plays the animation.
 - Notes: hero is `website/img/hero.jpg` (2400 x 1500, 297 KB) in `figure.screen` at index.html:71-74; frame CSS at style.css:121; the page already honours reduced motion at style.css:88. If a render flag is needed for the frames, that app change merges without a release.
+- Started: 2026-12-21
+- Sprint: 261221-lean-spring · worker: 261221-silent-torrent · attempt: 1 · model: claude-opus-5-5 · branch b-018
 
+## Ready
 ## Open
 ## Blocked
 
