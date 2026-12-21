@@ -47,6 +47,7 @@ struct Shortcut: Codable, Equatable {
     enum Problem: Equatable {
         case needsModifier
         case reserved(String)    // what macOS uses it for
+        case system              // a shortcut turned on in System Settings › Keyboard › Keyboard Shortcuts
         case taken               // RegisterEventHotKey refused it: another app holds it
     }
 
@@ -72,7 +73,8 @@ struct Shortcut: Codable, Equatable {
     ]
 
     /// Why it cannot be the shortcut, before asking macOS; nil when it may be tried.
-    func problem(_ name: (UInt32) -> String? = KeyboardLayout.character) -> Problem? {
+    /// `system` lists the shortcuts turned on in System Settings, which RegisterEventHotKey does not refuse.
+    func problem(_ name: (UInt32) -> String? = KeyboardLayout.character, system: [Shortcut] = []) -> Problem? {
         if isNone { return nil }
         if modifiers & UInt32(cmdKey | controlKey | optionKey) == 0 { return .needsModifier }
         let typed = Self.keyName(keyCode, name)
@@ -83,7 +85,7 @@ struct Shortcut: Codable, Equatable {
             default: continue
             }
         }
-        return nil
+        return system.contains(self) ? .system : nil
     }
 
     /// What Settings says when `self` could not replace `previous`.
@@ -93,6 +95,7 @@ struct Shortcut: Codable, Equatable {
         switch problem {
         case .needsModifier: return "\(keys.isEmpty ? "A shortcut" : keys) needs ⌘, ⌃ or ⌥. \(keeping)"
         case .reserved(let what): return "macOS keeps \(keys) for \(what). \(keeping)"
+        case .system: return "\(keys) is a macOS shortcut in System Settings › Keyboard › Keyboard Shortcuts. \(keeping)"
         case .taken: return "Another app already uses \(keys). \(keeping)"
         }
     }
@@ -170,6 +173,21 @@ enum KeyboardLayout {
     }
 }
 
+/// The keyboard shortcuts turned on in System Settings › Keyboard › Keyboard Shortcuts (Spotlight, screenshots, input sources…).
+enum SystemShortcuts {
+    static func enabled() -> [Shortcut] {
+        var list: Unmanaged<CFArray>?
+        guard CopySymbolicHotKeys(&list) == noErr, let all = list?.takeRetainedValue() as? [[String: Any]] else { return [] }
+        let mask = UInt32(cmdKey | shiftKey | optionKey | controlKey)
+        return all.compactMap { entry in
+            guard (entry[kHISymbolicHotKeyEnabled] as? Bool) == true,
+                  let code = (entry[kHISymbolicHotKeyCode] as? NSNumber)?.uint32Value,
+                  let mods = (entry[kHISymbolicHotKeyModifiers] as? NSNumber)?.uint32Value, mods & mask != 0 else { return nil }
+            return Shortcut(keyCode: code, modifiers: mods & mask)
+        }
+    }
+}
+
 /// Something that can hold one system-wide shortcut; tests stand in a registrar that refuses.
 protocol HotKeyRegistrar: AnyObject {
     /// Registers the shortcut; noErr when it is ours, an error when macOS or another app refused it.
@@ -181,19 +199,22 @@ protocol HotKeyRegistrar: AnyObject {
 final class ShortcutController {
     let registrar: HotKeyRegistrar
     private let name: (UInt32) -> String?
+    private let system: () -> [Shortcut]
     /// The shortcut that works right now; `.none` when there is none.
     private(set) var active = Shortcut.none
 
-    init(registrar: HotKeyRegistrar, name: @escaping (UInt32) -> String? = KeyboardLayout.character) {
+    init(registrar: HotKeyRegistrar, name: @escaping (UInt32) -> String? = KeyboardLayout.character,
+         system: @escaping () -> [Shortcut] = SystemShortcuts.enabled) {
         self.registrar = registrar
         self.name = name
+        self.system = system
     }
 
     /// At launch: registers the saved shortcut; the warning says why it does not work.
     func start(_ shortcut: Shortcut) -> String? {
         active = .none
         guard let warning = change(to: shortcut) else { return nil }
-        return shortcut.problem(name) == nil ? "Another app already uses \(shortcut.display(name)), so it does nothing here. Choose other keys." : warning
+        return shortcut.problem(name, system: system()) == nil ? "Another app already uses \(shortcut.display(name)), so it does nothing here. Choose other keys." : warning
     }
 
     /// Tries `shortcut`; nil when it is now active, or a warning while the previous one stays active.
@@ -204,7 +225,7 @@ final class ShortcutController {
             active = .none
             return nil
         }
-        if let problem = shortcut.problem(name) { return shortcut.warning(problem, previous: active, name) }
+        if let problem = shortcut.problem(name, system: system()) { return shortcut.warning(problem, previous: active, name) }
         registrar.unregister()
         if registrar.register(shortcut) == noErr {
             active = shortcut

@@ -108,7 +108,7 @@ The live preview at the top shows every change as you make it, with your real ag
 - *When it appears*: after you have been away for a while (2 minutes by default), and optionally as soon as an agent starts. *Only for work that runs at least* keeps a quick question from bringing it up. *Once I dismiss it, stay away until the agents finish* is there for when you want to watch.
 - *When the agents finish*: keep showing, marked done with the time, or fade out.
 - *Screens and coming back*: every display or only the main one; explore with mouse and keyboard, or return at the first touch.
-- *Shortcut*: the keys that show and hide the overlay from any app, **⌃⌥⌘A** by default. Click the field and press the keys you want, with at least one of ⌘, ⌃ or ⌥; the new shortcut works at once and the menu shows it. Esc cancels, Delete or the clear button removes it, and then only the menu opens the overlay. When another app already holds those keys, or macOS keeps them for itself (⌘Q, ⌘Tab, ⌘Space, ⌃Space, the screenshot keys ⌘⇧3, 4 and 5 and the like), Settings says so and the previous shortcut stays.
+- *Shortcut*: the keys that show and hide the overlay from any app, **⌃⌥⌘A** by default. Click the field and press the keys you want, with at least one of ⌘, ⌃ or ⌥; the new shortcut works at once and the menu shows it. Esc cancels, Delete or the clear button removes it, and then only the menu opens the overlay. When macOS keeps those keys for itself (⌘Q, ⌘Tab, ⌘Space, ⌃Space, the screenshot keys ⌘⇧3, 4 and 5 and the like, or any shortcut turned on in System Settings › Keyboard › Keyboard Shortcuts), or macOS refuses to register them, Settings says so and the previous shortcut stays. macOS does not tell an app which keys other apps have taken, so a clash with another app's own shortcut shows only as both apps reacting; choose other keys then.
 
 **Quiet Times**
 - Never appear by itself while you are on a call (microphone or camera in use), while an app plays video or presents (apps keeping the display awake, apart from agent apps and background tools), during calendar meetings (asks for calendar access once), or between set hours. *Right now* says what is keeping it away.
@@ -175,6 +175,7 @@ build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600
 | `-snapshotScale 2` | With `-snapshotSettings`, a Retina picture at twice the pixel size, also from a non-Retina screen |
 | `-simulatedLatestVersion 9.9.9` | Answers the update check with this release instead of asking GitHub: no network, nothing stored. With `-snapshotSettings` it is the only way an update notice appears in the picture |
 | `-simulatedShortcutClash YES` | With `-snapshotSettings`, shows the warning for ⌃⌥⌘K taken by another app, as if you had just pressed it; nothing is registered |
+| `-settingsScrollTo shortcut` | With `-snapshotSettings` (or `-openSettings YES`), scrolls the Overlay pane to its Shortcut card |
 | `-showOverlay YES` | Starts with the overlay up |
 
 To check all fourteen Settings pictures, look at each one beside a `screencapture -l` of the same window: the sidebar drawn with the pane selected, labels and controls readable. Settings opens on your screen for a few seconds per picture, and your saved settings stay as they were:

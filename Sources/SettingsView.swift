@@ -76,7 +76,7 @@ struct SettingsView: View {
                         .padding(.horizontal, 24).padding(.vertical, 16)
                     Divider()
                 }
-                ScrollView {
+                ScrollViewReader { scroller in ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         switch pane {
                         case .overlay: OverlayPane(state: state, preview: preview)
@@ -91,6 +91,13 @@ struct SettingsView: View {
                     .padding(24)
                     .frame(maxWidth: 640)
                     .frame(maxWidth: .infinity)
+                }
+                // Testing aid: `-settingsScrollTo shortcut` scrolls a card into view, for pictures of the lower half of a pane.
+                .onAppear {
+                    if let card = UserDefaults.standard.string(forKey: "settingsScrollTo") {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { scroller.scrollTo(card, anchor: .center) }
+                    }
+                }
                 }
             }
             .navigationTitle(pane.title)
@@ -247,7 +254,7 @@ struct OverlayPane: View {
                 .font(.callout).foregroundStyle(.secondary)
         }
 
-        Card(title: "Shortcut", caption: "Shows or hides the overlay from any app.") {
+        Card(title: "Shortcut", caption: "Works from any app, and takes you back from the overlay too.") {
             HStack {
                 Text("Show or hide the overlay")
                 Spacer()
@@ -269,6 +276,7 @@ struct OverlayPane: View {
                     .font(.callout).foregroundStyle(.secondary)
             }
         }
+        .id("shortcut")
 
         Card(title: "When the agents finish") {
             Picker("When the agents finish", selection: $state.settings.whenDone) {

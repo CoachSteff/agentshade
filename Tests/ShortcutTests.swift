@@ -19,7 +19,7 @@ private final class FakeRegistrar: HotKeyRegistrar {
 /// A QWERTY layout, so the tests read the same on any keyboard.
 private func qwerty(_ code: UInt32) -> String? {
     let keys: [Int: String] = [kVK_ANSI_A: "a", kVK_ANSI_K: "k", kVK_ANSI_Q: "q", kVK_ANSI_W: "w", kVK_ANSI_C: "c",
-                               kVK_ANSI_D: "d", kVK_ANSI_3: "3", kVK_ANSI_4: "4", kVK_ANSI_5: "5", kVK_ANSI_Grave: "`"]
+                               kVK_ANSI_D: "d", kVK_ANSI_L: "l", kVK_ANSI_3: "3", kVK_ANSI_4: "4", kVK_ANSI_5: "5", kVK_ANSI_Grave: "`"]
     return keys[Int(code)]
 }
 
@@ -96,7 +96,7 @@ func shortcutTests() {
 
     // Registering: success, clearing, refusal.
     let fake = FakeRegistrar()
-    let controller = ShortcutController(registrar: fake, name: qwerty)
+    let controller = ShortcutController(registrar: fake, name: qwerty, system: { [Shortcut(keyCode: UInt32(kVK_ANSI_L), modifiers: UInt32(controlKey | cmdKey))] })
     check(controller.start(a) == nil && controller.active == a && fake.held == a, "the saved shortcut is registered at launch")
     check(controller.change(to: k) == nil && controller.active == k && fake.held == k, "a new shortcut replaces the old one at once")
     check(fake.log.suffix(2) == ["unregister", "register \(k.keyCode)/\(k.modifiers)"], "the old shortcut is unregistered before the new one")
@@ -108,6 +108,14 @@ func shortcutTests() {
     check(warning == "Another app already uses ⌃⌥⌘K. ⌃⌥⌘A stays the shortcut.", "a refused shortcut gives a warning naming it, got \(warning ?? "nil")")
     check(controller.active == a && fake.held == a, "after a refusal the previous shortcut is registered again")
 
+    let emoji = Shortcut(keyCode: UInt32(kVK_Space), modifiers: UInt32(controlKey | cmdKey | optionKey))
+    check(emoji.problem(qwerty, system: [emoji]) == .system, "a shortcut turned on in System Settings is reserved")
+    check(emoji.problem(qwerty, system: []) == nil, "the same keys are free when System Settings does not use them")
+    let picker = Shortcut(keyCode: UInt32(kVK_ANSI_L), modifiers: UInt32(controlKey | cmdKey))
+    check(controller.change(to: picker) == "⌃⌘L is a macOS shortcut in System Settings › Keyboard › Keyboard Shortcuts. ⌃⌥⌘A stays the shortcut.",
+          "the controller warns about a System Settings shortcut")
+    check(SystemShortcuts.enabled().allSatisfy { !$0.isNone }, "System Settings shortcuts are read with their modifiers")
+
     let before = fake.log.count
     check(controller.change(to: quit)?.hasPrefix("macOS keeps ⌘Q") == true, "a reserved shortcut gives a warning")
     check(fake.log.count == before && controller.active == a, "a reserved shortcut is never registered and the previous one stays")
@@ -116,7 +124,7 @@ func shortcutTests() {
 
     let lone = FakeRegistrar()
     lone.refuse = [a]
-    let fresh = ShortcutController(registrar: lone, name: qwerty)
+    let fresh = ShortcutController(registrar: lone, name: qwerty, system: { [] })
     check(fresh.start(a)?.hasPrefix("Another app already uses ⌃⌥⌘A") == true && fresh.active.isNone, "a saved shortcut taken at launch warns and nothing is active")
     check(fresh.change(to: k) == nil && fresh.active == k, "another shortcut can then be chosen")
 

@@ -46,6 +46,7 @@ final class ShortcutRecorderView: NSView {
             label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
             label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
         ])
+        setAccessibilityElement(true)
         setAccessibilityRole(.button)
         refresh()
     }
@@ -82,6 +83,13 @@ final class ShortcutRecorderView: NSView {
         window?.makeFirstResponder(self)
         held = []
         recording = true
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        window?.makeFirstResponder(self)
+        held = []
+        recording = true
+        return true
     }
 
     override func resignFirstResponder() -> Bool {
