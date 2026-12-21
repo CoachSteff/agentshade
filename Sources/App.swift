@@ -32,13 +32,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if let out = UserDefaults.standard.string(forKey: "snapshotSettings") {
             state.persist = false
             monitor.demo = true
+            // `-snapshotAppearance dark|light` draws this run only in that appearance; the system setting is left alone.
+            if let look = UserDefaults.standard.string(forKey: "snapshotAppearance") {
+                NSApp.appearance = NSAppearance(named: look == "dark" ? .darkAqua : .aqua)
+            }
             openSettings()
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
                 func scrollers(_ v: NSView) -> [NSScrollView] { ((v as? NSScrollView).map { [$0] } ?? []) + v.subviews.flatMap(scrollers) }
                 let content = self?.settingsWindow?.contentView
                 if let view = content, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
                     view.cacheDisplay(in: view.bounds, to: rep)
-                    try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: out))
+                    // The window's own backdrop is not part of the cached view; lay it under, in the window's appearance.
+                    let picture = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: rep.pixelsWide, pixelsHigh: rep.pixelsHigh,
+                                                   bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                                   colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) ?? rep
+                    picture.size = rep.size
+                    if picture !== rep, let ctx = NSGraphicsContext(bitmapImageRep: picture) {
+                        NSGraphicsContext.saveGraphicsState()
+                        NSGraphicsContext.current = ctx
+                        view.effectiveAppearance.performAsCurrentDrawingAppearance {
+                            NSColor.windowBackgroundColor.setFill()
+                            view.bounds.fill()
+                        }
+                        rep.draw(in: view.bounds, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: false, hints: nil)
+                        NSGraphicsContext.restoreGraphicsState()
+                    }
+                    try? picture.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: out))
                 }
                 NSApp.terminate(nil)
             }
@@ -298,21 +317,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     @objc private func showAbout() {
+        let info = AboutInfo.current
         let body = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
         let para = NSMutableParagraphStyle()
         para.alignment = .center
         para.paragraphSpacing = 6
-        let credits = NSAttributedString(string: """
-            A screen shade for while your agents work: a glowing brain inside rings of models, harnesses and sessions.
-
-            Made by Steff Vanhaverbeke.
-
-            Free software under the GNU General Public License, version 3 or later.
-
-            Source code: github.com/CoachSteff/agentshade
-            """, attributes: [.font: body, .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: para])
+        let credits = NSAttributedString(string: AboutInfo.credits,
+                                         attributes: [.font: body, .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: para])
         NSApp.activate()
-        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits, .applicationName: "Agentshade"])
+        NSApp.orderFrontStandardAboutPanel(options: [
+            .credits: credits, .applicationName: info.name, .applicationIcon: info.icon,
+            .applicationVersion: info.version, .version: info.build,
+            NSApplication.AboutPanelOptionKey(rawValue: "Copyright"): info.copyright,
+        ])
     }
 
     @objc private func toggleIdle() { state.settings.showWhenIdle.toggle() }
