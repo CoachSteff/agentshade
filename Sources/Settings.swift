@@ -165,13 +165,18 @@ struct ShadeSettings: Codable, Equatable {
 
     // General
     var showMenuIcon = true
+    var checkForUpdates = true       // once a day, asks GitHub for the latest release; a notice only
 
     private static let key = "settings.v1"
 
     /// Stored keys are laid over the defaults, so settings saved by an older version keep working.
     static func load() -> ShadeSettings {
-        guard let stored = UserDefaults.standard.data(forKey: key),
-              let storedDict = try? JSONSerialization.jsonObject(with: stored) as? [String: Any],
+        UserDefaults.standard.data(forKey: key).map(decoded(from:)) ?? ShadeSettings()
+    }
+
+    /// Saved settings laid over the defaults; anything unreadable gives the defaults.
+    static func decoded(from stored: Data) -> ShadeSettings {
+        guard let storedDict = try? JSONSerialization.jsonObject(with: stored) as? [String: Any],
               let defaults = try? JSONEncoder().encode(ShadeSettings()),
               var dict = try? JSONSerialization.jsonObject(with: defaults) as? [String: Any] else { return ShadeSettings() }
         dict.merge(storedDict) { _, new in new }

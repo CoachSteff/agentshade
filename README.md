@@ -145,7 +145,9 @@ The night sky reads `~/Developer/LeftBrain` when it exists; choose any other fol
 
 ## Privacy
 
-Everything stays on your Mac. Agentshade only reads: transcripts, your notes vault (names, dates and links, never shown as text), and, if you turn them on, your calendar and whether the microphone or camera is in use. It sends nothing anywhere and has no network code.
+Everything stays on your Mac. Agentshade only reads: transcripts, your notes vault (names, dates and links, never shown as text), and, if you turn them on, your calendar and whether the microphone or camera is in use. None of that ever leaves your Mac.
+
+Agentshade tells you when a newer release is out; it never downloads or installs anything. Once a day at most, while *Check for updates automatically* (Settings › General) is on, and whenever you choose *Check for Updates…*, it sends one request: `GET https://api.github.com/repos/CoachSteff/agentshade/releases/latest`, with the header `User-Agent: Agentshade/<version>` because GitHub refuses API requests without one. Nothing else is sent: no cookies, no account, no settings, no transcripts, vault or calendar data. From the answer it reads only the release number (`tag_name`) and the release page (`html_url`). When the release is newer than the one you run, the menu shows *Update to x.y.z available…* and Settings › About shows the same line with a *View Release* button; both open the release page, where you download it yourself. When you are offline or GitHub answers with an error, nothing changes. The time of the last check is kept in the app's user defaults (`updateLastCheck`), so a restart does not ask again. Turn the option off and Agentshade only asks when you choose *Check for Updates…*. That request is the app's only network use.
 
 ## Command line
 
@@ -170,6 +172,7 @@ build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600
 | `-snapshotSettings out.png -settingsPane look` | Saves a picture of the Settings window, sidebar included, with that pane selected (`overlay`, `quiet`, `notify`, `look`, `agents`, `general`, `about`), using demo agents, and quits. The window server takes the picture, as on screen; your own window needs no screen recording permission |
 | `-snapshotAppearance dark` | With `-snapshotSettings`, draws that picture in dark (or `light`) for this run only; the system appearance and saved settings are left alone |
 | `-snapshotScale 2` | With `-snapshotSettings`, a Retina picture at twice the pixel size, also from a non-Retina screen |
+| `-simulatedLatestVersion 9.9.9` | Answers the update check with this release instead of asking GitHub: no network, nothing stored. With `-snapshotSettings` it is the only way an update notice appears in the picture |
 | `-showOverlay YES` | Starts with the overlay up |
 
 To check all fourteen Settings pictures, look at each one beside a `screencapture -l` of the same window: the sidebar drawn with the pane selected, labels and controls readable. Settings opens on your screen for a few seconds per picture, and your saved settings stay as they were:
