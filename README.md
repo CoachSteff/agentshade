@@ -31,6 +31,8 @@
 2. Open Agentshade from Applications. macOS asks once whether you want to open an app downloaded from the internet; choose **Open**.
 3. Agentshade lives in the menu bar, not the Dock. Click its icon there for the menu and Settings.
 
+Or install it with Homebrew: `brew install --cask coachsteff/tap/agentshade`. Update it later with `brew upgrade --cask agentshade`.
+
 To build it yourself from source instead, see [Install](#install).
 
 > **An educational example, not a project to contribute to.** Agentshade is published so you can read it, copy it and adapt it under the GPL, without the CoachSteff brand ([TRADEMARKS.md](TRADEMARKS.md)). Please do not open issues or pull requests; they are closed without review. See [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -202,7 +204,9 @@ It needs two things in the keychain of the Mac that builds:
 
 `AGENTSHADE_SIGN_IDENTITY` and `AGENTSHADE_NOTARY_PROFILE` override both names. `Resources/Agentshade.entitlements` grants the hardened runtime access to the calendar, so the meeting check can ask for it; the microphone and camera checks only read whether a device is in use and need no entitlement. To check a result: `spctl --assess --type execute -vv build/Agentshade.app` says `source=Notarized Developer ID`, `spctl --assess --type open --context context:primary-signature -vv build/Agentshade.dmg` says the same, and `xcrun stapler validate` passes on both.
 
-When publishing, attach `Agentshade.dmg` under exactly that name: the download link above and the website's, `releases/latest/download/Agentshade.dmg`, depend on it.
+When publishing, attach `Agentshade.dmg` under exactly that name: the download link above and the website's, `releases/latest/download/Agentshade.dmg`, depend on it. The versioned `Agentshade-<version>.dmg` must be attached too: the Homebrew cask downloads it.
+
+After publishing, run `tools/update-cask.sh`. It takes the version from `build.sh`, checksums that release's versioned DMG, and commits and pushes the new version and sha256 to the cask in the [CoachSteff/homebrew-tap](https://github.com/CoachSteff/homebrew-tap) repository (a local clone, by default `~/Developer/homebrew-tap`, or the folder in `AGENTSHADE_TAP_DIR`). `tools/update-cask.sh --check` only compares the cask on GitHub with the latest release and exits 1 on a mismatch.
 
 ### Website
 
