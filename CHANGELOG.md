@@ -6,6 +6,16 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-21
+
+### Added
+
+- Check for Updates… in the menu and a daily automatic check (Settings › General, on by default): one request to GitHub for the latest release number; a newer version shows a notice in the menu and in Settings › About linking to the release page, and nothing is downloaded or installed (B-013).
+
+### Changed
+
+- README and website say exactly what the update check sends, instead of claiming the app has no network code (B-013).
+
 ## [1.4.0] - 2026-12-21
 
 ### Added
@@ -72,7 +82,8 @@ The first release.
 - Settings window with a live preview: Overlay, Quiet Times, Notifications, Look, Agents and General.
 - Released under the GNU GPL v3 or later.
 
-[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/CoachSteff/agentshade/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/CoachSteff/agentshade/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/CoachSteff/agentshade/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/CoachSteff/agentshade/compare/v1.1.0...v1.2.0

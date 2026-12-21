@@ -6,18 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-013 Offer manual and automatic GitHub update checks  `P3`
-- Added: 2026-12-21 · source: Dayshade B-020 and Steff's approval of manual and automatic checks, session 261220-tall-pearl
-- Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 3; mirrors Dayshade B-020):
-  1. The menu has Check for Updates…; Settings › General has "Check for updates automatically", on by default like Dayshade; automatic checks run at most once per 24 hours (last check kept in user defaults), manual checks work with the toggle off.
-  2. A check sends exactly one `GET https://api.github.com/repos/CoachSteff/agentshade/releases/latest` with `User-Agent: Agentshade/<version>`, no cookies, no transcript, vault or calendar data; it reads only `tag_name` and `html_url`; offline or an error changes nothing and shows nothing.
-  3. A newer version shows "Update to x.y.z available…" in the menu and the same line with a View Release button in Settings › About; both open the release page; nothing is downloaded or installed.
-  4. `./test.sh` covers version comparison, the 24-hour schedule, automatic off, and failures without network (injected fetcher); `-simulatedLatestVersion 9.9.9` makes the notice appear without network for snapshots.
-  5. README and website replace "has no network code" with what is requested and when; Settings › About and the menu with the notice captured (light and dark) and reviewed on Opus.
-- Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
-- Started: 2026-12-21
-- Sprint: 261221-spry-sand · worker: 261221-safe-ivy · attempt: 1 · model: claude-opus-5-5
-
 ## Ready
 ### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
 - Added: 2026-12-21 · source: Dayshade B-007, session 261220-tall-pearl
@@ -36,6 +24,18 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-013 Offer manual and automatic GitHub update checks  `P3`
+- Added: 2026-12-21 · source: Dayshade B-020 and Steff's approval of manual and automatic checks, session 261220-tall-pearl
+- Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 3; mirrors Dayshade B-020):
+  1. The menu has Check for Updates…; Settings › General has "Check for updates automatically", on by default like Dayshade; automatic checks run at most once per 24 hours (last check kept in user defaults), manual checks work with the toggle off.
+  2. A check sends exactly one `GET https://api.github.com/repos/CoachSteff/agentshade/releases/latest` with `User-Agent: Agentshade/<version>`, no cookies, no transcript, vault or calendar data; it reads only `tag_name` and `html_url`; offline or an error changes nothing and shows nothing.
+  3. A newer version shows "Update to x.y.z available…" in the menu and the same line with a View Release button in Settings › About; both open the release page; nothing is downloaded or installed.
+  4. `./test.sh` covers version comparison, the 24-hour schedule, automatic off, and failures without network (injected fetcher); `-simulatedLatestVersion 9.9.9` makes the notice appear without network for snapshots.
+  5. README and website replace "has no network code" with what is requested and when; Settings › About and the menu with the notice captured (light and dark) and reviewed on Opus.
+- Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
+- Done: 2026-12-21 · evidence: UpdateCheck ported from Dayshade; only network code is one ephemeral GET to api.github.com/repos/CoachSteff/agentshade/releases/latest (no cookies, cache or body); `./test.sh` 141/141 incl. comparison, 24 h schedule, auto off, failures; About (9.9.9 notice, View Release) and General (toggle on) pictures reviewed on Opus; real request returned v1.4.0, no notice; README and site text replaced · commit 5c799d2
+- Released: v1.5.0
+
 ### B-011 Draft a one-page AgentShade site using demo data  `P3`
 - Added: 2026-12-21 · source: Dayshade B-013, B-017, B-019, B-021 and B-023, session 261220-tall-pearl
 - Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 2; Steff: mirror https://dayshade.coachsteff.live and publish):

@@ -19,7 +19,7 @@ done
 SIGN_IDENTITY="${AGENTSHADE_SIGN_IDENTITY:-Developer ID Application: CS Workx (BE) (D285U6J897)}"
 NOTARY_PROFILE="${AGENTSHADE_NOTARY_PROFILE:-cs-workx-notary}"
 
-VERSION="1.4.0"
+VERSION="1.5.0"
 BUILD="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 APP="build/Agentshade.app"
 rm -rf "$APP"
