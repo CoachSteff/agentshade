@@ -183,7 +183,7 @@ final class TranscriptScanner: @unchecked Sendable {
         for day in [now, now.addingTimeInterval(-86_400)] {
             let c = Calendar.current.dateComponents([.year, .month, .day], from: day)
             let dir = home.appendingPathComponent(String(format: ".codex/sessions/%04d/%02d/%02d", c.year!, c.month!, c.day!))
-            for (url, mtime) in files(in: dir, depthPattern: ["*.jsonl"], newerThan: now.addingTimeInterval(-recent)) {
+            for (url, mtime) in files(in: dir, depthPattern: ["*.jsonl"], newerThan: now.addingTimeInterval(-max(recent, Self.pendingGrace))) {
                 let p = parsed(url, mtime) { parseCodex($0) }
                 out.append(AgentSession(id: url.path, harness: .codex, model: .classify(p.model.isEmpty ? "gpt" : p.model), modelName: p.model,
                                         title: p.title ?? "Codex", activity: p.activity, lastWrite: mtime,
@@ -195,7 +195,7 @@ final class TranscriptScanner: @unchecked Sendable {
         for root in [".gemini/antigravity", ".gemini/antigravity-ide"] {
             let base = home.appendingPathComponent(root)
             var seen: Set<String> = []
-            for (url, mtime) in files(in: base.appendingPathComponent("brain"), depthPattern: ["*", ".system_generated", "logs", "transcript.jsonl"], newerThan: now.addingTimeInterval(-recent)) {
+            for (url, mtime) in files(in: base.appendingPathComponent("brain"), depthPattern: ["*", ".system_generated", "logs", "transcript.jsonl"], newerThan: now.addingTimeInterval(-max(recent, Self.pendingGrace))) {
                 let id = url.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().lastPathComponent
                 seen.insert(id)
                 var p = parsed(url, mtime) { parseAntigravity($0) }
@@ -225,10 +225,13 @@ final class TranscriptScanner: @unchecked Sendable {
         return out.filter { $0.working || now.timeIntervalSince($0.lastWrite) < recent }
     }
 
+    /// How long a pending tool call keeps an agent working. File cutoffs for harnesses that detect pending tools must reach this far.
+    static let pendingGrace: TimeInterval = 900
+
     /// A tool that is still running (a build, tests, a long download) keeps the agent at work for up to 15 minutes of silence.
     private func isWorking(_ mtime: Date, ended: Bool, now: Date, quiet: TimeInterval, pending: Bool = false) -> Bool {
         if ended { return false }
-        return now.timeIntervalSince(mtime) < (pending ? max(quiet, 900) : quiet)
+        return now.timeIntervalSince(mtime) < (pending ? max(quiet, Self.pendingGrace) : quiet)
     }
 
     private func parsed(_ url: URL, _ mtime: Date, _ parse: (URL) -> Parsed) -> Parsed {
