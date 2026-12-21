@@ -6,6 +6,11 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
+## Ready
+## Open
+## Blocked
+
+## Done
 ### B-020 Right-align the controls in every Settings pane  `P1`
 - Added: 2026-12-21 · source: Steff via coordinator 261221-silver-surge (22:18): "all controls in the settings panes aligned to the right as much as possible", modelled on Dayshade's General pane (Dayshade B-044)
 - Done when:
@@ -15,14 +20,8 @@ last_groomed: 2026-12-15
   4. One shared row view (label, trailing control, optional footnote) used throughout; no setting lost or changed in behaviour; `./test.sh` and `./build.sh` pass; Steff's `settings.v1` byte-identical after any live check.
   5. Website and README Settings pictures that show a changed pane are retaken from the new build (same command style, demo data, made-up `--vault`, never the Quiet pane); deployed with the release.
 - Notes: rows are ad hoc in `Sources/SettingsView.swift`; the B-016 shortcut card and B-017 hint live there too.
-- Started: 2026-12-21
-- Sprint: 261221-lean-spring · worker: 261221-silent-geyser · attempt: 1 · model: claude-opus-5-5 · branch b-020
+- Done: 2026-12-21 · evidence (lead, on b-020 8661ac6 and merged main): 1. after sheets of all seven panes, light and dark, at 2x: every toggle, segmented picker, slider, button and the shortcut recorder ends on the card's trailing edge (worker measured 806.5 pt in scrolling panes, 814.5 in General and Notifications, which have no scroller, so the card is 8 pt wider). 2. footnotes under the row in the secondary style; the theme grid, live preview, agents list and About text stay as they are (named in the commit). 3. before and after sheets next to the Dayshade reference reviewed by the lead on Opus and sent to the coordinator (session data b020-sheets). 4. shared SettingRow/ToggleRow/SliderRow in SettingsView.swift; ./test.sh 297/0 and ./build.sh on merged main; Steff's settings.v1 identical to the pre-test export (lead's plistlib compare). 5. website settings-look and settings-agents pictures retaken, light and dark · commit d51d5cf
 
-## Ready
-## Open
-## Blocked
-
-## Done
 ### B-019 Show the shade itself running in the website's top picture  `P1`
 - Added: 2026-12-21 · source: Steff via coordinator 261221-silver-surge (20:48): "for the top image, just show a simulation of the app running"; corrects B-018
 - Done when:

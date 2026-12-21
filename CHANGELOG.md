@@ -6,6 +6,10 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+### Changed
+
+- Every Settings pane lines up its controls on the right, label on the left and explanation underneath, like Dayshade (B-020).
+
 ### Added
 
 - The website's top picture shows the shade itself running, drawn from the app's own renderer; the story of agents starting and finishing moved to its own section further down (B-019).
