@@ -15,7 +15,8 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 | `HotKey.swift` | The ⌃⌥⌘A shortcut through Carbon, mapped to the current keyboard layout |
 | `Settings.swift` | `ShadeSettings` (saved), `ShadeState` (live), text styles, colour helpers |
 | `SettingsView.swift` | The Settings window: Overlay, Quiet Times, Notifications, Look, Agents, General, About |
-| `AboutInfo.swift` | `AboutInfo`: name, version, build and copyright from the bundle's Info.plist, plus licence and links, shared by the menu's About panel and the About pane |
+| `SettingsNavigation.swift` | `SettingsNavigation`: the pane Settings shows, which `openSettings(on:)` switches before bringing the window to the front |
+| `AboutInfo.swift` | `AboutInfo`: name, version, build and copyright from the bundle's Info.plist, plus licence and links, shown by the About pane (the menu's About item opens Settings on it) |
 | `Display.swift` | `OverlayPlan`: which displays get an overlay window and which windows retire, from plain display IDs (no display, sleep, displays changing) |
 | `Snapshot.swift` | `SettingsSnapshot`: the `-snapshotSettings` test aid, a window server picture of the Settings window, sharpened to twice the pixels on a non-Retina screen |
 | `Notifications.swift` | `NotificationBatcher`: what to announce when agents stop, per session or once when all are done |
