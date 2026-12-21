@@ -19,6 +19,41 @@ struct SceneInput {
     /// The target the keyboard is on; drawn as a solid double ring.
     var focus: String? = nil
     var hint = "Move the mouse, click or press Esc to return"
+    /// Draws only part of the scene, for the website's live picture (render-only `--layer`).
+    var layer = SceneLayer.all
+}
+
+/// Which part of the scene a render draws. The website draws the moving parts itself over these.
+enum SceneLayer: Equatable {
+    /// The whole scene, as on screen.
+    case all
+    /// What stays still while the map turns: the background colour, the vault's constellation lines
+    /// and names, the headline, hint, date and legend. No nebulae, stars, rings, paths, nodes,
+    /// time, counts and timer under the headline, or vignette.
+    case base
+    /// Only the vault stars that follow twinkle phase 0...3, at full brightness, on black.
+    case twinkle(Int)
+    /// The harness symbols in white, one 64 pt square each, in `Harness.allCases` order.
+    case icons
+
+    /// Parses `--layer` values: base, twinkle0 to twinkle3, icons.
+    init?(argument: String) {
+        switch argument {
+        case "base": self = .base
+        case "icons": self = .icons
+        case "twinkle0", "twinkle1", "twinkle2", "twinkle3": self = .twinkle(Int(String(argument.last!))!)
+        default: return nil
+        }
+    }
+
+    /// Twinkle layers are added onto the picture, so they sit on pure black.
+    var onBlack: Bool { if case .twinkle = self { return true } else { return false } }
+}
+
+/// Where along its path a session's light pulses start: the same for the same session in every run
+/// (`hashValue` changes per process), so two renders of the same moment match.
+func pathSeed(_ id: String) -> Double {
+    Double(id.unicodeScalars.reduce(0) { $0 + Int($1.value) } % 97)
 }
 
 /// The overlay: a glowing brain inside rings of models, harnesses and sessions, all slowly turning.
@@ -46,7 +81,7 @@ struct SceneView: View {
         Canvas(rendersAsynchronously: false) { gc, size in
             SceneRenderer(input: input, memory: memory ?? ownMemory, date: date, size: size).draw(&gc)
         }
-        .background(input.settings.theme.theme.base.color())
+        .background(input.layer.onBlack ? Color.black : input.settings.theme.theme.base.color())
     }
 }
 
@@ -191,9 +226,18 @@ struct SceneRenderer {
         let coreRGB = (RGB.average(activeModels.map(tint))?.mix(th.core, 0.3) ?? th.core).mix(.white, 0.25)
         let unit = R / 36  // type and stroke scale
 
+        if case .twinkle(let k) = input.layer {
+            if let sky = input.sky { vaultSky(&gc, sky, t: t, alpha: 1, only: k) }
+            return
+        }
         backdrop(&gc, center: center, R: R, t: t, core: coreRGB, heat: heat, reveal: stage(0))
         themeLayer(&gc, center: center, R: R, t: t, alpha: stage(0))
         stars(&gc, center: center, t: t, phase: phase, alpha: stage(0))
+        if input.layer == .base {
+            captions(&gc, center: center, R: R, unit: unit, working: working, alpha: stage(4))
+            if s.showLegend { legend(&gc, unit: unit, alpha: stage(4)) }
+            return
+        }
         dust(&gc, center: center, R: R, phase: phase, alpha: stage(0.5), heat: heat)
 
         // Ring radii
@@ -236,7 +280,7 @@ struct SceneRenderer {
             guard let sess = memory.nodes[node.id]?.session,
                   let h = harnessNodes.first(where: { $0.id == sess.harness.rawValue }) else { continue }
             connect(&additive, from: node, to: h, center: center, rgb: tint(sess.model), unit: unit, t: t,
-                    strength: node.presence * (sess.working ? 1 : 0.25) * dim(focus?.contains(sess.id) ?? true) * (focus?.contains(sess.id) == true ? 1.6 : 1), flowing: sess.working, seed: Double(abs(node.id.hashValue % 97)))
+                    strength: node.presence * (sess.working ? 1 : 0.25) * dim(focus?.contains(sess.id) ?? true) * (focus?.contains(sess.id) == true ? 1.6 : 1), flowing: sess.working, seed: pathSeed(node.id))
         }
         var pairs = Set<String>()
         for sess in input.sessions {
@@ -536,6 +580,7 @@ struct SceneRenderer {
         let rect = CGRect(origin: .zero, size: size)
         let veil = s.backdrop == .frosted ? s.veil * 0.75 : s.veil
         gc.fill(Path(rect), with: .color(th.base.color(s.backdrop == .frosted ? veil : 1)))
+        guard input.layer != .base else { return }
         var g = gc
         g.blendMode = .plusLighter
         // Slow nebulae, tinted by the models at work.
@@ -557,7 +602,7 @@ struct SceneRenderer {
 
     private func stars(_ gc: inout GraphicsContext, center: CGPoint, t: Double, phase: Double, alpha: Double) {
         if let sky = input.sky { return vaultSky(&gc, sky, t: t, alpha: alpha) }
-        guard s.particles > 0.01 else { return }
+        guard s.particles > 0.01, input.layer == .all else { return }
         var g = gc
         g.blendMode = .plusLighter
         let span = max(size.width, size.height) * 1.2
@@ -577,7 +622,8 @@ struct SceneRenderer {
 
     /// The vault as a night sky: constellations per folder, linked notes joined by faint lines,
     /// the log as a Milky Way, and notes written in the last minutes flaring up.
-    private func vaultSky(_ gc: inout GraphicsContext, _ sky: Sky, t: Double, alpha: Double) {
+    /// `only` draws just the stars of that twinkle phase, at full brightness (the website's twinkle layers).
+    private func vaultSky(_ gc: inout GraphicsContext, _ sky: Sky, t: Double, alpha: Double, only: Int? = nil) {
         let h = size.height
         let sx = (size.width / 2) / 0.8
         let mid = CGPoint(x: size.width / 2, y: size.height / 2)
@@ -588,12 +634,13 @@ struct SceneRenderer {
         add.blendMode = .plusLighter
 
         // Constellation lines first, so stars sit on top.
+        let starsOnly = only != nil, noStars = input.layer == .base
         var lines = Path()
         for (i, j) in sky.lines {
             let a = sky.stars[i], b = sky.stars[j]
             lines.move(to: pos(a.x, a.y)); lines.addLine(to: pos(b.x, b.y))
         }
-        add.stroke(lines, with: .color(th.stars.color(0.075 * alpha)), lineWidth: max(0.5, px * 0.6))
+        if !starsOnly { add.stroke(lines, with: .color(th.stars.color(0.075 * alpha)), lineWidth: max(0.5, px * 0.6)) }
 
         // Stars batched by group and twinkle phase: a handful of fills for thousands of notes.
         var batches: [Int: Path] = [:]
@@ -611,13 +658,14 @@ struct SceneRenderer {
         }
         for (key, path) in batches {
             let level = key % 4, tw = (key / 4) % 4, group = key / 16
-            let twinkle = 0.7 + 0.3 * sin(t * (0.7 + Double(tw) * 0.23) + Double(tw) * 1.7)
+            if noStars || (only.map { $0 != tw } ?? false) { continue }
+            let twinkle = starsOnly ? 1 : 0.7 + 0.3 * sin(t * (0.7 + Double(tw) * 0.23) + Double(tw) * 1.7)
             let g = sky.groups[group]
             add.fill(path, with: .color(starTint(g.hex).mix(.white, 0.35).color((0.22 + 0.2 * Double(level)) * twinkle * alpha)))
         }
 
         // Notes written in the last quarter hour: a soft flare, pulsing while fresh.
-        for (p, age, hex) in fresh {
+        for (p, age, hex) in fresh where !noStars && !starsOnly {
             let k = 1 - age / 900
             let r = px * (10 + 14 * k) * (0.85 + 0.15 * sin(t * 2.4))
             add.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)),
@@ -638,7 +686,7 @@ struct SceneRenderer {
             }
         }
 
-        guard s.showLabels else { return }
+        guard s.showLabels, !starsOnly else { return }
         for g in sky.groups {
             let p = g.band ? pos(g.x, g.y) : pos(g.x, g.y + g.radius + 0.03)
             let text = Text(b(g.name)).font(face(max(7, px * 9.5), weight: .semibold)).tracking(px * 2.6)
@@ -1005,9 +1053,11 @@ struct SceneRenderer {
         let big = side > 700 ? max(13, side * 0.018) : side * 0.02
         gc.draw(Text(b(headline)).font(face(big, weight: .light)).tracking(big * 0.55).foregroundColor(ink.color(0.88 * alpha)),
                 at: CGPoint(x: size.width / 2, y: bottom - big * 2.1), anchor: .center)
-        gc.draw(Text(b(detail)).font(face(big * 0.62, weight: .regular).monospacedDigit()).tracking(big * 0.06)
-                    .foregroundColor(ink.color(0.5 * alpha)),
-                at: CGPoint(x: size.width / 2, y: bottom - big * 0.6), anchor: .center)
+        if input.layer != .base {
+            gc.draw(Text(b(detail)).font(face(big * 0.62, weight: .regular).monospacedDigit()).tracking(big * 0.06)
+                        .foregroundColor(ink.color(0.5 * alpha)),
+                    at: CGPoint(x: size.width / 2, y: bottom - big * 0.6), anchor: .center)
+        }
         if input.showHint {
             gc.draw(Text(input.hint).font(sys(big * 0.5)).tracking(big * 0.05)
                         .foregroundColor(ink.color(0.26 * alpha)),
@@ -1016,9 +1066,11 @@ struct SceneRenderer {
         if s.showClock {
             // Top left, clear of the dial.
             let x = max(unit * 2, size.width * 0.035), y = max(unit * 2, size.height * 0.05)
-            gc.draw(Text(date.formatted(date: .omitted, time: .shortened)).font(sys(big * 1.7, weight: .ultraLight).monospacedDigit())
-                        .foregroundColor(ink.color(0.72 * alpha)),
-                    at: CGPoint(x: x, y: y), anchor: .topLeading)
+            if input.layer != .base {
+                gc.draw(Text(date.formatted(date: .omitted, time: .shortened)).font(sys(big * 1.7, weight: .ultraLight).monospacedDigit())
+                            .foregroundColor(ink.color(0.72 * alpha)),
+                        at: CGPoint(x: x, y: y), anchor: .topLeading)
+            }
             gc.draw(Text(date.formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased()).font(sys(big * 0.46, weight: .medium))
                         .tracking(big * 0.2).foregroundColor(ink.color(0.36 * alpha)),
                     at: CGPoint(x: x + big * 0.1, y: y + big * 2.2), anchor: .topLeading)

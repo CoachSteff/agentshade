@@ -50,6 +50,7 @@ if args.contains("--quiet") {
 
 // `Agentshade --render out.png [--size 2560x1600] [--live]` writes one frame of the overlay, with sample agents unless --live;
 // `--agents "agentshade,invoice-service"` draws only those sample agents and `--done "agentshade"` shows those as finished.
+// `--time <seconds since 2001> --phase <degrees>` draw a chosen moment, `--layer base|twinkle0…3|icons` only part of it (the website's live picture).
 // `Agentshade --explore out.png --select session:…|harness:craftAgents|model:claude|core|group:1 [--focus <same kinds>]` draws the overlay with sample agents, that selection and, with --focus, the keyboard focus ring there.
 // Bad arguments print one line to stderr and exit 2; a failed write exits 1. Neither reaches the app.
 if let parsed = parseRenderArguments(args) {
@@ -70,10 +71,19 @@ if let parsed = parseRenderArguments(args) {
             if let theme = value("--theme").flatMap(ThemeID.init(rawValue:)) { settings.theme = theme }
             if let style = value("--text").flatMap(TextStyle.init(rawValue:)) { settings.textStyle = style }
             if let font = value("--font") { settings.textStyle = .font; settings.scriptFont = font }
-            let input = SceneInput(sessions: sessions, settings: settings, busySince: Date().addingTimeInterval(-754),
+            let date = request.time.map { Date(timeIntervalSinceReferenceDate: $0) } ?? Date()
+            var input = SceneInput(sessions: sessions, settings: settings, busySince: date.addingTimeInterval(-754),
                                    lastFinished: nil, shownAt: nil,
                                    sky: settings.vaultStars ? (value("--vault") ?? settings.vaultPath ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) } : nil)
-            writePNG(SceneView(input: input, fixedDate: Date()).frame(width: request.width, height: request.height), to: request.path)
+            input.layer = request.layer
+            // The first frame draws at memory.phase + 40 (SceneRenderer.draw), so --phase P starts the memory at P - 40.
+            let memory = SceneMemory()
+            memory.phase = (request.phase ?? 40) - 40
+            if request.layer == .icons {
+                writePNG(HarnessIconStrip().frame(width: 64 * Double(Harness.allCases.count), height: 64), to: request.path)
+            } else {
+                writePNG(SceneView(input: input, fixedDate: date, memory: memory).frame(width: request.width, height: request.height), to: request.path)
+            }
         case .explore(let sel, let focus):
             let state = ShadeState()
             state.persist = false
@@ -104,6 +114,23 @@ let delegate = MainActor.assumeIsolated { AppDelegate() }
 app.delegate = delegate
 app.setActivationPolicy(.accessory)
 app.run()
+
+/// The harness symbols as the overlay draws them (SceneRenderer.harnessNode), white, each fitted into a 64 pt square,
+/// in `Harness.allCases` order: the website's live picture tints and places them itself (`--layer icons`).
+struct HarnessIconStrip: View {
+    var body: some View {
+        Canvas { gc, _ in
+            for (i, h) in Harness.allCases.enumerated() {
+                var icon = gc.resolve(Image(systemName: h.symbol))
+                icon.shading = .color(.white)
+                let side = 64.0
+                let asp = icon.size.width / max(1, icon.size.height)
+                let w = asp >= 1 ? side : side * asp, hh = asp >= 1 ? side / asp : side
+                gc.draw(icon, in: CGRect(x: Double(i) * side + (side - w) / 2, y: (side - hh) / 2, width: w, height: hh))
+            }
+        }
+    }
+}
 
 /// The app icon: the brain glowing inside its rings, on a deep squircle.
 struct AppIcon: View {

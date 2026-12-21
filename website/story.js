@@ -1,11 +1,11 @@
-/* Plays the hero story (style.css, "Hero story", has the timeline).
+/* Plays the story in "From first agent to last" (style.css, "Story", has the timeline).
    With reduced motion nothing loads and only the still shows. Otherwise, a second after the
-   page has loaded and once the hero is in view, the four frames are fetched from this site, and
-   when they are decoded the story starts; it pauses while the hero is off-screen or the tab
-   is hidden.
+   page has loaded and once the section's picture is in view, the four frames are fetched from
+   this site, and when they are decoded the story starts from its beginning; it pauses while the
+   picture is off-screen or the tab is hidden.
    For pictures, #story-at=6.5 holds the story at 6.5 seconds. */
 (function () {
-  var screen = document.querySelector('.screen');
+  var screen = document.querySelector('.story-screen');
   var story = screen && screen.querySelector('.story');
   if (!story || !('IntersectionObserver' in window) || !story.getAnimations) return;
 
