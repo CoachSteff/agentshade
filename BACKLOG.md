@@ -36,13 +36,17 @@ last_groomed: 2026-12-15
 - Notes: the fresh build trapped with exit 133 on `--render invalid.png --size 1280`. `Sources/main.swift` indexes dimensions unchecked, falls through to normal launch if the output path is absent, and force-tries the write. Dayshade commit `c01231b` separates argument validation from rendering.
 - Promoted: 2026-12-20 · by: 261220-tall-pearl
 
-## Open
-### B-016 Let the user choose their own keyboard shortcuts  `P3`
+### B-016 Let the user choose their own keyboard shortcut for the overlay  `P3`
 - Added: 2026-12-21 · source: Steff, session 261221-azure-heath
-- Done when: (not yet defined)
-- Notes: today the only global shortcut is ⌃⌥⌘A (show or hide the overlay), fixed in `Sources/HotKey.swift:12` and shown in the menu at `Sources/App.swift:434`; Settings only has an on/off toggle (`Sources/SettingsView.swift:238`). Open questions: which actions get a shortcut (overlay only, or also Explore, Settings, Check for Updates), and how a clash with another app's shortcut is reported (`RegisterEventHotKey` already returns an error then). Mirror Dayshade if it gets the same feature.
-- Checked: 2026-12-21
+- Done when:
+  1. Settings › Overlay replaces the fixed "Shortcut ⌃⌥⌘A" label with a shortcut recorder for show/hide the overlay (the only shortcut that can be set, per Steff); the default stays ⌃⌥⌘A, it can be cleared, and the choice persists across restarts.
+  2. A new shortcut takes effect at once, without restarting, and the menu's Show Overlay Now item shows the chosen keys.
+  3. When `RegisterEventHotKey` refuses the shortcut (another app holds it) or it is one the system reserves, Settings shows a warning naming the problem and the previous shortcut stays active.
+  4. `./test.sh` covers storing, defaulting, clearing and the refused-registration path (injected registrar); Settings › Overlay captured in light and dark, with and without the warning, reviewed on Opus; `./build.sh` passes; README describes the shortcut.
+- Notes: today the shortcut is fixed in `Sources/HotKey.swift:12`, shown in the menu at `Sources/App.swift:434`, with only an on/off toggle at `Sources/SettingsView.swift:238`.
+- Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
 
+## Open
 
 ## Blocked
 
