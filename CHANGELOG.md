@@ -6,6 +6,10 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+### Added
+
+- A signed and notarised download: `Agentshade.dmg` on every GitHub release, linked at the top of the README; `./build.sh release` makes it (B-012).
+
 ## [1.3.0] - 2026-12-21
 
 ### Added

@@ -18,6 +18,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
 - Started: 2026-12-21
 - Sprint: 261221-spry-sand · worker: 261221-brave-glade · attempt: 1 · model: claude-opus-5-5
+- Notes: 2026-12-21 lead review: criteria 1-4 pass (DMG and app `spctl` Notarized Developer ID, stapled, runtime + timestamp, calendars entitlement only; VM screenshots reviewed on Opus; plain build still ad hoc); merged b-012 (b96e32c). Criterion 5 waits for the v1.4.0 release.
 
 ### B-010 Make Settings snapshots reliable in light and dark  `P3`
 - Notes: 2026-12-21, sprint 261221-spry-sand: snapshots draw a blank sidebar for every pane, and `-settingsPane look` captured General on main; `-snapshotAppearance light|dark` now exists (B-008).
