@@ -161,6 +161,10 @@ The code is plain Swift and SwiftUI with no packages, built by `swiftc` from `bu
 
 Settings are stored in the user defaults domain `io.github.coachsteff.agentshade`.
 
+### Tests
+
+`./test.sh` compiles `Sources/*.swift` (except `main.swift`) together with `Tests/*.swift` into `build/AgentshadeTests` and runs it, using only `swiftc`. It exits non-zero when any check fails. Each `Tests/<Area>Tests.swift` holds one function that calls `check`, listed in `Tests/main.swift`. The transcript tests write small synthetic JSONL files into a temporary folder and point `TranscriptScanner(root:)` at it, so they never touch your home folder, user defaults or a notes vault.
+
 ## Licence
 
 Agentshade is copyleft free software, released under the **GNU General Public License, version 3 or later**. You may use, study, share and change it, as long as anything you distribute stays under the same licence and keeps its source open. See [LICENSE](LICENSE).

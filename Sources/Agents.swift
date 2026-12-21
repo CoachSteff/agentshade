@@ -112,8 +112,11 @@ struct AgentSession: Identifiable, Equatable {
 /// and whose last turn has not ended, is an agent at work. Nothing here needs special permissions.
 final class TranscriptScanner: @unchecked Sendable {
     private let fm = FileManager.default
-    private let home = FileManager.default.homeDirectoryForCurrentUser
+    /// Where the harnesses keep their folders (`.claude`, `.codex`, …): the home folder, or a temporary one in tests.
+    private let home: URL
     private var cache: [String: (Date, Parsed)] = [:]
+
+    init(root: URL = FileManager.default.homeDirectoryForCurrentUser) { home = root }
 
     struct Parsed {
         var model = ""
