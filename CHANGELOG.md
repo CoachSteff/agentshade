@@ -6,9 +6,7 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
-### Changed
-
-- Every Settings pane lines up its controls on the right, label on the left and explanation underneath, like Dayshade (B-020).
+## [1.7.0] - 2026-12-21
 
 ### Added
 
@@ -16,6 +14,10 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 - The website's story section plays a short story of agents starting in different apps and the shade coming up, changing and fading back; with reduced motion it stays a still picture (B-018).
 - `--render` takes `--time`, `--phase` and `--layer` to draw one moment or one layer of the map (B-019).
 - `--render` takes `--agents` and `--done` to draw a chosen set of sample sessions, working or finished (B-018).
+
+### Changed
+
+- Every Settings pane lines up its controls on the right, label on the left and explanation underneath, like Dayshade (B-020).
 
 ## [1.6.1] - 2026-12-21
 
@@ -122,7 +124,8 @@ The first release.
 - Settings window with a live preview: Overlay, Quiet Times, Notifications, Look, Agents and General.
 - Released under the GNU GPL v3 or later.
 
-[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.6.1...HEAD
+[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/CoachSteff/agentshade/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/CoachSteff/agentshade/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/CoachSteff/agentshade/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/CoachSteff/agentshade/compare/v1.5.0...v1.5.1
