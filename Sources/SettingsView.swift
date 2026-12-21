@@ -273,7 +273,8 @@ struct OverlayPane: View {
             } else {
                 Text(state.settings.shortcut.isNone
                      ? "No shortcut: use Show Overlay Now in the menu bar. Click the field and press keys to choose one."
-                     : "Click the field and press new keys, with ⌘, ⌃ or ⌥. Esc cancels, Delete clears it.")
+                     : "Click the field and press new keys, with ⌘, ⌃ or ⌥. Esc cancels, Delete clears it. "
+                       + Shortcut.clashHint)
                     .font(.callout).foregroundStyle(.secondary)
             }
         }

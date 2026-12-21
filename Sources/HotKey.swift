@@ -17,11 +17,12 @@ final class HotKey: HotKeyRegistrar {
         }, 1, &spec, me, &handler)
     }
 
-    /// noErr when the shortcut is ours; otherwise another app probably holds it.
-    func register(_ shortcut: Shortcut) -> OSStatus {
+    /// noErr when the shortcut is registered; see `HotKeyRegistrar` for when macOS refuses.
+    func register(_ shortcut: Shortcut, exclusive: Bool) -> OSStatus {
         unregister()
         let id = EventHotKeyID(signature: OSType(0x4147_5348), id: 1) // "AGSH"
-        let status = RegisterEventHotKey(shortcut.keyCode, shortcut.modifiers, id, GetApplicationEventTarget(), 0, &ref)
+        let options = exclusive ? OptionBits(kEventHotKeyExclusive) : 0
+        let status = RegisterEventHotKey(shortcut.keyCode, shortcut.modifiers, id, GetApplicationEventTarget(), options, &ref)
         if status != noErr { ref = nil }
         return status
     }

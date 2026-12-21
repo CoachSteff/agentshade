@@ -48,7 +48,8 @@ struct Shortcut: Codable, Equatable {
         case needsModifier
         case reserved(String)    // what macOS uses it for
         case system              // a shortcut turned on in System Settings › Keyboard › Keyboard Shortcuts
-        case taken               // RegisterEventHotKey refused it: another app holds it
+        case taken               // another app holds it exclusively: the only clash with another app macOS reports
+        case refused             // RegisterEventHotKey refused it for this app itself
     }
 
     /// Keys macOS or every app already answer to. Letters match by the character they type, the rest by position.
@@ -88,6 +89,9 @@ struct Shortcut: Codable, Equatable {
         return system.contains(self) ? .system : nil
     }
 
+    /// Settings › Overlay says this, since a clash with another app's shortcut mostly goes unseen.
+    static let clashHint = "macOS does not tell apps about most other apps' shortcuts: if the overlay does not respond, choose other keys."
+
     /// What Settings says when `self` could not replace `previous`.
     func warning(_ problem: Problem, previous: Shortcut, _ name: (UInt32) -> String? = KeyboardLayout.character) -> String {
         let keys = display(name)
@@ -97,6 +101,7 @@ struct Shortcut: Codable, Equatable {
         case .reserved(let what): return "macOS keeps \(keys) for \(what). \(keeping)"
         case .system: return "\(keys) is a macOS shortcut in System Settings › Keyboard › Keyboard Shortcuts. \(keeping)"
         case .taken: return "Another app already uses \(keys). \(keeping)"
+        case .refused: return "macOS did not accept \(keys). \(keeping)"
         }
     }
 
@@ -190,8 +195,9 @@ enum SystemShortcuts {
 
 /// Something that can hold one system-wide shortcut; tests stand in a registrar that refuses.
 protocol HotKeyRegistrar: AnyObject {
-    /// Registers the shortcut; noErr when it is ours, an error when macOS or another app refused it.
-    func register(_ shortcut: Shortcut) -> OSStatus
+    /// Registers the shortcut; noErr when it is registered. macOS refuses it when this process holds it already, or when
+    /// `exclusive` is asked and another process holds it exclusively. A plain registration beside another app's always succeeds.
+    func register(_ shortcut: Shortcut, exclusive: Bool) -> OSStatus
     func unregister()
 }
 
@@ -214,8 +220,14 @@ final class ShortcutController {
     func start(_ shortcut: Shortcut) -> String? {
         active = .none
         guard let warning = change(to: shortcut) else { return nil }
-        return shortcut.problem(name, system: system()) == nil ? "Another app already uses \(shortcut.display(name)), so it does nothing here. Choose other keys." : warning
+        switch lastProblem {
+        case .taken: return "Another app already uses \(shortcut.display(name)), so it does nothing here. Choose other keys."
+        case .refused: return "macOS did not accept \(shortcut.display(name)), so it does nothing here. Choose other keys."
+        default: return warning
+        }
     }
+
+    private var lastProblem: Shortcut.Problem?
 
     /// Tries `shortcut`; nil when it is now active, or a warning while the previous one stays active.
     func change(to shortcut: Shortcut) -> String? {
@@ -225,17 +237,32 @@ final class ShortcutController {
             active = .none
             return nil
         }
-        if let problem = shortcut.problem(name, system: system()) { return shortcut.warning(problem, previous: active, name) }
+        lastProblem = shortcut.problem(name, system: system())
+        if let problem = lastProblem { return shortcut.warning(problem, previous: active, name) }
         registrar.unregister()
-        if registrar.register(shortcut) == noErr {
+        lastProblem = claim(shortcut)
+        guard let problem = lastProblem else {
             active = shortcut
             return nil
         }
-        if !active.isNone, registrar.register(active) != noErr { active = .none }
-        return shortcut.warning(.taken, previous: active, name)
+        if !active.isNone, registrar.register(active, exclusive: false) != noErr { active = .none }
+        return shortcut.warning(problem, previous: active, name)
+    }
+
+    /// Registers `shortcut`, shared like other apps' shortcuts; nil when it now works, otherwise why not.
+    /// An exclusive try first is the one way macOS reports another app: it refuses only while another app holds the keys
+    /// exclusively, and then a plain registration would succeed but never get a press. A plain holder cannot be seen.
+    private func claim(_ shortcut: Shortcut) -> Shortcut.Problem? {
+        if registrar.register(shortcut, exclusive: true) == noErr {
+            registrar.unregister()
+            return registrar.register(shortcut, exclusive: false) == noErr ? nil : .refused
+        }
+        guard registrar.register(shortcut, exclusive: false) == noErr else { return .refused }   // this app holds it
+        registrar.unregister()
+        return .taken
     }
 
     /// While Settings records a new shortcut, the current one must not fire.
     func suspend() { if !active.isNone { registrar.unregister() } }
-    func resume() { if !active.isNone, registrar.register(active) != noErr { active = .none } }
+    func resume() { if !active.isNone, registrar.register(active, exclusive: false) != noErr { active = .none } }
 }
