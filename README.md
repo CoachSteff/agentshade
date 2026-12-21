@@ -168,6 +168,7 @@ build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600
 | `--hotkey` | Prints which physical key the shortcut uses on this keyboard |
 | `--render out.png` | Draws one frame with sample agents; add `--live` for real ones, `--size WxH`, `--theme space\|lore\|forest\|grid\|ocean\|aurora\|christmas`, `--text readable\|braille\|runes\|ogham`, `--font "Family"`, `--vault /path` |
 | `--explore out.png --select harness:codex` | Draws the overlay with something selected and its panel open (`session:…`, `harness:…`, `model:claude`, `core`, `group:0`) |
+| exit codes | `--render` and `--explore` exit 0 on success, 2 with a one-line message on bad arguments (`--size` takes 1 to 16384 per side), 1 when the file cannot be written |
 | `--icon out.png` | Draws the app icon at 1024 px |
 | `-snapshotSettings out.png -settingsPane look` | Saves a picture of the Settings window, sidebar included, with that pane selected (`overlay`, `quiet`, `notify`, `look`, `agents`, `general`, `about`), using demo agents, and quits. The window server takes the picture, as on screen; your own window needs no screen recording permission |
 | `-snapshotAppearance dark` | With `-snapshotSettings`, draws that picture in dark (or `light`) for this run only; the system appearance and saved settings are left alone |
