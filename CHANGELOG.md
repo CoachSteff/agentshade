@@ -6,6 +6,10 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+### Added
+
+- An About pane at the end of Settings, with version, build, licence and links, sharing its facts with the menu's About window (B-008).
+
 ## [1.2.0] - 2026-12-19
 
 ### Added

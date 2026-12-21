@@ -38,17 +38,6 @@ last_groomed: 2026-12-15
 - Started: 2026-12-21
 - Sprint: 261221-spry-sand · worker: 261221-aware-wolf · attempt: 1 · model: claude-sonnet-5-5
 
-### B-008 Add a branded About pane to Settings  `P2`
-- Added: 2026-12-21 · source: Dayshade B-010, session 261220-tall-pearl
-- Done when (sharpened 2026-12-21, sprint 261221-spry-sand):
-  1. The Settings sidebar lists About last; `-snapshotSettings out.png -settingsPane about` captures it.
-  2. Version, build, icon, attribution and copyright come from one shared definition, read from the bundle's Info.plist, and both the menu's About panel and the pane use it (a single definition is found with `grep`).
-  3. The pane shows GPL v3 or later (AgentShade's own licence, not Dayshade's), with clickable links to https://github.com/CoachSteff/agentshade and https://coachsteff.live.
-  4. App-window-only captures of the pane in light and in dark show every label and link legibly, without changing the system appearance (for example with a snapshot appearance flag); the screenshots are reviewed on Opus.
-- Promoted: 2026-12-21 · by: 261220-tall-pearl
-- Started: 2026-12-21
-- Sprint: 261221-spry-sand · worker: 261221-soft-cypress · attempt: 1 · model: claude-opus-5-5
-
 ## Ready
 ### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
 - Added: 2026-12-21 · source: Dayshade B-007, session 261220-tall-pearl
@@ -69,6 +58,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-20 · by: 261220-tall-pearl
 
 ### B-010 Make Settings snapshots reliable in light and dark  `P3`
+- Notes: 2026-12-21, sprint 261221-spry-sand: snapshots draw a blank sidebar for every pane, and `-settingsPane look` captured General on main; `-snapshotAppearance light|dark` now exists (B-008).
 - Added: 2026-12-21 · source: Dayshade B-011, B-012 and B-013, session 261220-tall-pearl
 - Done when: the same Settings pane and sidebar can be captured in both appearances without changing system appearance or leaving preference changes; snapshots use demo data and show legible labels, selection and controls when compared with app-window-only captures. Document the repeatable check without capturing the full desktop.
 - Promoted: 2026-12-21 · by: 261220-tall-pearl
@@ -88,6 +78,16 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-008 Add a branded About pane to Settings  `P2`
+- Added: 2026-12-21 · source: Dayshade B-010, session 261220-tall-pearl
+- Done when (sharpened 2026-12-21, sprint 261221-spry-sand):
+  1. The Settings sidebar lists About last; `-snapshotSettings out.png -settingsPane about` captures it.
+  2. Version, build, icon, attribution and copyright come from one shared definition, read from the bundle's Info.plist, and both the menu's About panel and the pane use it (a single definition is found with `grep`).
+  3. The pane shows GPL v3 or later (AgentShade's own licence, not Dayshade's), with clickable links to https://github.com/CoachSteff/agentshade and https://coachsteff.live.
+  4. App-window-only captures of the pane in light and in dark show every label and link legibly, without changing the system appearance (for example with a snapshot appearance flag); the screenshots are reviewed on Opus.
+- Promoted: 2026-12-21 · by: 261220-tall-pearl
+- Done: 2026-12-21 · evidence: `Pane` enum lists `about` last (SettingsView.swift:5); grep finds Info.plist reads only in AboutInfo.swift:19-24, used by showAbout() and the pane; lead's own `-snapshotSettings … -settingsPane about -snapshotAppearance light|dark` captures reviewed on Opus, all labels and links legible; defaults byte-identical, system appearance unchanged; `./test.sh` and `./build.sh` pass on main · commit ddf3232 (merge 532241e)
+
 ### B-007 Add a local regression test runner  `P2`
 - Added: 2026-12-21 · source: Dayshade B-009 and v1.7.0 `test.sh`, session 261220-tall-pearl
 - Done when (sharpened 2026-12-21, sprint 261221-spry-sand):
