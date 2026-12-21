@@ -1,7 +1,7 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 16
+next_id: 17
 last_groomed: 2026-12-15
 ---
 
@@ -37,6 +37,12 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-20 · by: 261220-tall-pearl
 
 ## Open
+### B-016 Let the user choose their own keyboard shortcuts  `P3`
+- Added: 2026-12-21 · source: Steff, session 261221-azure-heath
+- Done when: (not yet defined)
+- Notes: today the only global shortcut is ⌃⌥⌘A (show or hide the overlay), fixed in `Sources/HotKey.swift:12` and shown in the menu at `Sources/App.swift:434`; Settings only has an on/off toggle (`Sources/SettingsView.swift:238`). Open questions: which actions get a shortcut (overlay only, or also Explore, Settings, Check for Updates), and how a clash with another app's shortcut is reported (`RegisterEventHotKey` already returns an error then). Mirror Dayshade if it gets the same feature.
+- Checked: 2026-12-21
+
 
 ## Blocked
 
