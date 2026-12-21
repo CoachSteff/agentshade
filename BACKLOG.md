@@ -17,6 +17,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
 - Started: 2026-12-21
 - Sprint: 261221-spry-sand · worker: 261221-fluid-sequoia · attempt: 1 · model: claude-opus-5-5
+- Released: v1.4.0
 
 ### B-012 Offer a signed and notarised Mac download  `P2`
 - Added: 2026-12-21 · source: Dayshade B-014, B-018, B-019 and B-022, session 261220-tall-pearl
@@ -31,6 +32,7 @@ last_groomed: 2026-12-15
 - Started: 2026-12-21
 - Sprint: 261221-spry-sand · worker: 261221-brave-glade · attempt: 1 · model: claude-opus-5-5
 - Notes: 2026-12-21 lead review: criteria 1-4 pass (DMG and app `spctl` Notarized Developer ID, stapled, runtime + timestamp, calendars entitlement only; VM screenshots reviewed on Opus; plain build still ad hoc); merged b-012 (b96e32c). Criterion 5 waits for the v1.4.0 release.
+- Released: v1.4.0
 
 ## Ready
 ### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
@@ -66,6 +68,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
 - Done: 2026-12-21 · evidence: worker's 14 pane pictures plus lead's own look/notify in light and dark show the sidebar with the requested pane selected, reviewed on Opus; `-settingsPane bogus` exits 2 with the valid list; defaults byte-identical, system appearance unchanged; `-snapshotScale 2` gives 1760x1560; screencapture comparison identical; `./test.sh` 76/76, `./build.sh` ok · commit cef1e3f (merge on main)
 - Changelog: none, internal
+- Released: v1.4.0
 
 ### B-005 Flush grouped notifications when the last agent stops  `P2`
 - Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl
