@@ -6,6 +6,18 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
+### B-011 Draft a one-page AgentShade site using demo data  `P3`
+- Added: 2026-12-21 · source: Dayshade B-013, B-017, B-019, B-021 and B-023, session 261220-tall-pearl
+- Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 2; Steff: mirror https://dayshade.coachsteff.live and publish):
+  1. `website/` is a static one-pager in the structure and style of Dayshade's `website/` (no build step, relative paths, no analytics or third-party scripts), with AgentShade's own content: what it does, supported Macs (Apple silicon, macOS 15 or later), privacy, the signed download as main button plus build-from-source, licence (GPL v3 or later) and the full Designed by CoachSteff signature.
+  2. Every image uses demo agents and a made-up vault: hero from `--render`, Explore from `--explore`, Settings in light and dark from B-010's snapshots; favicon, apple-touch-icon and og image present.
+  3. Layout and contrast checked at 390 px and 1440 px in light and dark with `playwright screenshot --channel=chrome --color-scheme=light|dark`; the lead reviews the eight pictures on Opus.
+  4. `tools/deploy-website.sh` rsyncs only `website/` to `hostinger-web:/var/www/sites/agentshade.coachsteff.live/public/`, and `--check` verifies live equals `website/`, shows the version from `build.sh` and the download link; AGENTS.md points to it.
+  5. https://agentshade.coachsteff.live serves the page over HTTPS with the current version and a working download link (lead deploys, after the release).
+- Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
+- Started: 2026-12-21
+- Sprint: 261221-spry-sand · worker: 261221-fluid-sequoia · attempt: 1 · model: claude-opus-5-5
+
 ### B-012 Offer a signed and notarised Mac download  `P2`
 - Added: 2026-12-21 · source: Dayshade B-014, B-018, B-019 and B-022, session 261220-tall-pearl
 - Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 2):
@@ -20,18 +32,6 @@ last_groomed: 2026-12-15
 - Sprint: 261221-spry-sand · worker: 261221-brave-glade · attempt: 1 · model: claude-opus-5-5
 - Notes: 2026-12-21 lead review: criteria 1-4 pass (DMG and app `spctl` Notarized Developer ID, stapled, runtime + timestamp, calendars entitlement only; VM screenshots reviewed on Opus; plain build still ad hoc); merged b-012 (b96e32c). Criterion 5 waits for the v1.4.0 release.
 
-### B-010 Make Settings snapshots reliable in light and dark  `P3`
-- Notes: 2026-12-21, sprint 261221-spry-sand: snapshots draw a blank sidebar for every pane, and `-settingsPane look` captured General on main; `-snapshotAppearance light|dark` now exists (B-008).
-- Added: 2026-12-21 · source: Dayshade B-011, B-012 and B-013, session 261220-tall-pearl
-- Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 2):
-  1. `-snapshotSettings out.png -settingsPane <pane> -snapshotAppearance light|dark` shows the requested pane (all seven panes: overlay, quiet, notify, look, agents, general, about) with the sidebar drawn and that pane selected, in both appearances.
-  2. Snapshots use demo agents, leave the system appearance and the saved defaults byte-identical, and need no screen recording.
-  3. An optional `-snapshotScale 2` gives retina pictures for the website.
-  4. Labels, selection and controls are legible in all 14 pictures, compared against one `screencapture -l` of the real window per appearance; the lead reviews them on Opus. README documents the repeatable check; `./test.sh` and `./build.sh` pass.
-- Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
-- Started: 2026-12-21
-- Sprint: 261221-spry-sand · worker: 261221-fit-mesa · attempt: 1 · model: claude-opus-5-5
-
 ## Ready
 ### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
 - Added: 2026-12-21 · source: Dayshade B-007, session 261220-tall-pearl
@@ -45,16 +45,6 @@ last_groomed: 2026-12-15
 - Notes: the fresh build trapped with exit 133 on `--render invalid.png --size 1280`. `Sources/main.swift` indexes dimensions unchecked, falls through to normal launch if the output path is absent, and force-tries the write. Dayshade commit `c01231b` separates argument validation from rendering.
 - Promoted: 2026-12-20 · by: 261220-tall-pearl
 
-### B-011 Draft a one-page AgentShade site using demo data  `P3`
-- Added: 2026-12-21 · source: Dayshade B-013, B-017, B-019, B-021 and B-023, session 261220-tall-pearl
-- Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 2; Steff: mirror https://dayshade.coachsteff.live and publish):
-  1. `website/` is a static one-pager in the structure and style of Dayshade's `website/` (no build step, relative paths, no analytics or third-party scripts), with AgentShade's own content: what it does, supported Macs (Apple silicon, macOS 15 or later), privacy, the signed download as main button plus build-from-source, licence (GPL v3 or later) and the full Designed by CoachSteff signature.
-  2. Every image uses demo agents and a made-up vault: hero from `--render`, Explore from `--explore`, Settings in light and dark from B-010's snapshots; favicon, apple-touch-icon and og image present.
-  3. Layout and contrast checked at 390 px and 1440 px in light and dark with `playwright screenshot --channel=chrome --color-scheme=light|dark`; the lead reviews the eight pictures on Opus.
-  4. `tools/deploy-website.sh` rsyncs only `website/` to `hostinger-web:/var/www/sites/agentshade.coachsteff.live/public/`, and `--check` verifies live equals `website/`, shows the version from `build.sh` and the download link; AGENTS.md points to it.
-  5. https://agentshade.coachsteff.live serves the page over HTTPS with the current version and a working download link (lead deploys, after the release).
-- Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
-
 ### B-013 Offer manual and automatic GitHub update checks  `P3`
 - Added: 2026-12-21 · source: Dayshade B-020 and Steff's approval of manual and automatic checks, session 261220-tall-pearl
 - Done when: the menu offers Check for Updates and Settings has an automatic-check toggle; when enabled, scheduled checks run at most once per 24 hours, and manual checks work with the toggle off. Checks request only the latest AgentShade release from GitHub and send no transcript, vault or calendar data. A newer version produces a notice linking to the release page without downloading or installing anything. Tests cover version comparison, scheduling, disabled automatic checks and failures; README replaces the no-network claim with what is requested and when.
@@ -65,6 +55,18 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-010 Make Settings snapshots reliable in light and dark  `P3`
+- Notes: 2026-12-21, sprint 261221-spry-sand: snapshots draw a blank sidebar for every pane, and `-settingsPane look` captured General on main; `-snapshotAppearance light|dark` now exists (B-008).
+- Added: 2026-12-21 · source: Dayshade B-011, B-012 and B-013, session 261220-tall-pearl
+- Done when (sharpened 2026-12-21, sprint 261221-spry-sand, round 2):
+  1. `-snapshotSettings out.png -settingsPane <pane> -snapshotAppearance light|dark` shows the requested pane (all seven panes: overlay, quiet, notify, look, agents, general, about) with the sidebar drawn and that pane selected, in both appearances.
+  2. Snapshots use demo agents, leave the system appearance and the saved defaults byte-identical, and need no screen recording.
+  3. An optional `-snapshotScale 2` gives retina pictures for the website.
+  4. Labels, selection and controls are legible in all 14 pictures, compared against one `screencapture -l` of the real window per appearance; the lead reviews them on Opus. README documents the repeatable check; `./test.sh` and `./build.sh` pass.
+- Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
+- Done: 2026-12-21 · evidence: worker's 14 pane pictures plus lead's own look/notify in light and dark show the sidebar with the requested pane selected, reviewed on Opus; `-settingsPane bogus` exits 2 with the valid list; defaults byte-identical, system appearance unchanged; `-snapshotScale 2` gives 1760x1560; screencapture comparison identical; `./test.sh` 76/76, `./build.sh` ok · commit cef1e3f (merge on main)
+- Changelog: none, internal
+
 ### B-005 Flush grouped notifications when the last agent stops  `P2`
 - Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl
 - Done when (sharpened 2026-12-21, sprint 261221-spry-sand):
