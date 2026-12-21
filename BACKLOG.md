@@ -6,19 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-014 Offer an install and update through Homebrew  `P2`
-- Added: 2026-12-21 · source: Steff, session 261221-azure-heath
-- Done when:
-  1. `CoachSteff/homebrew-tap` (public, the same tap Dayshade will use: one tap holds many casks) has `Casks/agentshade.rb`: the versioned `Agentshade-X.Y.Z.dmg` from the GitHub release with its sha256, `depends_on macos: ">= :sequoia"` and `arch: :arm64`, `livecheck` on GitHub releases, and `zap` for `io.github.coachsteff.agentshade`'s preferences.
-  2. `brew audit --cask --strict --online coachsteff/tap/agentshade` and `brew style` pass.
-  3. On a fresh Tart clone of macos-sequoia-vanilla: `brew install --cask coachsteff/tap/agentshade` installs to /Applications and the app launches without a Gatekeeper block; with the cask set one version back, `brew upgrade --cask agentshade` brings it to the current release; `brew uninstall --zap` removes it.
-  4. The `release` steps (AGENTS.md) bump the cask's version and sha256 after each release, ideally by a script with a `--check` that compares the cask to the latest release.
-  5. README and website show `brew install --cask coachsteff/tap/agentshade` beside the DMG download, and that `brew upgrade` updates it; the site is deployed with `tools/deploy-website.sh` and `--check` passes.
-- Notes: the tap does not exist on GitHub yet (checked 2026-12-21) and Dayshade's backlog has no item for it; whichever app goes first creates it with a README listing both casks. Creating the repo, pushing the cask and deploying the site are outward-facing: they need Steff's grant per sprint.
-- Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
-- Started: 2026-12-21
-- Sprint: 261221-lean-spring · worker: 261221-tidy-pond · attempt: 1 · model: claude-sonnet-5-5 · branch b-014
-
 ## Ready
 
 ## Open
@@ -31,6 +18,21 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-014 Offer an install and update through Homebrew  `P2`
+- Added: 2026-12-21 · source: Steff, session 261221-azure-heath
+- Done when:
+  1. `CoachSteff/homebrew-tap` (public, the same tap Dayshade will use: one tap holds many casks) has `Casks/agentshade.rb`: the versioned `Agentshade-X.Y.Z.dmg` from the GitHub release with its sha256, `depends_on macos: ">= :sequoia"` and `arch: :arm64`, `livecheck` on GitHub releases, and `zap` for `io.github.coachsteff.agentshade`'s preferences.
+  2. `brew audit --cask --strict --online coachsteff/tap/agentshade` and `brew style` pass.
+  3. On a fresh Tart clone of macos-sequoia-vanilla: `brew install --cask coachsteff/tap/agentshade` installs to /Applications and the app launches without a Gatekeeper block; with the cask set one version back, `brew upgrade --cask agentshade` brings it to the current release; `brew uninstall --zap` removes it.
+  4. The `release` steps (AGENTS.md) bump the cask's version and sha256 after each release, ideally by a script with a `--check` that compares the cask to the latest release.
+  5. README and website show `brew install --cask coachsteff/tap/agentshade` beside the DMG download, and that `brew upgrade` updates it; the site is deployed with `tools/deploy-website.sh` and `--check` passes.
+- Notes: the tap does not exist on GitHub yet (checked 2026-12-21) and Dayshade's backlog has no item for it; whichever app goes first creates it with a README listing both casks. Creating the repo, pushing the cask and deploying the site are outward-facing: they need Steff's grant per sprint.
+- Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
+- Started: 2026-12-21
+- Done: 2026-12-21 · evidence (lead): 1. public CoachSteff/homebrew-tap, Casks/agentshade.rb with versioned DMG url and sha256, arch arm64, macos :sequoia (brew style rejects the >= form), livecheck github_latest, zap of the preferences plist; README lists the casks. 2. brew audit --cask --strict --online exit 0; brew style 3 files, no offenses. 3. worker in a fresh sequoia-vanilla Tart VM: install, Gatekeeper accepted, 1.5.0 to 1.5.1 upgrade, uninstall --zap; lead in a second fresh VM after the release: brew install --cask coachsteff/tap/agentshade put 1.6.0 in /Applications, spctl accepted (Notarized Developer ID), app running, VM deleted. 4. tools/update-cask.sh bumped the cask to 1.6.0 (tap 01f2542), --check: in step 1.6.0, checksum matches. 5. README and website show the brew lines; deploy-website.sh: live and in step, shows v1.6.0 · commit 9c14fe5
+- Notes: --check reads GitHub's cached raw file and release API, so it can report the old version for a few minutes after a bump.
+- Released: v1.6.0
+
 ### B-016 Let the user choose their own keyboard shortcut for the overlay  `P3`
 - Added: 2026-12-21 · source: Steff, session 261221-azure-heath
 - Done when:
