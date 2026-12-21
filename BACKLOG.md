@@ -1,12 +1,23 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 18
+next_id: 19
 last_groomed: 2026-12-15
 ---
 
 ## Doing
 ## Ready
+### B-018 Animate the website hero to show how Agentshade works  `P2`
+- Added: 2026-12-21 · source: Steff via coordinator 261221-silver-surge (20:12)
+- Done when:
+  1. The hero at the top of website/index.html plays a short story over the still: three or more agents in different apps (e.g. Claude Code, Codex, Craft Agents) start one after another; the overlay comes up with the first, changes as each new one joins (its harness, model and session light up), marks them done and fades back when they stop; the cycle is 12 to 20 seconds and loops with no visible jump.
+  2. It simulates the app with CSS, SVG or a small inline-free JS file layered over pictures made by the app itself (`--render`/`--explore` with sample agents and a made-up `--vault /tmp/...`), never a video and never live state; no external request is added (all new assets same-origin, `grep -n "http" ` on new files finds no fetch), and website/ grows by at most 250 KB (`du -sk website` before and after).
+  3. With `prefers-reduced-motion: reduce` only the still picture shows and nothing moves; the still keeps its current alt text, decorative layers are `aria-hidden`.
+  4. Captured in headless Chrome at 1440 px and 390 px wide, in light and dark colour scheme, at a moment mid-story, plus a reduced-motion capture: reviewed on Opus, nothing misaligned or clipped, text readable.
+  5. Lighthouse (headless Chrome, mobile preset) on the local site before and after: performance score drops by at most 3 points, CLS stays at or below 0.02; numbers reported.
+  6. `./test.sh` passes; deployed with `tools/deploy-website.sh` (lead, under Steff's website-only grant of 21 Dec 2026) and `--check` passes; the live page plays the animation.
+- Notes: hero is `website/img/hero.jpg` (2400 x 1500, 297 KB) in `figure.screen` at index.html:71-74; frame CSS at style.css:121; the page already honours reduced motion at style.css:88. If a render flag is needed for the frames, that app change merges without a release.
+
 ## Open
 ## Blocked
 
