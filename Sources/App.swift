@@ -17,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let quiet = QuietDetector()
     private var pendingDone: [AgentSession] = []
     private var eventMonitor: Any?
-    private var overlays: [NSWindow] = []
+    private var overlays: [(id: UInt32, window: NSWindow)] = []
     private var statusItem: NSStatusItem!
     private var settingsWindow: NSWindow?
     private var hotKey: HotKey?
@@ -83,6 +83,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     if asleep { self?.hideOverlay() }
                 }
             }
+        }
+        // Displays connected, disconnected or rearranged while the overlay shows.
+        NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.reconcileOverlays() }
         }
         if UserDefaults.standard.bool(forKey: "openSettings") { openSettings() }
         if UserDefaults.standard.bool(forKey: "showOverlay") { showOverlay(automatic: false) }
@@ -199,43 +203,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if state.shownAt == nil { showOverlay(automatic: false) } else { hideOverlay(byYou: true) }
     }
 
+    private static func displayID(_ screen: NSScreen) -> UInt32? {
+        (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
+    }
+
+    /// What the overlay should look like right now, from the connected displays.
+    private func overlayPlan() -> (plan: OverlayPlan, screens: [UInt32: NSScreen]) {
+        var screens: [UInt32: NSScreen] = [:]
+        var ids: [UInt32] = []
+        for screen in NSScreen.screens {
+            guard let id = Self.displayID(screen), screens[id] == nil else { continue }
+            screens[id] = screen
+            ids.append(id)
+        }
+        let plan = OverlayPlan.make(displays: ids, main: NSScreen.main.flatMap(Self.displayID), everyDisplay: state.settings.everyDisplay,
+                                    asleep: screensAsleep, existing: overlays.map(\.id))
+        return (plan, screens)
+    }
+
     private func showOverlay(automatic: Bool) {
         guard overlays.isEmpty else { return }
+        let (plan, screens) = overlayPlan()
+        // Asleep or no display: nothing to cover, so nothing is shown and no state changes.
+        guard !plan.target.isEmpty else { return }
         shownAutomatically = automatic
         previousApp = NSWorkspace.shared.frontmostApplication
         state.shownAt = Date()
-        let screens = state.settings.everyDisplay ? NSScreen.screens : [NSScreen.main ?? NSScreen.screens[0]]
-        overlays = screens.map { screen in
-            let win = OverlayWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
-            win.setFrame(screen.frame, display: false)
-            win.level = .screenSaver
-            win.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
-            win.isOpaque = state.settings.backdrop == .space
-            win.backgroundColor = state.settings.backdrop == .space ? .black : .clear
-            win.hasShadow = false
-            win.isReleasedWhenClosed = false
-            win.alphaValue = 0
-            win.acceptsMouseMovedEvents = true
-            let host = NSHostingView(rootView: OverlayRoot(state: state, monitor: monitor, vault: vault,
-                                                           leave: { [weak self] in self?.hideOverlay(byYou: true) }))
-            if state.settings.backdrop == .frosted {
-                let blur = NSVisualEffectView(frame: CGRect(origin: .zero, size: screen.frame.size))
-                blur.material = .hudWindow
-                blur.blendingMode = .behindWindow
-                blur.state = .active
-                blur.appearance = NSAppearance(named: .darkAqua)
-                host.frame = blur.bounds
-                host.autoresizingMask = [.width, .height]
-                blur.addSubview(host)
-                win.contentView = blur
-            } else {
-                win.contentView = host
-            }
-            win.makeKeyAndOrderFront(nil)
-            return win
-        }
+        applyPlan(plan, screens: screens)
         NSApp.activate()
-        overlays.first?.makeKey()
+        overlays.first?.window.makeKey()
         NSCursor.setHiddenUntilMouseMoves(true)
         let explore = state.settings.interaction == .explore
         // Explore: the mouse works on the overlay, other keys go nowhere (⌘C still copies), Esc returns.
@@ -254,9 +250,71 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         NSAnimationContext.runAnimationGroup { ctx in
             ctx.duration = 0.9
-            overlays.forEach { $0.animator().alphaValue = 1 }
+            overlays.forEach { $0.window.animator().alphaValue = 1 }
         }
         schedulePoll(fast: true)
+    }
+
+    /// Opens and retires windows as the plan says; windows that stay follow their display's frame.
+    private func applyPlan(_ plan: OverlayPlan, screens: [UInt32: NSScreen]) {
+        var retired = plan.retire
+        var kept: [(id: UInt32, window: NSWindow)] = []
+        for entry in overlays {
+            if let i = retired.firstIndex(of: entry.id) {
+                retired.remove(at: i)
+                entry.window.orderOut(nil)
+                entry.window.contentView = nil
+            } else {
+                if let frame = screens[entry.id]?.frame, entry.window.frame != frame { entry.window.setFrame(frame, display: true) }
+                kept.append(entry)
+            }
+        }
+        overlays = kept
+        for id in plan.open {
+            guard let screen = screens[id] else { continue }
+            let win = makeOverlayWindow(on: screen)
+            overlays.append((id, win))
+            win.makeKeyAndOrderFront(nil)
+        }
+    }
+
+    /// Display configuration changed: keep exactly one window per intended display, or leave if none is left.
+    private func reconcileOverlays() {
+        guard state.shownAt != nil else { return }
+        let (plan, screens) = overlayPlan()
+        if plan.target.isEmpty { hideOverlay(); return }
+        applyPlan(plan, screens: screens)
+        if !overlays.contains(where: { $0.window.isKeyWindow }) { overlays.first?.window.makeKey() }
+        overlays.forEach { if $0.window.alphaValue < 1 { $0.window.animator().alphaValue = 1 } }
+    }
+
+    private func makeOverlayWindow(on screen: NSScreen) -> NSWindow {
+        let win = OverlayWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        win.setFrame(screen.frame, display: false)
+        win.level = .screenSaver
+        win.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
+        win.isOpaque = state.settings.backdrop == .space
+        win.backgroundColor = state.settings.backdrop == .space ? .black : .clear
+        win.hasShadow = false
+        win.isReleasedWhenClosed = false
+        win.alphaValue = 0
+        win.acceptsMouseMovedEvents = true
+        let host = NSHostingView(rootView: OverlayRoot(state: state, monitor: monitor, vault: vault,
+                                                       leave: { [weak self] in self?.hideOverlay(byYou: true) }))
+        if state.settings.backdrop == .frosted {
+            let blur = NSVisualEffectView(frame: CGRect(origin: .zero, size: screen.frame.size))
+            blur.material = .hudWindow
+            blur.blendingMode = .behindWindow
+            blur.state = .active
+            blur.appearance = NSAppearance(named: .darkAqua)
+            host.frame = blur.bounds
+            host.autoresizingMask = [.width, .height]
+            blur.addSubview(host)
+            win.contentView = blur
+        } else {
+            win.contentView = host
+        }
+        return win
     }
 
     private func hideOverlay(byYou: Bool = false) {
@@ -264,7 +322,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if byYou && monitor.isBusy { state.dismissedDuringWork = true }
         if let eventMonitor { NSEvent.removeMonitor(eventMonitor) }
         eventMonitor = nil
-        let closing = overlays
+        let closing = overlays.map(\.window)
         overlays = []
         state.shownAt = nil
         NSAnimationContext.runAnimationGroup({ ctx in
