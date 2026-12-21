@@ -15,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let monitor = AgentMonitor()
     let vault = VaultMonitor()
     let quiet = QuietDetector()
-    private var pendingDone: [AgentSession] = []
+    private var batcher = NotificationBatcher()
     private var eventMonitor: Any?
     private var overlays: [NSWindow] = []
     private var statusItem: NSStatusItem!
@@ -142,26 +142,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// Tells you when agents stop: each one, or once when the last one is done.
     private func announce(_ done: [AgentSession]) {
         let s = state.settings
-        guard s.notify != .off else { return }
-        let real = done.filter { ($0.workedFor ?? 0) >= max(15, s.minWork) }
-        guard !real.isEmpty else { return }
-        if s.notifyOnlyAway && idleSeconds < 60 && state.shownAt == nil { return }
-        if s.notify == .all {
-            pendingDone += real
-            guard !monitor.isBusy else { return }
-            let list = pendingDone
-            pendingDone = []
-            post(title: list.count == 1 ? "\(list[0].title) is done" : "All \(list.count) agents are done",
-                 body: list.count == 1 ? line(list[0]) : list.prefix(4).map(line).joined(separator: "\n"))
-        } else {
-            for d in real { post(title: d.ended ? "\(d.title) is done" : "\(d.title) went quiet", body: line(d)) }
+        let away = !(s.notifyOnlyAway && idleSeconds < 60 && state.shownAt == nil)
+        for n in batcher.finished(done, stillWorking: monitor.isBusy, mayAnnounce: away, notify: s.notify, minWork: s.minWork) {
+            post(title: n.title, body: n.body)
         }
-    }
-
-    private func line(_ d: AgentSession) -> String {
-        let mins = Int(((d.workedFor ?? 0) / 60).rounded())
-        let how = d.ended ? "finished" : "may be waiting for you"
-        return "\(d.harness.name) · \(d.model.name) · \(how) after \(mins < 1 ? "under a minute" : "\(mins) min")"
     }
 
     private func post(title: String, body: String) {
