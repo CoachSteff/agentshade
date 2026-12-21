@@ -6,7 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-## Ready
 ### B-017 Handle a shortcut that another app already holds  `P3`
 - Added: 2026-12-21 · source: sprint 261221-lean-spring, B-016 review
 - Done when:
@@ -18,8 +17,10 @@ last_groomed: 2026-12-15
   6. If the website names the clash warning, `website/` is updated in the same branch; not deployed (no release grant this round).
 - Notes: today the warning text is at `Sources/Shortcut.swift:99` and `:217`, the system list at `:180`, the test registrar in `Sources/Snapshot.swift:147`; ARCHITECTURE.md:44 already states the limitation.
 - Promoted: 2026-12-21 · by: 261221-lean-spring · scope: coordinator 261221-silver-surge (Steff, 19:54)
+- Started: 2026-12-21
+- Sprint: 261221-lean-spring · worker: 261221-ruby-fjord · attempt: 1 · model: claude-opus-5-5 · branch b-017
 
-
+## Ready
 ## Open
 ## Blocked
 
