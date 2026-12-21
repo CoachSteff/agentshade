@@ -1,12 +1,23 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 19
+next_id: 20
 last_groomed: 2026-12-15
 ---
 
 ## Doing
 ## Ready
+### B-019 Show the shade itself running in the website's top picture  `P1`
+- Added: 2026-12-21 · source: Steff via coordinator 261221-silver-surge (20:48): "for the top image, just show a simulation of the app running"; corrects B-018
+- Done when:
+  1. The top picture shows only the shade running as on a real screen: the Deep Space map slowly turning (rings at the app's own relative speeds), the star cluster and rings alive, light moving along the paths, constellations twinkling. Nothing else: no desktop, windows, menu bar, captions, agents joining or finishing, pings or story.
+  2. The motion follows the app: rotation speeds, glow, light speed and twinkle come from Sources/Scene.swift and the theme code (cite the lines in a comment), and pictures are rendered by the app with sample agents and a made-up `--vault /tmp/...` wherever possible; a frame-by-frame comparison against an app render at the same phase shows the same layout. No video, no external request, loops or runs without a visible jump.
+  3. The B-018 story moves out of the top picture into a section further down (near "What it does" or "Click to explore"), starts only when that section is in view, and keeps its reduced-motion fallback.
+  4. With `prefers-reduced-motion: reduce` the top shows the still `img/hero.jpg` with its alt text, and the story section shows a still too.
+  5. website/ is at most 1234 KB (`du -sk website`; 984 KB before B-018 plus 250 KB); Lighthouse mobile performance at least 96 and CLS at most 0.02.
+  6. Headless Chrome captures at 1440 and 390 px, light and dark, of the top picture two frames a few seconds apart and of the story section, reviewed on Opus; the lead sends two top frames and a motion description to the coordinator and deploys with `tools/deploy-website.sh` only after its reply (Steff's website-only grant of 20:12); `--check` passes and `./test.sh` passes.
+- Notes: rotation is `memory.phase += dt * s.rotation` (Scene.swift:172) with rings at 0.9, 0.62 and 0.42 times the phase (Scene.swift:202); nodes sit on rings and paths join them, so rotating flat layers in CSS will tear the paths. B-018 already added 152 KB, leaving about 98 KB.
+
 ## Open
 ## Blocked
 
