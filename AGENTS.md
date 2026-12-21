@@ -9,6 +9,7 @@ Pointers only; the substance lives in the documents below.
 - Signed, notarized release build (DMG and zip): `./build.sh release`, README "Release build"
 - Tests: `./test.sh`, described in the README
 - Website: `tools/deploy-website.sh` after every release and every change in `website/`
+- Homebrew cask: `tools/update-cask.sh` after every release (`--check` compares the tap with the latest release)
 - Badges and website pills: `swift tools/badges.swift` after a version bump or badge change; `./test.sh` checks them
 - Visual checks without screen recording: `--render`, `--explore`, `--scan` and `-snapshotSettings`, in the README
 - Changes ship as releases: BACKLOG.md, CHANGELOG.md, the release skill.
