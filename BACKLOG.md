@@ -55,6 +55,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-20 · by: 261220-tall-pearl
 - Notes: 2026-12-21 attempt 1 (261221-warm-cedar, Sonnet, 8028ca5) failed one criterion: grouped titles of 2+ runs say "All N agents are done" even when some went quiet.
 - Done: 2026-12-21 · evidence: NotificationTests in `./test.sh` cover A eligible + B too short giving one grouped alert naming A once all stop, empty next batch, quiet runs never called done (single, mixed "1 done, 1 went quiet", all-quiet), off and away-at-delivery give none, per-session mode unchanged; 57/57 on main, `./build.sh` ok · commits 8028ca5, 24b4328 (merge 3705647)
+- Released: v1.3.0
 
 ### B-004 Keep the overlay state consistent when no display is available  `P2`
 - Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl
@@ -65,6 +66,7 @@ last_groomed: 2026-12-15
 - Notes: `Sources/App.swift` has a sleep check only in the idle path, an unchecked main-display fallback, and no display-change reconciliation. See Dayshade B-008 (commit `ee3da2a`) for lifecycle tests; AgentShade need not copy Dayshade's wallpaper observers.
 - Promoted: 2026-12-20 · by: 261220-tall-pearl
 - Done: 2026-12-21 · evidence: `./test.sh` DisplayTests (empty list both modes, A to B reconcile, asleep blocks open, wake then open and dismiss) pass, 39/39 on main; `grep 'screens\[0\]' Sources` empty; `didChangeScreenParametersNotification` reconciles (App.swift); lead live check: `-showOverlay YES` gave 2 windows on 2 displays, Esc gave 0, process alive; physical hot-plug and real display sleep simulated only · commit 691ad14 (merge b1d8cd3)
+- Released: v1.3.0
 
 ### B-003 Keep pending tool runs visible for their full grace period  `P1`
 - Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl
@@ -75,6 +77,7 @@ last_groomed: 2026-12-15
 - Notes: a synthetic Codex scan showed a pending tool at 550 seconds but omitted one at 660 seconds; the file age filter runs before the pending-tool check in `Sources/Agents.swift`. The Antigravity transcript scan uses the same cutoff.
 - Promoted: 2026-12-20 · by: 261220-tall-pearl
 - Done: 2026-12-21 · evidence: fresh clone `./test.sh` 16/16; PendingTests run against pre-fix scanner fail exactly on Codex and Antigravity pending at 660 s (2 failed), pass with fix; 901 s none working; ended turns at 660 s not returned (Codex, Claude Code, Antigravity); `./build.sh` ok, `--scan` runs · commit d49cd42 (merge 43d2818)
+- Released: v1.3.0
 
 ### B-008 Add a branded About pane to Settings  `P2`
 - Added: 2026-12-21 · source: Dayshade B-010, session 261220-tall-pearl
@@ -85,6 +88,7 @@ last_groomed: 2026-12-15
   4. App-window-only captures of the pane in light and in dark show every label and link legibly, without changing the system appearance (for example with a snapshot appearance flag); the screenshots are reviewed on Opus.
 - Promoted: 2026-12-21 · by: 261220-tall-pearl
 - Done: 2026-12-21 · evidence: `Pane` enum lists `about` last (SettingsView.swift:5); grep finds Info.plist reads only in AboutInfo.swift:19-24, used by showAbout() and the pane; lead's own `-snapshotSettings … -settingsPane about -snapshotAppearance light|dark` captures reviewed on Opus, all labels and links legible; defaults byte-identical, system appearance unchanged; `./test.sh` and `./build.sh` pass on main · commit ddf3232 (merge 532241e)
+- Released: v1.3.0
 
 ### B-007 Add a local regression test runner  `P2`
 - Added: 2026-12-21 · source: Dayshade B-009 and v1.7.0 `test.sh`, session 261220-tall-pearl
@@ -97,6 +101,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-21 · by: 261220-tall-pearl
 - Done: 2026-12-21 · evidence: fresh clone `./test.sh` 7 passed exit 0; flipped pending assertion gives 1 failed exit 1; tests use `TranscriptScanner(root:)` temp dir, no home/defaults/vault refs in Tests/; `./build.sh` ok, `--scan` runs; README Tests section, AGENTS.md pointer · commit c1a543f (merge f12b6da)
 - Changelog: none, internal
+- Released: v1.3.0
 
 ### B-002 Add a Christmas theme  `P2`
 - Added: 2026-12-19 · source: Steff
