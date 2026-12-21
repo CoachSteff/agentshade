@@ -22,10 +22,11 @@ struct OverlayRoot: View {
     private var sky: Sky? { state.settings.vaultStars ? vault.sky : nil }
 
     var body: some View {
+        let keys = state.settings.shortcut.display()
         let input = SceneInput(sessions: monitor.sessions, settings: state.settings, busySince: monitor.busySince,
                                lastFinished: monitor.lastFinished, shownAt: state.shownAt, sky: sky,
                                selection: selection, hover: hover,
-                               hint: explore ? "Click anything to explore  ·  Esc or ⌃⌥⌘A to return" : "Move the mouse, click or press Esc to return")
+                               hint: explore ? "Click anything to explore  ·  Esc\(keys.isEmpty ? "" : " or " + keys) to return" : "Move the mouse, click or press Esc to return")
         ZStack(alignment: .topTrailing) {
             SceneView(input: input, memory: memory)
                 .contentShape(Rectangle())

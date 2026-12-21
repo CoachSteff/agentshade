@@ -90,7 +90,7 @@ To start it with your Mac, open Settings › General and turn on **Open at login
 
 The brain in the menu bar fills in while agents work. Its menu lists the sessions at work, says when something is keeping the overlay away, and has:
 
-- **Show Overlay Now**, also **⌃⌥⌘A** from anywhere. The shortcut follows your keyboard layout: on AZERTY it is the key labelled A.
+- **Show Overlay Now**, also **⌃⌥⌘A** from anywhere, or the keys you chose (see *Shortcut* below). The default follows your keyboard layout: on AZERTY it is the key labelled A.
 - **Show When I Step Away**
 - **Pause for 1 Hour**
 - **Demo Agents**: a handful of made-up sessions to show it off
@@ -98,7 +98,7 @@ The brain in the menu bar fills in while agents work. Its menu lists the session
 
 If you use a menu bar manager such as Ice, Bartender or Thaw, the icon may start in its hidden section; drag it out once and it stays. Opening Agentshade again from Applications always brings up Settings.
 
-On the overlay, hover and click to explore. **Esc**, the **Return to work** button or **⌃⌥⌘A** takes you back.
+On the overlay, hover and click to explore. **Esc**, the **Return to work** button or the shortcut takes you back.
 
 ### Settings
 
@@ -108,6 +108,7 @@ The live preview at the top shows every change as you make it, with your real ag
 - *When it appears*: after you have been away for a while (2 minutes by default), and optionally as soon as an agent starts. *Only for work that runs at least* keeps a quick question from bringing it up. *Once I dismiss it, stay away until the agents finish* is there for when you want to watch.
 - *When the agents finish*: keep showing, marked done with the time, or fade out.
 - *Screens and coming back*: every display or only the main one; explore with mouse and keyboard, or return at the first touch.
+- *Shortcut*: the keys that show and hide the overlay from any app, **⌃⌥⌘A** by default. Click the field and press the keys you want, with at least one of ⌘, ⌃ or ⌥; the new shortcut works at once and the menu shows it. Esc cancels, Delete or the clear button removes it, and then only the menu opens the overlay. When another app already holds those keys, or macOS keeps them for itself (⌘Q, ⌘Tab, ⌘Space, ⌃Space, the screenshot keys ⌘⇧3, 4 and 5 and the like), Settings says so and the previous shortcut stays.
 
 **Quiet Times**
 - Never appear by itself while you are on a call (microphone or camera in use), while an app plays video or presents (apps keeping the display awake, apart from agent apps and background tools), during calendar meetings (asks for calendar access once), or between set hours. *Right now* says what is keeping it away.
@@ -165,7 +166,7 @@ build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600
 |---|---|
 | `--scan` | Prints the sessions it sees right now |
 | `--quiet` | Says whether anything would keep the overlay away right now |
-| `--hotkey` | Prints which physical key the shortcut uses on this keyboard |
+| `--hotkey` | Prints which physical key types A on this keyboard, the key the default shortcut uses |
 | `--render out.png` | Draws one frame with sample agents; add `--live` for real ones, `--size WxH`, `--theme space\|lore\|forest\|grid\|ocean\|aurora\|christmas`, `--text readable\|braille\|runes\|ogham`, `--font "Family"`, `--vault /path` |
 | `--explore out.png --select harness:codex` | Draws the overlay with something selected and its panel open (`session:…`, `harness:…`, `model:claude`, `core`, `group:0`) |
 | `--icon out.png` | Draws the app icon at 1024 px |
@@ -173,6 +174,7 @@ build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600
 | `-snapshotAppearance dark` | With `-snapshotSettings`, draws that picture in dark (or `light`) for this run only; the system appearance and saved settings are left alone |
 | `-snapshotScale 2` | With `-snapshotSettings`, a Retina picture at twice the pixel size, also from a non-Retina screen |
 | `-simulatedLatestVersion 9.9.9` | Answers the update check with this release instead of asking GitHub: no network, nothing stored. With `-snapshotSettings` it is the only way an update notice appears in the picture |
+| `-simulatedShortcutClash YES` | With `-snapshotSettings`, shows the warning for ⌃⌥⌘K taken by another app, as if you had just pressed it; nothing is registered |
 | `-showOverlay YES` | Starts with the overlay up |
 
 To check all fourteen Settings pictures, look at each one beside a `screencapture -l` of the same window: the sidebar drawn with the pane selected, labels and controls readable. Settings opens on your screen for a few seconds per picture, and your saved settings stay as they were:

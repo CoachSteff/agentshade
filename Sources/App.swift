@@ -20,7 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var overlays: [(id: UInt32, window: NSWindow)] = []
     private var statusItem: NSStatusItem!
     private var settingsWindow: NSWindow?
-    private var hotKey: HotKey?
+    private var shortcuts: ShortcutController?
     private var poll: Timer?
     private var wasBusy = false
     private var previousApp: NSRunningApplication?
@@ -44,6 +44,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             }
             // Only a simulated answer (`-simulatedLatestVersion`) shows a notice here: a snapshot never asks GitHub.
             if UserDefaults.standard.string(forKey: "simulatedLatestVersion") != nil { updates.checkNow() }
+            // `-simulatedShortcutClash YES` shows the warning for ⌃⌥⌘K taken by another app; nothing is registered.
+            if UserDefaults.standard.bool(forKey: "simulatedShortcutClash") {
+                state.shortcutWarning = SimulatedClash.warning(keeping: state.settings.shortcut)
+            }
             openSettings()
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
                 // `-snapshotScale 2` saves a Retina picture, twice the pixel size.
@@ -57,6 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
 
         buildMenu()
+        startShortcut()
         applySettings()
         state.onSettingsChange = { [weak self] in self?.applySettings() }
         monitor.onChange = { [weak self] in self?.agentsChanged() }
@@ -93,6 +98,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return false
     }
 
+    // MARK: The shortcut
+
+    private func startShortcut() {
+        let controller = ShortcutController(registrar: HotKey { [weak self] in Task { @MainActor in self?.toggleOverlay() } })
+        shortcuts = controller
+        state.shortcutWarning = controller.start(state.settings.shortcut)
+        state.requestShortcut = { [weak self] new in self?.changeShortcut(to: new) }
+        state.recordingShortcut = { [weak self] recording in
+            if recording { self?.shortcuts?.suspend() } else { self?.shortcuts?.resume() }
+        }
+    }
+
+    /// A new shortcut works at once and is saved; one macOS refuses leaves the previous one working and a warning in Settings.
+    private func changeShortcut(to new: Shortcut) {
+        guard let shortcuts else { return }
+        state.shortcutWarning = shortcuts.change(to: new)
+        if state.shortcutWarning == nil { state.settings.shortcut = new }
+    }
+
     private func checkForUpdatesIfDue() { updates.checkIfDue(automatic: state.settings.checkForUpdates) }
 
     private func applySettings() {
@@ -102,11 +126,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         monitor.silence = state.settings.silence
         monitor.enabled = Set(Harness.allCases).subtracting(state.settings.disabledHarnesses)
         vault.path = state.settings.vaultPath ?? VaultMonitor.defaultPath
-        if state.settings.hotKey, hotKey == nil {
-            hotKey = HotKey { [weak self] in Task { @MainActor in self?.toggleOverlay() } }
-        } else if !state.settings.hotKey {
-            hotKey = nil
-        }
         updateIcon()
     }
 
@@ -430,8 +449,9 @@ extension AppDelegate: NSMenuDelegate {
                 .withSymbolConfiguration(.init(paletteColors: [NSColor(s.model.color)]).applying(.init(pointSize: 7, weight: .regular)))
         }
         menu.addItem(.separator())
-        let show = item("Show Overlay Now", #selector(showOverlayNow), key: "a")
-        show.keyEquivalentModifierMask = [.control, .option, .command]
+        let active = shortcuts?.active ?? .none
+        let show = item("Show Overlay Now", #selector(showOverlayNow), key: active.menuKey())
+        show.keyEquivalentModifierMask = active.modifierFlags
         _ = item("Show When I Step Away", #selector(toggleIdle), on: state.settings.showWhenIdle)
         if let until = state.pausedUntil, until > Date() {
             _ = item("Paused until \(until.formatted(date: .omitted, time: .shortened)) · Resume", #selector(resume))
