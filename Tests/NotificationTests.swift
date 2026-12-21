@@ -32,6 +32,20 @@ func notificationTests() {
     let quiet = q.finished([run("Q", worked: 120, ended: false)], stillWorking: false, mayAnnounce: true, notify: .all, minWork: 0)
     check(quiet.first?.title == "Q went quiet" && quiet.first?.body.contains("may be waiting for you") == true, "quiet is not 'done'")
 
+    // Grouped: a mix of ended and quiet runs does not claim all are done.
+    var mx = NotificationBatcher()
+    _ = mx.finished([a], stillWorking: true, mayAnnounce: true, notify: .all, minWork: 0)
+    let mixed = mx.finished([run("Q", worked: 120, ended: false)], stillWorking: false, mayAnnounce: true, notify: .all, minWork: 0)
+    check(mixed.count == 1 && mixed[0].title == "1 done, 1 went quiet" && !mixed[0].title.contains("All")
+          && mixed[0].body.contains("may be waiting for you"), "mixed grouped alert is not 'all done'")
+
+    // Grouped: all quiet runs are worded as quiet, never done.
+    var aq = NotificationBatcher()
+    _ = aq.finished([run("Q1", worked: 120, ended: false)], stillWorking: true, mayAnnounce: true, notify: .all, minWork: 0)
+    let allQuiet = aq.finished([run("Q2", worked: 90, ended: false)], stillWorking: false, mayAnnounce: true, notify: .all, minWork: 0)
+    check(allQuiet.count == 1 && allQuiet[0].title == "2 agents went quiet" && !allQuiet[0].title.contains("done")
+          && !allQuiet[0].body.contains("finished"), "all-quiet grouped alert is not 'done'")
+
     // Off, or away condition failing at delivery: no alert, and nothing leaks into the next period.
     var o = NotificationBatcher()
     check(o.finished([a], stillWorking: false, mayAnnounce: true, notify: .off, minWork: 0).isEmpty, "off gives no alert")

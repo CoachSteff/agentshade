@@ -34,7 +34,12 @@ struct NotificationBatcher {
             let d = list[0]
             return [Notice(title: d.ended ? "\(d.title) is done" : "\(d.title) went quiet", body: Self.line(d))]
         }
-        return [Notice(title: "All \(list.count) agents are done", body: list.prefix(4).map(Self.line).joined(separator: "\n"))]
+        let ended = list.filter(\.ended).count
+        let quiet = list.count - ended
+        let title = quiet == 0 ? "All \(list.count) agents are done"
+            : ended == 0 ? "\(quiet) agents went quiet"
+            : "\(ended) done, \(quiet) went quiet"
+        return [Notice(title: title, body: list.prefix(4).map(Self.line).joined(separator: "\n"))]
     }
 
     static func line(_ d: AgentSession) -> String {

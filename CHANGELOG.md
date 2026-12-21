@@ -6,6 +6,10 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+### Fixed
+
+- A grouped "once all are done" alert says how many runs went quiet instead of calling them done (B-005).
+
 ## [1.2.0] - 2026-12-19
 
 ### Added
