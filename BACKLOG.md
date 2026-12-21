@@ -1,7 +1,7 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 7
+next_id: 14
 last_groomed: 2026-12-15
 ---
 
@@ -16,8 +16,8 @@ last_groomed: 2026-12-15
 
 ### B-004 Keep the overlay state consistent when no display is available  `P2`
 - Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl
-- Done when: a test with no attached display covers both display modes without crashing or marking the overlay shown; starting work during display sleep opens no overlay; after wake a manual open and dismiss work normally.
-- Notes: code review of `Sources/App.swift`: the agent-start trigger bypasses the display-sleep check; the main-display fallback indexes an empty list if no screen exists.
+- Done when: no attached display in either display mode leaves the overlay hidden without a crash; starting work during display sleep opens no overlay; after wake a manual open and dismiss work normally. While showing, connecting, disconnecting or rearranging displays leaves one window per intended display, no retired windows, and Esc still dismisses the overlay.
+- Notes: `Sources/App.swift` has a sleep check only in the idle path, an unchecked main-display fallback, and no display-change reconciliation. See Dayshade B-008 (commit `ee3da2a`) for lifecycle tests; AgentShade need not copy Dayshade's wallpaper observers.
 - Promoted: 2026-12-20 · by: 261220-tall-pearl
 
 ### B-005 Flush grouped notifications when the last agent stops  `P2`
@@ -26,15 +26,53 @@ last_groomed: 2026-12-15
 - Notes: code review of `Sources/App.swift` and `Sources/Agents.swift`: an empty eligible-finish list returns before the idle flush, so earlier completions can be omitted or carried into a later batch.
 - Promoted: 2026-12-20 · by: 261220-tall-pearl
 
-### B-006 Reject invalid render sizes without crashing  `P3`
-- Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl
-- Done when: `--render` accepts a valid `WxH` and produces a PNG of those dimensions; missing, malformed, non-positive, non-finite and out-of-range size arguments produce a concise stderr message and a normal nonzero exit without writing an image.
-- Notes: the fresh build trapped with exit 133 on `--render invalid.png --size 1280`; `Sources/main.swift` indexes parsed dimensions without checking their count.
+### B-007 Add a local regression test runner  `P2`
+- Added: 2026-12-21 · source: Dayshade B-009 and v1.7.0 `test.sh`, session 261220-tall-pearl
+- Done when: `./test.sh` runs on a clean checkout with no dependencies beyond the documented macOS build tools; synthetic transcript fixtures verify a pending tool, an ended turn and Craft/Claude SDK deduplication without reading live transcripts, user defaults or a notes vault. A failing assertion makes the script exit nonzero; README explains how to run it.
+- Promoted: 2026-12-21 · by: 261220-tall-pearl
+
+### B-008 Add a branded About pane to Settings  `P2`
+- Added: 2026-12-21 · source: Dayshade B-010, session 261220-tall-pearl
+- Done when: Settings › About is last and shares the same bundle-derived version, build, icon, attribution, GPL licence and clickable source/CoachSteff links as the menu's About entry; the About pane is readable in light and dark. Keep AgentShade's branding and licence, not Dayshade's licence text.
+- Promoted: 2026-12-21 · by: 261220-tall-pearl
+
+### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
+- Added: 2026-12-21 · source: Dayshade B-007, session 261220-tall-pearl
+- Done when: without a mouse, a user can select a session, harness or model, read its details and return to work; VoiceOver exposes named targets, selection and status. Verify with demo agents and confirm Esc still dismisses and ordinary typing does not reach the underlying app.
+- Notes: `Sources/Explore.swift` selects Canvas targets by hover/click; `Sources/App.swift` currently swallows unmodified key presses in Explore.
+- Promoted: 2026-12-21 · by: 261220-tall-pearl
+
+### B-006 Report render command errors without crashing or launching the app  `P3`
+- Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl; refined 2026-12-21 from Dayshade B-006
+- Done when: a valid `--render out.png --size 640x400` writes a 640 × 400 PNG; a missing output path or missing, malformed, non-positive, non-finite or out-of-range `--size` value exits 2 with stderr; a failed write exits 1 with the destination and reason. Error cases produce no image, do not crash or open a window, and are covered by regression tests.
+- Notes: the fresh build trapped with exit 133 on `--render invalid.png --size 1280`. `Sources/main.swift` indexes dimensions unchecked, falls through to normal launch if the output path is absent, and force-tries the write. Dayshade commit `c01231b` separates argument validation from rendering.
 - Promoted: 2026-12-20 · by: 261220-tall-pearl
+
+### B-010 Make Settings snapshots reliable in light and dark  `P3`
+- Added: 2026-12-21 · source: Dayshade B-011, B-012 and B-013, session 261220-tall-pearl
+- Done when: the same Settings pane and sidebar can be captured in both appearances without changing system appearance or leaving preference changes; snapshots use demo data and show legible labels, selection and controls when compared with app-window-only captures. Document the repeatable check without capturing the full desktop.
+- Promoted: 2026-12-21 · by: 261220-tall-pearl
+
+### B-011 Draft a one-page AgentShade site using demo data  `P3`
+- Added: 2026-12-21 · source: Dayshade B-013, B-017, B-019, B-021 and B-023, session 261220-tall-pearl
+- Done when: a local static preview shows what AgentShade does, supported Macs, privacy, install instructions and the designed-by-coachsteff signature; hero and Explore images use demo agents and a made-up vault; layout and contrast are checked at 390 px and desktop widths in light and dark. Use source install until B-012 ships a verified download; do not deploy as part of this item.
+- Promoted: 2026-12-21 · by: 261220-tall-pearl
 
 ## Open
 
 ## Blocked
+### B-012 Offer a signed and notarised Mac download  `P2`
+- Added: 2026-12-21 · source: Dayshade B-014, B-018, B-019 and B-022, session 261220-tall-pearl
+- Done when: an explicit release build makes a Developer ID-signed, notarised and stapled DMG with an Applications link, while the ordinary local build still works without release credentials. A quarantined copy passes Gatekeeper and opens on a clean Apple-silicon macOS 15 install; demo overlay, Esc, menu bar and Settings work. The approved GitHub release serves a stable DMG URL and the README leads with that verified download while retaining source instructions.
+- Waiting on: Steff, may AgentShade use the CS Workx Developer ID and Apple notarisation to publish a downloadable GitHub release?
+- Checked: 2026-12-21
+
+### B-013 Decide whether to offer an update notice  `P3`
+- Added: 2026-12-21 · source: Dayshade B-020, session 261220-tall-pearl
+- Done when: the privacy decision is recorded. If approved, a user-initiated check sends only a request for the latest AgentShade release, reports a newer version and opens its release page without downloading or installing anything; simulated responses test the comparison and failure states, and README describes the request. Automatic checks remain off unless separately approved.
+- Waiting on: Steff, should AgentShade stay entirely offline or offer an opt-in GitHub update check?
+- Notes: Dayshade checks daily by default; AgentShade's README explicitly promises no network code, so that default should not carry over.
+- Checked: 2026-12-21
 
 ## Done
 ### B-002 Add a Christmas theme  `P2`
