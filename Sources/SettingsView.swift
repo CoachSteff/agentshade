@@ -91,12 +91,14 @@ struct SettingsView: View {
                     }
                     .padding(24)
                     .frame(maxWidth: 640)
+                    Color.clear.frame(height: 1).id("end")
                     .frame(maxWidth: .infinity)
                 }
                 // Testing aid: `-settingsScrollTo shortcut` scrolls a card into view, for pictures of the lower half of a pane.
+                // Any card title in lower case works (`feel`, `night sky`), and `end` scrolls to the bottom of the pane.
                 .onAppear {
                     if let card = UserDefaults.standard.string(forKey: "settingsScrollTo") {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { scroller.scrollTo(card, anchor: .center) }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { scroller.scrollTo(card, anchor: card == "end" ? .bottom : .center) }
                     }
                 }
                 }
@@ -129,30 +131,104 @@ struct Card<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(.background.secondary, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.separator.opacity(0.6)))
+        .id(title?.lowercased() ?? "")
     }
 }
 
-struct SliderRow: View {
+/// One setting: its label on the left, its control on the right, so every control in a card ends on the same
+/// trailing edge, and an optional footnote under both. The control's own label is hidden but stays for VoiceOver.
+struct SettingRow<Label: View, Control: View, Note: View>: View {
+    @ViewBuilder var label: Label
+    @ViewBuilder var control: Control
+    @ViewBuilder var note: Note
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Footnote.spacing) {
+            HStack(alignment: .center, spacing: 16) {
+                label
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                control
+                    .labelsHidden()
+                    .fixedSize()
+            }
+            note
+        }
+    }
+}
+
+extension SettingRow where Label == Text, Note == Footnote? {
+    init(_ title: String, footnote: String? = nil, @ViewBuilder control: () -> Control) {
+        self.init(label: { Text(title) }, control: control, note: { footnote.map { Footnote($0) } })
+    }
+}
+
+extension SettingRow where Label == Text {
+    init(_ title: String, @ViewBuilder control: () -> Control, @ViewBuilder note: () -> Note) {
+        self.init(label: { Text(title) }, control: control, note: note)
+    }
+}
+
+/// The usual row: a switch on the right.
+struct ToggleRow: View {
+    let title: String
+    @Binding var isOn: Bool
+    var footnote: String? = nil
+
+    init(_ title: String, isOn: Binding<Bool>, footnote: String? = nil) {
+        self.title = title
+        _isOn = isOn
+        self.footnote = footnote
+    }
+
+    var body: some View {
+        SettingRow(title, footnote: footnote) { Toggle(title, isOn: $isOn) }
+    }
+}
+
+/// Explanatory text under a row: left-aligned, secondary, the same gap under every row.
+struct Footnote: View {
+    static let spacing: CGFloat = 4
+    let text: String
+    var color: Color? = nil
+
+    init(_ text: String, color: Color? = nil) {
+        self.text = text
+        self.color = color
+    }
+
+    var body: some View {
+        Text(text)
+            .font(.callout)
+            .foregroundStyle(color.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.secondary))
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A slider row: label and value on the left, the slider on the right with its two ends named under it.
+struct SliderRow<Note: View>: View {
     let title: String
     @Binding var value: Double
     let range: ClosedRange<Double>
     var low = "", high = ""
     /// How the value reads; a percentage by default (1.0 = 100%).
     var format: (Double) -> String = { "\(Int(($0 * 100).rounded()))%" }
+    @ViewBuilder var note: Note
 
     @State private var editing = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
+        SettingRow {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(title)
-                Spacer()
                 Text(format(value))
                     .font(.callout.weight(.medium)).monospacedDigit()
                     .foregroundStyle(editing ? Color.shade : .secondary)
+                    .fixedSize()
             }
-            HStack(spacing: 10) {
-                Text(low).font(.caption).foregroundStyle(.secondary).frame(width: 52, alignment: .trailing)
+        } control: {
+            VStack(spacing: 1) {
                 Slider(value: $value, in: range) { editing = $0 }
                     .overlay(alignment: .topLeading) {
                         // A bubble that rides above the knob while dragging.
@@ -171,9 +247,25 @@ struct SliderRow: View {
                         }
                         .allowsHitTesting(false)
                     }
-                Text(high).font(.caption).foregroundStyle(.secondary).frame(width: 52, alignment: .leading)
+                HStack {
+                    Text(low)
+                    Spacer()
+                    Text(high)
+                }
+                .font(.caption).foregroundStyle(.secondary)
             }
+            .frame(width: 240)
+        } note: {
+            note
         }
+    }
+}
+
+extension SliderRow where Note == Footnote? {
+    init(title: String, value: Binding<Double>, range: ClosedRange<Double>, low: String = "", high: String = "",
+         format: @escaping (Double) -> String = { "\(Int(($0 * 100).rounded()))%" }, footnote: String? = nil) {
+        self.init(title: title, value: value, range: range, low: low, high: high, format: format,
+                  note: { footnote.map { Footnote($0) } })
     }
 }
 
@@ -242,67 +334,67 @@ struct OverlayPane: View {
 
     var body: some View {
         Card(title: "When it appears", caption: "Agentshade covers every screen while your agents work, so nothing gets clicked or typed by accident and passers-by see the brain, not your work.") {
-            Toggle("When I step away while agents work", isOn: $state.settings.showWhenIdle)
+            ToggleRow("When I step away while agents work", isOn: $state.settings.showWhenIdle)
             SliderRow(title: "Step away after", value: $state.settings.awayDelay, range: 15...600, low: "15 s", high: "10 min", format: seconds)
                 .disabled(!state.settings.showWhenIdle)
-            Toggle("As soon as an agent starts", isOn: $state.settings.showWhenAgentStarts)
+            ToggleRow("As soon as an agent starts", isOn: $state.settings.showWhenAgentStarts)
             SliderRow(title: "Only for work that runs at least", value: $state.settings.minWork, range: 0...600,
-                      low: "Any", high: "10 min", format: { $0 < 1 ? "Any length" : seconds($0) })
-            Text("A quick question to an agent then never brings the overlay up; a long build or research run does.")
-                .font(.callout).foregroundStyle(.secondary)
-            Toggle("Once I dismiss it, stay away until the agents finish", isOn: $state.settings.quietAfterDismiss)
-            Text("Pause it for an hour from the menu bar when you want to watch your agents work.")
-                .font(.callout).foregroundStyle(.secondary)
+                      low: "Any", high: "10 min", format: { $0 < 1 ? "Any length" : seconds($0) },
+                      footnote: "A quick question to an agent then never brings the overlay up; a long build or research run does.")
+            ToggleRow("Once I dismiss it, stay away until the agents finish", isOn: $state.settings.quietAfterDismiss,
+                      footnote: "Pause it for an hour from the menu bar when you want to watch your agents work.")
         }
 
         Card(title: "Shortcut", caption: "Works from any app, and takes you back from the overlay too.") {
-            HStack {
-                Text("Show or hide the overlay")
-                Spacer()
-                ShortcutField(shortcut: state.settings.shortcut, onChange: setShortcut,
-                              onRecording: { state.recordingShortcut?($0) })
-                    .frame(width: 150, height: 24)
-                Button { setShortcut(.none) } label: { Image(systemName: "xmark.circle.fill") }
-                    .buttonStyle(.borderless).foregroundStyle(.secondary)
-                    .help("Clear the shortcut")
-                    .disabled(state.settings.shortcut.isNone)
-            }
-            if let warning = state.shortcutWarning {
-                Label(warning, systemImage: "exclamationmark.triangle.fill")
-                    .font(.callout).foregroundStyle(.orange)
-            } else {
-                Text(state.settings.shortcut.isNone
-                     ? "No shortcut: use Show Overlay Now in the menu bar. Click the field and press keys to choose one."
-                     : "Click the field and press new keys, with ⌘, ⌃ or ⌥. Esc cancels, Delete clears it. "
-                       + Shortcut.clashHint)
-                    .font(.callout).foregroundStyle(.secondary)
+            SettingRow("Show or hide the overlay") {
+                HStack(spacing: 6) {
+                    ShortcutField(shortcut: state.settings.shortcut, onChange: setShortcut,
+                                  onRecording: { state.recordingShortcut?($0) })
+                        .frame(width: 150, height: 24)
+                    Button { setShortcut(.none) } label: { Image(systemName: "xmark.circle.fill") }
+                        .buttonStyle(.borderless).foregroundStyle(.secondary)
+                        .help("Clear the shortcut")
+                        .disabled(state.settings.shortcut.isNone)
+                }
+            } note: {
+                if let warning = state.shortcutWarning {
+                    Label(warning, systemImage: "exclamationmark.triangle.fill")
+                        .font(.callout).foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Footnote(state.settings.shortcut.isNone
+                             ? "No shortcut: use Show Overlay Now in the menu bar. Click the field and press keys to choose one."
+                             : "Click the field and press new keys, with ⌘, ⌃ or ⌥. Esc cancels, Delete clears it. "
+                               + Shortcut.clashHint)
+                }
             }
         }
         .id("shortcut")
 
         Card(title: "When the agents finish") {
-            Picker("When the agents finish", selection: $state.settings.whenDone) {
-                ForEach(WhenDone.allCases) { Text($0.label).tag($0) }
+            SettingRow("The overlay", footnote: state.settings.whenDone == .keep
+                       ? "The brain calms down and the overlay says when the work finished, so you see it when you come back."
+                       : "The overlay fades out a few seconds after the last agent finishes, unless you opened it yourself.") {
+                Picker("When the agents finish", selection: $state.settings.whenDone) {
+                    ForEach(WhenDone.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            Text(state.settings.whenDone == .keep
-                 ? "The brain calms down and the overlay says when the work finished, so you see it when you come back."
-                 : "The overlay fades out a few seconds after the last agent finishes, unless you opened it yourself.")
-                .font(.callout).foregroundStyle(.secondary)
         }
 
         Card(title: "Screens and coming back") {
-            Toggle("Cover every display", isOn: $state.settings.everyDisplay)
-            Picker("When I touch the mouse or keyboard", selection: $state.settings.interaction) {
-                ForEach(Interaction.allCases) { Text($0.label).tag($0) }
+            ToggleRow("Cover every display", isOn: $state.settings.everyDisplay)
+            SettingRow("When I touch the mouse or keyboard", footnote: state.settings.interaction == .explore
+                       ? "Hover and click sessions, harnesses, models, the core or a constellation to see what they are, copy details and jump to the app. \(returnKeys) takes you back. Other key presses go nowhere, so your agents never get stray input."
+                       : "Moving the mouse, clicking, scrolling or any key brings you straight back. Key presses on the overlay go nowhere.") {
+                Picker("When I touch the mouse or keyboard", selection: $state.settings.interaction) {
+                    ForEach(Interaction.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
             }
-            .pickerStyle(.segmented)
-            Text(state.settings.interaction == .explore
-                 ? "Hover and click sessions, harnesses, models, the core or a constellation to see what they are, copy details and jump to the app. \(returnKeys) takes you back. Other key presses go nowhere, so your agents never get stray input."
-                 : "Moving the mouse, clicking, scrolling or any key brings you straight back. Key presses on the overlay go nowhere.")
-                .font(.callout).foregroundStyle(.secondary)
-            Button("Preview Full Screen", systemImage: "play.fill", action: preview)
+            SettingRow("See it on the whole screen") {
+                Button("Preview Full Screen", systemImage: "play.fill", action: preview)
+            }
         }
     }
 }
@@ -333,32 +425,45 @@ struct QuietPane: View {
         }
 
         Card(title: "Never appear by itself", caption: "During these moments the overlay stays away on its own. The shortcut and the menu still show it when you ask.") {
-            Toggle("While I'm on a call (microphone or camera in use)", isOn: $state.settings.quietCalls)
-            Toggle("While an app plays video or presents", isOn: $state.settings.quietDisplayAwake)
-            Text("Counts apps that keep the display awake, like video players, call apps and Keynote. Agent apps and background tools are ignored.")
-                .font(.callout).foregroundStyle(.secondary)
-            Toggle("During calendar meetings", isOn: Binding(get: { state.settings.quietMeetings }, set: { on in
-                state.settings.quietMeetings = on
-                if on && !quiet.calendarAccess { quiet.requestCalendar { calendarOK = $0 } }
-            }))
-            if state.settings.quietMeetings && !calendarOK {
-                HStack {
-                    Text("Agentshade needs access to your calendars. Nothing leaves your Mac.").font(.callout).foregroundStyle(.orange)
-                    Button("Allow…") { quiet.requestCalendar { calendarOK = $0 } }
-                    Button("Open Privacy Settings") {
-                        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars")!)
-                    }
+            ToggleRow("While I'm on a call (microphone or camera in use)", isOn: $state.settings.quietCalls)
+            ToggleRow("While an app plays video or presents", isOn: $state.settings.quietDisplayAwake,
+                      footnote: "Counts apps that keep the display awake, like video players, call apps and Keynote. Agent apps and background tools are ignored.")
+            SettingRow("During calendar meetings") {
+                Toggle("During calendar meetings", isOn: Binding(get: { state.settings.quietMeetings }, set: { on in
+                    state.settings.quietMeetings = on
+                    if on && !quiet.calendarAccess { quiet.requestCalendar { calendarOK = $0 } }
+                }))
+            } note: {
+                if state.settings.quietMeetings && calendarOK {
+                    Footnote("Events marked Free and all-day events don't count.")
                 }
-            } else if state.settings.quietMeetings {
-                Text("Events marked Free and all-day events don't count.").font(.callout).foregroundStyle(.secondary)
+            }
+            if state.settings.quietMeetings && !calendarOK {
+                SettingRow {
+                    Footnote("Agentshade needs access to your calendars. Nothing leaves your Mac.", color: .orange)
+                } control: {
+                    HStack {
+                        Button("Allow…") { quiet.requestCalendar { calendarOK = $0 } }
+                        Button("Open Privacy Settings") {
+                            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars")!)
+                        }
+                    }
+                } note: {
+                    EmptyView()
+                }
             }
         }
 
         Card(title: "Quiet hours") {
-            Toggle("Never appear by itself between", isOn: $state.settings.quietHours)
-            HStack {
-                DatePicker("From", selection: timeBinding(\.quietFrom), displayedComponents: .hourAndMinute)
-                DatePicker("to", selection: timeBinding(\.quietTo), displayedComponents: .hourAndMinute)
+            ToggleRow("Never appear by itself between", isOn: $state.settings.quietHours)
+            SettingRow("From") {
+                HStack {
+                    DatePicker("From", selection: timeBinding(\.quietFrom), displayedComponents: .hourAndMinute)
+                    Text("to").foregroundStyle(.secondary)
+                    DatePicker("to", selection: timeBinding(\.quietTo), displayedComponents: .hourAndMinute)
+                        // The stepper draws 2 pt past the picker's frame; this keeps it on the card's trailing edge.
+                        .padding(.trailing, 2)
+                }
             }
             .disabled(!state.settings.quietHours)
         }
@@ -381,24 +486,24 @@ struct NotifyPane: View {
 
     var body: some View {
         Card(title: "When agents finish", caption: "A macOS notification, so you know when to come back.") {
-            Picker("Notify", selection: Binding(get: { state.settings.notify }, set: { mode in
-                state.settings.notify = mode
-                if mode != .off { askNotifications() }
-            })) {
-                ForEach(NotifyMode.allCases) { Text($0.label).tag($0) }
+            SettingRow("Notify", footnote: state.settings.notify == .each
+                       ? "One notification per session as it stops. An agent that ends its turn is done; one that falls silent may be waiting for your answer."
+                       : state.settings.notify == .all ? "One notification once the last agent stops, listing what finished." : "No notifications.") {
+                Picker("Notify", selection: Binding(get: { state.settings.notify }, set: { mode in
+                    state.settings.notify = mode
+                    if mode != .off { askNotifications() }
+                })) {
+                    ForEach(NotifyMode.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            Text(state.settings.notify == .each
-                 ? "One notification per session as it stops. An agent that ends its turn is done; one that falls silent may be waiting for your answer."
-                 : state.settings.notify == .all ? "One notification once the last agent stops, listing what finished." : "No notifications.")
-                .font(.callout).foregroundStyle(.secondary)
-            Toggle("Play a chime", isOn: $state.settings.chime)
-            Toggle("Only when I'm away from the Mac", isOn: $state.settings.notifyOnlyAway)
-            Text("Runs shorter than 15 seconds, or shorter than the minimum set under Overlay, are never announced.")
-                .font(.callout).foregroundStyle(.secondary)
-            Button("Notification Settings…") {
-                NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")!)
+            ToggleRow("Play a chime", isOn: $state.settings.chime)
+            ToggleRow("Only when I'm away from the Mac", isOn: $state.settings.notifyOnlyAway,
+                      footnote: "Runs shorter than 15 seconds, or shorter than the minimum set under Overlay, are never announced.")
+            SettingRow("Banners, sounds and Focus in macOS") {
+                Button("Notification Settings…") {
+                    NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")!)
+                }
             }
         }
     }
@@ -422,41 +527,48 @@ struct LookPane: View {
         }
 
         Card(title: "Night sky", caption: "Every note in your vault becomes a star. Each folder is a constellation joined by the links between its notes; the biggest folder, like a log, becomes a Milky Way from oldest to newest. Notes written in the last quarter hour flare up. Only folder names are shown, never note titles.") {
-            Picker("Stars", selection: $state.settings.vaultStars) {
-                Label("Notes from a vault", systemImage: "sparkles").tag(true)
-                Label("Decorative", systemImage: "star").tag(false)
+            SettingRow("Stars") {
+                Picker("Stars", selection: $state.settings.vaultStars) {
+                    Label("Notes from a vault", systemImage: "sparkles").tag(true)
+                    Label("Decorative", systemImage: "star").tag(false)
+                }
+                .pickerStyle(.segmented)
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
             if state.settings.vaultStars {
-                HStack(spacing: 12) {
-                    Image(systemName: "books.vertical.fill").font(.title2).foregroundStyle(Color.shade)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(vault.sky?.name ?? "No vault chosen").font(.body.weight(.medium))
-                        Text(vault.sky.map { "\($0.total.formatted()) notes · \($0.groups.count) constellations · \($0.lines.count) links" }
-                             ?? "Choose a folder of Markdown notes, such as an Obsidian vault.")
-                            .font(.caption).foregroundStyle(.secondary)
+                SettingRow {
+                    HStack(spacing: 12) {
+                        Image(systemName: "books.vertical.fill").font(.title2).foregroundStyle(Color.shade)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(vault.sky?.name ?? "No vault chosen").font(.body.weight(.medium))
+                            Text(vault.sky.map { "\($0.total.formatted()) notes · \($0.groups.count) constellations · \($0.lines.count) links" }
+                                 ?? "Choose a folder of Markdown notes, such as an Obsidian vault.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
                     }
-                    Spacer()
-                    Button("Choose…", action: chooseVault)
-                    if state.settings.vaultPath != nil {
-                        Button("Use LeftBrain") { state.settings.vaultPath = nil }.disabled(VaultMonitor.defaultPath == nil)
+                } control: {
+                    HStack {
+                        Button("Choose…", action: chooseVault)
+                        if state.settings.vaultPath != nil {
+                            Button("Use LeftBrain") { state.settings.vaultPath = nil }.disabled(VaultMonitor.defaultPath == nil)
+                        }
                     }
+                } note: {
+                    EmptyView()
                 }
             }
         }
 
         Card(title: "Backdrop") {
-            Picker("Backdrop", selection: $state.settings.backdrop) {
-                Label("Deep space", systemImage: "moon.stars.fill").tag(Backdrop.space)
-                Label("Frosted glass", systemImage: "square.on.square.squareshape.controlhandles").tag(Backdrop.frosted)
+            SettingRow("Behind the map") {
+                Picker("Backdrop", selection: $state.settings.backdrop) {
+                    Label("Deep space", systemImage: "moon.stars.fill").tag(Backdrop.space)
+                    Label("Frosted glass", systemImage: "square.on.square.squareshape.controlhandles").tag(Backdrop.frosted)
+                }
+                .pickerStyle(.segmented)
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
             if state.settings.backdrop == .frosted {
-                SliderRow(title: "Darkness", value: $state.settings.veil, range: 0.3...1, low: "Glassy", high: "Dark")
-                Text("Frosted glass blurs your windows behind the scene. Shapes stay faintly visible; use Deep space to hide them completely.")
-                    .font(.callout).foregroundStyle(.secondary)
+                SliderRow(title: "Darkness", value: $state.settings.veil, range: 0.3...1, low: "Glassy", high: "Dark",
+                          footnote: "Frosted glass blurs your windows behind the scene. Shapes stay faintly visible; use Deep space to hide them completely.")
             }
         }
 
@@ -468,18 +580,18 @@ struct LookPane: View {
         }
 
         Card(title: "Details") {
-            Toggle("Names on the rings", isOn: $state.settings.showLabels)
-            Toggle("What each session is doing", isOn: $state.settings.showActivity)
+            ToggleRow("Names on the rings", isOn: $state.settings.showLabels)
+            ToggleRow("What each session is doing", isOn: $state.settings.showActivity)
                 .disabled(!state.settings.showLabels)
-            Toggle("Clock and date", isOn: $state.settings.showClock)
-            Toggle("Legend explaining the shapes", isOn: $state.settings.showLegend)
+            ToggleRow("Clock and date", isOn: $state.settings.showClock)
+            ToggleRow("Legend explaining the shapes", isOn: $state.settings.showLegend)
             TextStyleCard(state: state)
-            Picker("Frame rate", selection: $state.settings.frameRate) {
-                ForEach(FrameRate.allCases) { Text($0.label).tag($0) }
+            SettingRow("Frame rate", footnote: "The overlay only draws while it is on screen, and stops when the display sleeps.") {
+                Picker("Frame rate", selection: $state.settings.frameRate) {
+                    ForEach(FrameRate.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
             }
-            .pickerStyle(.segmented)
-            Text("The overlay only draws while it is on screen, and stops when the display sleeps.")
-                .font(.callout).foregroundStyle(.secondary)
         }
     }
 }
@@ -520,25 +632,27 @@ struct TextStyleCard: View {
     @State private var families = NSFontManager.shared.availableFontFamilies
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Picker("Text", selection: $state.settings.textStyle) {
-                ForEach(TextStyle.allCases) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            if state.settings.textStyle == .font {
-                HStack {
-                    Picker("Font", selection: $state.settings.scriptFont) {
-                        Text("Choose a font").tag("")
-                        ForEach(families, id: \.self) { Text($0).tag($0) }
-                    }
-                    Button("Font Book", systemImage: "textformat") {
-                        NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Font Book.app"))
-                    }
-                    Button("Refresh", systemImage: "arrow.clockwise") { families = NSFontManager.shared.availableFontFamilies }
-                        .labelStyle(.iconOnly)
+        VStack(alignment: .leading, spacing: 12) {
+            SettingRow("Text") {
+                Picker("Text", selection: $state.settings.textStyle) {
+                    ForEach(TextStyle.allCases) { Text($0.label).tag($0) }
                 }
-                Text("Install a fictional script in Font Book, then pick it here: Aurebesh (Star Wars), Tengwar Annatar (Elvish), Cirth Erebor (Dwarvish runes), pIqaD (Klingon), or a sci-fi face like Orbitron or Audiowide. Fonts that map their glyphs onto ordinary letters work best.")
-                    .font(.callout).foregroundStyle(.secondary)
+                .pickerStyle(.segmented)
+            }
+            if state.settings.textStyle == .font {
+                SettingRow("Font", footnote: "Install a fictional script in Font Book, then pick it here: Aurebesh (Star Wars), Tengwar Annatar (Elvish), Cirth Erebor (Dwarvish runes), pIqaD (Klingon), or a sci-fi face like Orbitron or Audiowide. Fonts that map their glyphs onto ordinary letters work best.") {
+                    HStack {
+                        Picker("Font", selection: $state.settings.scriptFont) {
+                            Text("Choose a font").tag("")
+                            ForEach(families, id: \.self) { Text($0).tag($0) }
+                        }
+                        Button("Font Book", systemImage: "textformat") {
+                            NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Font Book.app"))
+                        }
+                        Button("Refresh", systemImage: "arrow.clockwise") { families = NSFontManager.shared.availableFontFamilies }
+                            .labelStyle(.iconOnly)
+                    }
+                }
             }
             // A sample in the chosen style, the way the overlay will write it.
             let style = state.settings.textStyle
@@ -551,8 +665,8 @@ struct TextStyleCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 12).padding(.vertical, 10)
                 .background(Color(hex: "0A0D18"), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            Text("Anything but Readable hides project, harness and model names from anyone glancing at your screen. The clock, legend and the way back stay readable.")
-                .font(.callout).foregroundStyle(.secondary)
+            Footnote("Anything but Readable hides project, harness and model names from anyone glancing at your screen. The clock, legend and the way back stay readable.")
+                .padding(.top, -12 + Footnote.spacing)
         }
     }
 }
@@ -579,21 +693,27 @@ struct AgentsPane: View {
         Card(title: "Harnesses", caption: "Agentshade reads the transcripts each harness writes while it works. A transcript that is still growing, and whose turn has not ended, means an agent at work.") {
             ForEach(Harness.allCases) { h in
                 let count = monitor.sessions.filter { $0.harness == h && $0.working }.count
-                HStack(spacing: 12) {
-                    Image(systemName: h.symbol)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 28, height: 28)
-                        .background((count > 0 ? Color.shade : Color.gray.opacity(0.6)).gradient, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(h.name)
-                        Text(h.source).font(.caption).foregroundStyle(.secondary).monospaced()
+                SettingRow {
+                    HStack(spacing: 12) {
+                        Image(systemName: h.symbol)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 28, height: 28)
+                            .background((count > 0 ? Color.shade : Color.gray.opacity(0.6)).gradient, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(h.name)
+                            Text(h.source).font(.caption).foregroundStyle(.secondary).monospaced()
+                        }
                     }
-                    Spacer()
-                    if count > 0 {
-                        Text("\(count) working").font(.callout.weight(.medium)).foregroundStyle(Color.shade)
+                } control: {
+                    HStack(spacing: 12) {
+                        if count > 0 {
+                            Text("\(count) working").font(.callout.weight(.medium)).foregroundStyle(Color.shade)
+                        }
+                        Toggle(h.name, isOn: enabled(h))
                     }
-                    Toggle("", isOn: enabled(h)).labelsHidden()
+                } note: {
+                    EmptyView()
                 }
                 .padding(.vertical, 2)
             }
@@ -625,12 +745,10 @@ struct AgentsPane: View {
 
         Card(title: "Detection") {
             SliderRow(title: "A quiet agent still counts as working for", value: $state.settings.silence, range: 30...300,
-                      low: "30 s", high: "5 min", format: seconds)
-            Text("Long builds or tests can keep an agent silent mid-turn. Agents that end their turn count as done at once.")
-                .font(.callout).foregroundStyle(.secondary)
-            Toggle("Sample agents", isOn: $state.settings.demo)
-            Text("Adds a handful of made-up sessions, handy to show the overlay off.")
-                .font(.callout).foregroundStyle(.secondary)
+                      low: "30 s", high: "5 min", format: seconds,
+                      footnote: "Long builds or tests can keep an agent silent mid-turn. Agents that end their turn count as done at once.")
+            ToggleRow("Sample agents", isOn: $state.settings.demo,
+                      footnote: "Adds a handful of made-up sessions, handy to show the overlay off.")
         }
     }
 
@@ -652,27 +770,27 @@ struct GeneralPane: View {
 
     var body: some View {
         Card(title: "Startup and menu bar") {
-            Toggle("Open at login", isOn: Binding(get: { loginEnabled }, set: setLogin))
-            if let loginError { Text(loginError).font(.callout).foregroundStyle(.red) }
-            Toggle("Show icon in the menu bar", isOn: $state.settings.showMenuIcon)
-            if !state.settings.showMenuIcon {
-                Text("To get back here, open Agentshade again from your Applications folder.")
-                    .font(.callout).foregroundStyle(.secondary)
+            SettingRow("Open at login") {
+                Toggle("Open at login", isOn: Binding(get: { loginEnabled }, set: setLogin))
+            } note: {
+                if let loginError { Footnote(loginError, color: .red) }
             }
+            ToggleRow("Show icon in the menu bar", isOn: $state.settings.showMenuIcon,
+                      footnote: state.settings.showMenuIcon ? nil : "To get back here, open Agentshade again from your Applications folder.")
         }
 
         Card(title: "Updates") {
-            Toggle("Check for updates automatically", isOn: $state.settings.checkForUpdates)
-            Text("Off unless you turn it on. Once a day, Agentshade asks GitHub for the number of the latest release and tells you when a newer one is out. It sends nothing else and installs nothing. Check for Updates… in the menu works either way.")
-                .font(.callout).foregroundStyle(.secondary)
+            ToggleRow("Check for updates automatically", isOn: $state.settings.checkForUpdates,
+                      footnote: "Off unless you turn it on. Once a day, Agentshade asks GitHub for the number of the latest release and tells you when a newer one is out. It sends nothing else and installs nothing. Check for Updates… in the menu works either way.")
         }
 
         Card {
-            HStack {
-                Text("\(AboutInfo.current.name) \(AboutInfo.current.version)")
-                    .foregroundStyle(.secondary)
-                Spacer()
+            SettingRow {
+                Text("\(AboutInfo.current.name) \(AboutInfo.current.version)").foregroundStyle(.secondary)
+            } control: {
                 Button("Reset All Settings…", role: .destructive) { confirmReset = true }
+            } note: {
+                EmptyView()
             }
         }
         .confirmationDialog("Reset every setting to the defaults?", isPresented: $confirmReset) {
@@ -708,10 +826,12 @@ struct AboutPane: View {
 
         if let release = updates.available, let title = updates.menuTitle {
             Card {
-                HStack {
+                SettingRow {
                     Label(title, systemImage: "arrow.down.circle")
-                    Spacer()
+                } control: {
                     Button("View Release") { NSWorkspace.shared.open(release.url) }
+                } note: {
+                    EmptyView()
                 }
             }
         }
@@ -732,9 +852,7 @@ struct AboutPane: View {
 
         Card(title: "Links") {
             ForEach([AboutInfo.designer, AboutInfo.source], id: \.url) { link in
-                HStack {
-                    Text(link == AboutInfo.designer ? "Website" : link.title)
-                    Spacer()
+                SettingRow(link == AboutInfo.designer ? "Website" : link.title) {
                     Link(link.display, destination: link.url)
                 }
             }
