@@ -127,11 +127,22 @@ h1 { font-size: clamp(2.8rem, 8vw, 4.5rem); margin: 0; letter-spacing: -0.035em;
   background: #000;
 }
 
-/* ---------- Hero story ----------
-   A 16 second loop drawn over hero.jpg by layering four frames the app rendered itself
-   (--render --agents … --done …, sample agents, a made-up vault) under CSS-drawn decoration.
-   hero.js adds .play once the frames are decoded (never with reduced motion) and .paused
-   while the hero is off-screen or the tab is hidden. Only opacity and transform animate.
+/* ---------- The shade running ----------
+   shade.js draws the map turning on the canvas over hero.jpg and adds .on once its layers are
+   decoded; hero.jpg is the app's render of the canvas's first frame, so the fade shows no seam.
+   With reduced motion the canvas never shows and only hero.jpg remains. */
+.screen.live canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s ease; }
+.screen.live.on canvas { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .screen.live canvas { display: none; }
+}
+
+/* ---------- Story ----------
+   A 16 second loop in "From first agent to last", drawn over hero-3.webp by layering four
+   frames the app rendered itself (--render --agents … --done …, sample agents, a made-up vault)
+   under CSS-drawn decoration. story.js adds .play once the frames are decoded and the section is
+   in view (never with reduced motion) and .paused while it is off-screen or the tab is hidden.
+   Only opacity and transform animate.
 
    Timeline (percent of 16 s):
     0      Desktop: three app windows, all idle. Same state as 100 %, so the loop has no seam.
@@ -147,6 +158,7 @@ h1 { font-size: clamp(2.8rem, 8vw, 4.5rem); margin: 0; letter-spacing: -0.035em;
    94-98   Captions go and the done checks fade back to idle: the 0 % state. */
 
 .screen { position: relative; container-type: inline-size; }
+.story-screen { border-radius: var(--radius); }
 
 .story { display: none; position: absolute; inset: 0; overflow: hidden; }
 .screen.play .story { display: block; animation: story-in 1.2s ease both; }

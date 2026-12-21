@@ -68,34 +68,11 @@
     </div>
 
     <div class="wrap">
-      <figure class="screen">
+      <figure class="screen live">
         <img src="img/hero.jpg" width="2400" height="1500"
              alt="Agentshade in the Deep Space theme: a bright star cluster in the middle, rings of models, harnesses such as Claude Code, Codex and Craft Agents, and sessions on the outside, joined by glowing paths. Folders of a notes vault shine as constellations at the edges.">
-        <!-- The hero story (hero.js, style.css "Hero story"): drawn over the still, decorative, never shown with reduced motion. -->
-        <div class="story" aria-hidden="true">
-          <div class="desk">
-            <div class="menubar"></div>
-            <div class="win term w1"><div class="bar"><i></i><i></i><i></i><b>Claude Code</b><span class="dot c-claude"></span></div><p></p><p></p><p></p></div>
-            <div class="win term w2"><div class="bar"><i></i><i></i><i></i><b>Codex</b><span class="dot c-chatgpt"></span></div><p></p><p></p><p></p></div>
-            <div class="win app w3"><div class="bar"><i></i><i></i><i></i><b>Craft Agents</b><span class="dot c-local"></span></div><p></p><p></p><p></p></div>
-          </div>
-          <div class="shade">
-            <img data-src="img/hero-1.webp" width="2000" height="1250" alt="">
-            <img data-src="img/hero-2.webp" width="2000" height="1250" alt="" class="f2">
-            <img data-src="img/hero-3.webp" width="2000" height="1250" alt="" class="f3">
-            <img data-src="img/hero-4.webp" width="2000" height="1250" alt="" class="f4">
-            <span class="ping p1 c-claude at1"></span>
-            <span class="ping p1 c-claude at2"></span>
-            <span class="ping p1 c-claude at3"></span>
-            <span class="ping p2 c-chatgpt at4"></span>
-            <span class="ping p2 c-chatgpt at5"></span>
-            <span class="ping p2 c-chatgpt at6"></span>
-            <span class="ping p3 c-local at7"></span>
-            <span class="ping p3 c-local at8"></span>
-            <span class="ping p3 c-local at9"></span>
-          </div>
-          <p class="caption"><span>Claude Code starts working</span><span>Codex joins: its harness, model and session light up</span><span>Craft Agents joins, on a local model</span><span>All three finish and are marked done</span><span>The shade fades back to your desktop</span></p>
-        </div>
+        <!-- The shade running (shade.js): the map redrawn each frame over layers the app rendered; decorative, never shown with reduced motion. -->
+        <canvas width="2400" height="1500" aria-hidden="true"></canvas>
       </figure>
     </div>
   </header>
@@ -174,6 +151,40 @@
           <p>It never appears by itself during a call, while a video plays or a presentation runs, during calendar meetings or in quiet hours. A notification tells you when your agents finish.</p>
         </li>
       </ul>
+    </section>
+
+    <section class="wrap" aria-labelledby="story-title">
+      <h2 id="story-title">From first agent to last</h2>
+      <p class="section-lead">Claude Code starts, Codex joins, then Craft Agents on a local model. The shade comes up with the first, lights up each new harness, model and session, marks them done and fades back to your desktop.</p>
+      <figure class="screen story-screen">
+        <img src="img/hero-3.webp" width="2000" height="1250" loading="lazy"
+             alt="Agentshade with three agents at work: agentshade in Claude Code, invoice-service in Codex and Draft newsletter in Craft Agents on a local model, each joined by light through its harness and model to the star cluster in the middle.">
+        <!-- The story (story.js, style.css "Story"): drawn over the still, decorative, never shown with reduced motion. -->
+        <div class="story" aria-hidden="true">
+          <div class="desk">
+            <div class="menubar"></div>
+            <div class="win term w1"><div class="bar"><i></i><i></i><i></i><b>Claude Code</b><span class="dot c-claude"></span></div><p></p><p></p><p></p></div>
+            <div class="win term w2"><div class="bar"><i></i><i></i><i></i><b>Codex</b><span class="dot c-chatgpt"></span></div><p></p><p></p><p></p></div>
+            <div class="win app w3"><div class="bar"><i></i><i></i><i></i><b>Craft Agents</b><span class="dot c-local"></span></div><p></p><p></p><p></p></div>
+          </div>
+          <div class="shade">
+            <img data-src="img/hero-1.webp" width="2000" height="1250" alt="">
+            <img data-src="img/hero-2.webp" width="2000" height="1250" alt="" class="f2">
+            <img data-src="img/hero-3.webp" width="2000" height="1250" alt="" class="f3">
+            <img data-src="img/hero-4.webp" width="2000" height="1250" alt="" class="f4">
+            <span class="ping p1 c-claude at1"></span>
+            <span class="ping p1 c-claude at2"></span>
+            <span class="ping p1 c-claude at3"></span>
+            <span class="ping p2 c-chatgpt at4"></span>
+            <span class="ping p2 c-chatgpt at5"></span>
+            <span class="ping p2 c-chatgpt at6"></span>
+            <span class="ping p3 c-local at7"></span>
+            <span class="ping p3 c-local at8"></span>
+            <span class="ping p3 c-local at9"></span>
+          </div>
+          <p class="caption"><span>Claude Code starts working</span><span>Codex joins: its harness, model and session light up</span><span>Craft Agents joins, on a local model</span><span>All three finish and are marked done</span><span>The shade fades back to your desktop</span></p>
+        </div>
+      </figure>
     </section>
 
     <section class="wrap" aria-labelledby="explore-title">
@@ -282,8 +293,16 @@
     </a>
   </footer>
 
-  <!-- The hero story's player; it fetches nothing but the four frames beside hero.jpg. -->
-  <script src="hero.js" defer></script>
+  <!-- The story's player and the live top picture; they fetch nothing but their own frames and layers in img/.
+       shade.js is fetched only once the page has loaded, so it never competes with what the page needs first. -->
+  <script src="story.js" defer></script>
+  <script>
+    window.addEventListener('load', function () {
+      var script = document.createElement('script');
+      script.src = 'shade.js';
+      document.body.appendChild(script);
+    });
+  </script>
   <!-- The Copy buttons next to the install commands. -->
   <script>
     document.querySelectorAll('.copy').forEach(function (button) {

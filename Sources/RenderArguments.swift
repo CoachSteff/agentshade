@@ -13,6 +13,12 @@ struct RenderRequest: Equatable {
     /// `--agents`: the titles of the sample agents to draw (all of them when nil); `--done`: those of them shown as finished.
     var agents: [String]? = nil
     var done: [String] = []
+    /// `--time`: the scene clock, in seconds since 1 January 2001 (now when nil); `--phase`: the map's rotation in degrees
+    /// (40, the settled still, when nil); `--layer`: only part of the scene. Together they let the website's live picture be
+    /// checked against the app at the same moment.
+    var time: Double? = nil
+    var phase: Double? = nil
+    var layer = SceneLayer.all
 }
 
 /// Why a `--render` / `--explore` command line was refused. Each case is a usage error (exit 2).
@@ -23,6 +29,8 @@ enum RenderArgumentError: Error, Equatable {
     case invalidTarget(String)
     case unknownAgent(String)
     case sampleWithLive
+    case invalidNumber(String, String)
+    case invalidLayer(String)
 
     var message: String {
         switch self {
@@ -34,6 +42,10 @@ enum RenderArgumentError: Error, Equatable {
             return "--focus must be core, session:ID, harness:NAME, model:NAME or group:N, got '\(raw)'"
         case .unknownAgent(let name):
             return "--agents and --done take sample agent titles separated by commas, such as \(AgentMonitor.demoSessions().map(\.title).joined(separator: ",")); got '\(name)'"
+        case .invalidNumber(let flag, let raw):
+            return "\(flag) needs a number, got '\(raw)'"
+        case .invalidLayer(let raw):
+            return "--layer must be base, twinkle0, twinkle1, twinkle2, twinkle3 or icons, got '\(raw)'"
         case .sampleWithLive:
             return "--agents and --done pick sample agents, so they cannot be used with --live"
         case .invalidSize(let raw):
@@ -78,6 +90,17 @@ func parseRenderArguments(_ args: [String]) -> Result<RenderRequest, RenderArgum
         guard let v = value(f), !v.hasPrefix("-") else { return .failure(.missingValue(f)) }
         let names = v.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         if f == "--agents" { request.agents = names } else { request.done = names }
+    }
+    for f in ["--time", "--phase"] where args.contains(f) {
+        // A negative number is a value here, not a flag.
+        guard let v = value(f) else { return .failure(.missingValue(f)) }
+        guard let n = Double(v), n.isFinite else { return .failure(v.hasPrefix("--") ? .missingValue(f) : .invalidNumber(f, v)) }
+        if f == "--time" { request.time = n } else { request.phase = n }
+    }
+    if args.contains("--layer") {
+        guard let v = value("--layer"), !v.hasPrefix("-") else { return .failure(.missingValue("--layer")) }
+        guard let layer = SceneLayer(argument: v) else { return .failure(.invalidLayer(v)) }
+        request.layer = layer
     }
     if args.contains("--live") && (request.agents != nil || !request.done.isEmpty) { return .failure(.sampleWithLive) }
     if case .failure(let e) = pickSampleSessions(AgentMonitor.demoSessions(), agents: request.agents, done: request.done) { return .failure(e) }

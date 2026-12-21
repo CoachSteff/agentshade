@@ -40,4 +40,22 @@ func renderArgumentsTests() {
     check(picked.map(\.working) == [true, false, true] && picked[1].activity == nil, "render args: done agents are finished")
     check(((try? pickSampleSessions(all, agents: nil, done: []).get()) ?? []) == all, "render args: no --agents draws every sample agent")
     check(RenderArgumentError.unknownAgent("x").message.contains("invoice-service"), "render args: unknown agent lists the sample titles")
+
+    // --time, --phase and --layer draw the website's live-picture layers and the frames it is checked against.
+    var timed = RenderRequest(mode: .render, path: "o.png", width: 2560, height: 1600)
+    timed.time = 819_560_000; timed.phase = -12.5; timed.layer = .twinkle(2)
+    check(parse(["--render", "o.png", "--time", "819560000", "--phase", "-12.5", "--layer", "twinkle2"]) == .success(timed), "render args: time, phase and layer")
+    let plain: RenderRequest? = try? parse(["--render", "o.png"])?.get()
+    check(plain != nil && plain?.time == nil && plain?.phase == nil && plain?.layer == .all, "render args: no time, phase or layer by default")
+    fails(["--render", "o.png", "--time"], .missingValue("--time"), "time without value")
+    fails(["--render", "o.png", "--phase", "--layer", "base"], .missingValue("--phase"), "phase with flag as value")
+    fails(["--render", "o.png", "--phase", "fast"], .invalidNumber("--phase", "fast"), "phase not a number")
+    fails(["--render", "o.png", "--time", "inf"], .invalidNumber("--time", "inf"), "time not finite")
+    fails(["--render", "o.png", "--layer"], .missingValue("--layer"), "layer without value")
+    for bad in ["twinkle4", "twinkle", "stars", "BASE"] { fails(["--render", "o.png", "--layer", bad], .invalidLayer(bad), "layer \(bad)") }
+    check(["base", "twinkle0", "twinkle3", "icons"].map { SceneLayer(argument: $0) } == [.base, .twinkle(0), .twinkle(3), .icons], "render args: layer names")
+    check(SceneLayer.twinkle(1).onBlack && !SceneLayer.base.onBlack && !SceneLayer.all.onBlack, "render args: only twinkle layers sit on black")
+    // Light pulses start at the same spot in every run; the website (shade.js) uses the same sum of code points.
+    check(pathSeed("demo-claudeCode-agentshade") == pathSeed("demo-claudeCode-agentshade"), "path seed: stable")
+    check(pathSeed("ab") == Double((97 + 98) % 97) && pathSeed("") == 0, "path seed: sum of code points modulo 97")
 }
