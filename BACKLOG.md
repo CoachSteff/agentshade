@@ -6,6 +6,11 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
+## Ready
+## Open
+## Blocked
+
+## Done
 ### B-017 Handle a shortcut that another app already holds  `P3`
 - Added: 2026-12-21 · source: sprint 261221-lean-spring, B-016 review
 - Done when:
@@ -17,14 +22,10 @@ last_groomed: 2026-12-15
   6. If the website names the clash warning, `website/` is updated in the same branch; not deployed (no release grant this round).
 - Notes: today the warning text is at `Sources/Shortcut.swift:99` and `:217`, the system list at `:180`, the test registrar in `Sources/Snapshot.swift:147`; ARCHITECTURE.md:44 already states the limitation.
 - Promoted: 2026-12-21 · by: 261221-lean-spring · scope: coordinator 261221-silver-surge (Steff, 19:54)
-- Started: 2026-12-21
-- Sprint: 261221-lean-spring · worker: 261221-ruby-fjord · attempt: 1 · model: claude-opus-5-5 · branch b-017
+- Done: 2026-12-21 · evidence (lead, on b-017 a501201 and merged main): 1. docs/shortcut-clash.md: plain RegisterEventHotKey returns 0 in both processes and both get every press; with kEventHotKeyExclusive a second exclusive registration gets -9878; CopySymbolicHotKeys, NSEvent monitors and listen-only taps cannot tell without permission or a press; decision: detect the exclusive case, be honest about the rest. 2. exclusive try then plain registration (never keeps keys exclusively); warning 'Another app already uses' only for an exclusive holder, own refusal reads 'macOS did not accept' (Shortcut.swift:103-104, :224-225); hint in Settings, README and ARCHITECTURE; worker verified the launch path live against an exclusive helper. 3. ShortcutTests cover both texts and the hint; ./test.sh 272/0, ./build.sh on merged main. 4. Overlay pane light/dark with hint and with warning reviewed by the lead on Opus. 5. live runs under lock with ⌃⌥⌘K/L; Steff's settings.v1 identical to the pre-test export (lead's plistlib compare). 6. website does not name the warning, no change · commit 7374a63
+- Notes: the recorder never receives keys another process holds, so the warning is reachable live only at launch; covered by unit tests.
+- Released: v1.6.1
 
-## Ready
-## Open
-## Blocked
-
-## Done
 ### B-014 Offer an install and update through Homebrew  `P2`
 - Added: 2026-12-21 · source: Steff, session 261221-azure-heath
 - Done when:

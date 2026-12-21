@@ -6,6 +6,12 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-21
+
+### Fixed
+
+- The shortcut warning only says another app uses the keys when macOS reports it; otherwise it says macOS did not accept them, and Settings › Overlay explains that most other apps' shortcuts cannot be seen, so choose other keys if the overlay does not respond (B-017).
+
 ## [1.6.0] - 2026-12-21
 
 ### Added
@@ -105,7 +111,8 @@ The first release.
 - Settings window with a live preview: Overlay, Quiet Times, Notifications, Look, Agents and General.
 - Released under the GNU GPL v3 or later.
 
-[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/CoachSteff/agentshade/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/CoachSteff/agentshade/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/CoachSteff/agentshade/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/CoachSteff/agentshade/compare/v1.4.0...v1.5.0
