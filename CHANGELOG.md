@@ -14,6 +14,7 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 - Codex and Antigravity agents waiting on a long tool run (a build, tests) now stay at work for the full 15 minutes instead of dropping out after 10 (B-003).
 - The overlay no longer crashes or opens with no display or while displays sleep, and it follows displays that are connected, removed or rearranged while it shows (B-004).
+- With grouped notifications, one alert now arrives when the last agent stops and lists every run of that stretch, even if the last run was too short to announce; runs that went quiet are no longer called done (B-005).
 
 ## [1.2.0] - 2026-12-19
 
