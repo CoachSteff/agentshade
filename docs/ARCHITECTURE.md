@@ -16,6 +16,8 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 | `Settings.swift` | `ShadeSettings` (saved), `ShadeState` (live), text styles, colour helpers |
 | `SettingsView.swift` | The Settings window: Overlay, Quiet Times, Notifications, Look, Agents, General, About |
 | `AboutInfo.swift` | `AboutInfo`: name, version, build and copyright from the bundle's Info.plist, plus licence and links, shared by the menu's About panel and the About pane |
+| `Display.swift` | `OverlayPlan`: which displays get an overlay window and which windows retire, from plain display IDs (no display, sleep, displays changing) |
+| `Notifications.swift` | `NotificationBatcher`: what to announce when agents stop, per session or once when all are done |
 
 ## Knowing when agents work
 

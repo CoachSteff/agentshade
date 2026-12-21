@@ -6,17 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-005 Flush grouped notifications when the last agent stops  `P2`
-- Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl
-- Done when (sharpened 2026-12-21, sprint 261221-spry-sand):
-  1. The grouping decision lives in a testable type outside the views; `./test.sh` covers: A is eligible and finishes while B works, then B stops too soon to announce, giving exactly one grouped alert that names A, delivered once all real agents stop; the next busy period starts with an empty batch; a quiet timeout is not worded as a completed turn; notifications off, or the away-only condition failing at delivery, gives no alert.
-  2. `./test.sh` and `./build.sh` pass.
-- Notes: code review of `Sources/App.swift` and `Sources/Agents.swift`: an empty eligible-finish list returns before the idle flush, so earlier completions can be omitted or carried into a later batch.
-- Promoted: 2026-12-20 · by: 261220-tall-pearl
-- Started: 2026-12-21
-- Sprint: 261221-spry-sand · worker: 261221-onyx-owl · attempt: 2 · model: claude-opus-5-5
-- Notes: 2026-12-21 attempt 1 (261221-warm-cedar, Sonnet, 8028ca5) failed one criterion: grouped titles of 2+ runs say "All N agents are done" even when some went quiet.
-
 ## Ready
 ### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
 - Added: 2026-12-21 · source: Dayshade B-007, session 261220-tall-pearl
@@ -57,6 +46,16 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-005 Flush grouped notifications when the last agent stops  `P2`
+- Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl
+- Done when (sharpened 2026-12-21, sprint 261221-spry-sand):
+  1. The grouping decision lives in a testable type outside the views; `./test.sh` covers: A is eligible and finishes while B works, then B stops too soon to announce, giving exactly one grouped alert that names A, delivered once all real agents stop; the next busy period starts with an empty batch; a quiet timeout is not worded as a completed turn; notifications off, or the away-only condition failing at delivery, gives no alert.
+  2. `./test.sh` and `./build.sh` pass.
+- Notes: code review of `Sources/App.swift` and `Sources/Agents.swift`: an empty eligible-finish list returns before the idle flush, so earlier completions can be omitted or carried into a later batch.
+- Promoted: 2026-12-20 · by: 261220-tall-pearl
+- Notes: 2026-12-21 attempt 1 (261221-warm-cedar, Sonnet, 8028ca5) failed one criterion: grouped titles of 2+ runs say "All N agents are done" even when some went quiet.
+- Done: 2026-12-21 · evidence: NotificationTests in `./test.sh` cover A eligible + B too short giving one grouped alert naming A once all stop, empty next batch, quiet runs never called done (single, mixed "1 done, 1 went quiet", all-quiet), off and away-at-delivery give none, per-session mode unchanged; 57/57 on main, `./build.sh` ok · commits 8028ca5, 24b4328 (merge 3705647)
+
 ### B-004 Keep the overlay state consistent when no display is available  `P2`
 - Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl
 - Done when (sharpened 2026-12-21, sprint 261221-spry-sand):
