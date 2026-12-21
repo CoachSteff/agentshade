@@ -22,6 +22,7 @@ MainActor.assumeIsolated { updateCheckTests() }
 renderArgumentsTests()
 MainActor.assumeIsolated { settingsNavigationTests() }
 MainActor.assumeIsolated { exploreFocusTests() }
+shortcutTests()
 
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)

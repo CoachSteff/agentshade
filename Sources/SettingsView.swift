@@ -77,7 +77,7 @@ struct SettingsView: View {
                         .padding(.horizontal, 24).padding(.vertical, 16)
                     Divider()
                 }
-                ScrollView {
+                ScrollViewReader { scroller in ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         switch pane {
                         case .overlay: OverlayPane(state: state, preview: preview)
@@ -92,6 +92,13 @@ struct SettingsView: View {
                     .padding(24)
                     .frame(maxWidth: 640)
                     .frame(maxWidth: .infinity)
+                }
+                // Testing aid: `-settingsScrollTo shortcut` scrolls a card into view, for pictures of the lower half of a pane.
+                .onAppear {
+                    if let card = UserDefaults.standard.string(forKey: "settingsScrollTo") {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { scroller.scrollTo(card, anchor: .center) }
+                    }
+                }
                 }
             }
             .navigationTitle(pane.title)
@@ -223,6 +230,16 @@ struct OverlayPane: View {
     @Bindable var state: ShadeState
     var preview: () -> Void
 
+    /// The app saves it only once macOS accepts it; without the app (a snapshot) it is simply stored.
+    private func setShortcut(_ new: Shortcut) {
+        if let request = state.requestShortcut { request(new) } else { state.settings.shortcut = new }
+    }
+
+    private var returnKeys: String {
+        let keys = state.settings.shortcut.display()
+        return keys.isEmpty ? "Esc or the Return button" : "Esc, the Return button or \(keys)"
+    }
+
     var body: some View {
         Card(title: "When it appears", caption: "Agentshade covers every screen while your agents work, so nothing gets clicked or typed by accident and passers-by see the brain, not your work.") {
             Toggle("When I step away while agents work", isOn: $state.settings.showWhenIdle)
@@ -236,8 +253,31 @@ struct OverlayPane: View {
             Toggle("Once I dismiss it, stay away until the agents finish", isOn: $state.settings.quietAfterDismiss)
             Text("Pause it for an hour from the menu bar when you want to watch your agents work.")
                 .font(.callout).foregroundStyle(.secondary)
-            Toggle("Shortcut ⌃⌥⌘A shows or hides it", isOn: $state.settings.hotKey)
         }
+
+        Card(title: "Shortcut", caption: "Works from any app, and takes you back from the overlay too.") {
+            HStack {
+                Text("Show or hide the overlay")
+                Spacer()
+                ShortcutField(shortcut: state.settings.shortcut, onChange: setShortcut,
+                              onRecording: { state.recordingShortcut?($0) })
+                    .frame(width: 150, height: 24)
+                Button { setShortcut(.none) } label: { Image(systemName: "xmark.circle.fill") }
+                    .buttonStyle(.borderless).foregroundStyle(.secondary)
+                    .help("Clear the shortcut")
+                    .disabled(state.settings.shortcut.isNone)
+            }
+            if let warning = state.shortcutWarning {
+                Label(warning, systemImage: "exclamationmark.triangle.fill")
+                    .font(.callout).foregroundStyle(.orange)
+            } else {
+                Text(state.settings.shortcut.isNone
+                     ? "No shortcut: use Show Overlay Now in the menu bar. Click the field and press keys to choose one."
+                     : "Click the field and press new keys, with ⌘, ⌃ or ⌥. Esc cancels, Delete clears it.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+        }
+        .id("shortcut")
 
         Card(title: "When the agents finish") {
             Picker("When the agents finish", selection: $state.settings.whenDone) {
@@ -258,7 +298,7 @@ struct OverlayPane: View {
             }
             .pickerStyle(.segmented)
             Text(state.settings.interaction == .explore
-                 ? "Hover and click sessions, harnesses, models, the core or a constellation to see what they are, copy details and jump to the app. Esc, the Return button or ⌃⌥⌘A takes you back. Other key presses go nowhere, so your agents never get stray input."
+                 ? "Hover and click sessions, harnesses, models, the core or a constellation to see what they are, copy details and jump to the app. \(returnKeys) takes you back. Other key presses go nowhere, so your agents never get stray input."
                  : "Moving the mouse, clicking, scrolling or any key brings you straight back. Key presses on the overlay go nowhere.")
                 .font(.callout).foregroundStyle(.secondary)
             Button("Preview Full Screen", systemImage: "play.fill", action: preview)

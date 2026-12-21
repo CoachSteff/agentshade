@@ -12,7 +12,9 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 | `Theme.swift` | The seven themes: colours, background layer, particle motion, path style, typeface |
 | `Explore.swift` | `OverlayRoot` (hover, click, Return button) and `DetailPanel` |
 | `Quiet.swift` | `QuietDetector`: calls, video and presentations, calendar meetings, quiet hours |
-| `HotKey.swift` | The ⌃⌥⌘A shortcut through Carbon, mapped to the current keyboard layout |
+| `HotKey.swift` | Registers the shortcut through Carbon |
+| `Shortcut.swift` | The shortcut model (keys, display string, reserved keys), the keyboard layout and `ShortcutController`, which swaps shortcuts and keeps the old one when macOS refuses |
+| `ShortcutField.swift` | The recorder in Settings › Overlay |
 | `Settings.swift` | `ShadeSettings` (saved), `ShadeState` (live), text styles, colour helpers |
 | `SettingsView.swift` | The Settings window: Overlay, Quiet Times, Notifications, Look, Agents, General, About |
 | `SettingsNavigation.swift` | `SettingsNavigation`: the pane Settings shows, which `openSettings(on:)` switches before bringing the window to the front |
@@ -39,7 +41,7 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 - **Shows by itself** when agents have worked at least the minimum time, you have been away long enough, nothing is paused, and `QuietDetector` finds no reason for quiet. *As soon as an agent starts* follows the same rules.
 - **Quiet**: the microphone through CoreAudio (`DeviceIsRunningSomewhere`), the camera through CoreMediaIO, video and presentations through power assertions (`IOPMCopyAssertionsByProcess`) held by apps with a Dock icon, calendar events through EventKit. Agent apps and background tools such as `caffeinate` are ignored, because agents often keep the display awake themselves.
 - **Windows.** One borderless `OverlayWindow` per display at screen-saver level, fading in over 0.9 s. A local event monitor handles input: Esc always returns; in Explore mode other keys are swallowed (⌘ shortcuts pass, so copying works) and the mouse reaches the scene; otherwise any input returns.
-- **The shortcut** is registered with `RegisterEventHotKey`, which needs no Accessibility permission. `HotKey.keyCode(for:)` finds the physical key that types A in the current layout with `UCKeyTranslate`, so it works on AZERTY too.
+- **The shortcut** is registered with `RegisterEventHotKey`, which needs no Accessibility permission. It is saved as a key code and Carbon modifiers (`settings.shortcut`; no modifiers means none). The default uses the physical key that types A in the current layout, found with `UCKeyTranslate`, so it works on AZERTY too. `ShortcutController` talks to a `HotKeyRegistrar`: a new shortcut is saved only after it registers; a reserved one (a fixed list plus the shortcuts turned on in System Settings, from `CopySymbolicHotKeys`) is never tried, and a refused one puts the previous one back and leaves a warning in `ShadeState.shortcutWarning`. Tests use a registrar that refuses. Carbon refuses only keys already registered in the same process, so a clash with another app cannot be detected.
 
 ## The scene
 

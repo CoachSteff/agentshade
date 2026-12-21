@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 
 /// Testing aid behind `-snapshotSettings`: a picture of the real Settings window, sidebar included.
 ///
@@ -136,5 +137,21 @@ enum SettingsSnapshot {
                 }
             } }
         }
+    }
+}
+
+/// A registrar that holds whatever it is given but refuses one shortcut, as if another app had it.
+final class SimulatedClash: HotKeyRegistrar {
+    let refused: Shortcut
+    init(refusing refused: Shortcut) { self.refused = refused }
+    func register(_ shortcut: Shortcut) -> OSStatus { shortcut == refused ? OSStatus(eventHotKeyExistsErr) : noErr }
+    func unregister() {}
+
+    /// The warning Settings shows when ⌃⌥⌘K is taken while `current` is the shortcut, through the real controller.
+    static func warning(keeping current: Shortcut) -> String? {
+        let taken = Shortcut(keyCode: KeyboardLayout.keyCode(for: "k") ?? UInt32(kVK_ANSI_K), modifiers: UInt32(controlKey | optionKey | cmdKey))
+        let controller = ShortcutController(registrar: SimulatedClash(refusing: taken))
+        _ = controller.start(current)
+        return controller.change(to: taken)
     }
 }

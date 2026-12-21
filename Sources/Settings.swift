@@ -138,7 +138,8 @@ struct ShadeSettings: Codable, Equatable {
     var whenDone = WhenDone.keep
     var everyDisplay = true
     var interaction = Interaction.explore
-    var hotKey = true
+    /// Shows and hides the overlay from anywhere; `.none` when cleared.
+    var shortcut = Shortcut.standard
 
     // How it looks
     var theme = ThemeID.space
@@ -180,6 +181,10 @@ struct ShadeSettings: Codable, Equatable {
               let defaults = try? JSONEncoder().encode(ShadeSettings()),
               var dict = try? JSONSerialization.jsonObject(with: defaults) as? [String: Any] else { return ShadeSettings() }
         dict.merge(storedDict) { _, new in new }
+        // Before 1.6 the shortcut was fixed and could only be turned off.
+        if storedDict["shortcut"] == nil, storedDict["hotKey"] as? Bool == false {
+            dict["shortcut"] = ["keyCode": 0, "modifiers": 0]
+        }
         guard let merged = try? JSONSerialization.data(withJSONObject: dict),
               let s = try? JSONDecoder().decode(ShadeSettings.self, from: merged) else { return ShadeSettings() }
         return s
@@ -203,6 +208,12 @@ final class ShadeState {
     /// Set while the overlay is up; the scene plays its opening from this moment.
     var shownAt: Date?
     var onSettingsChange: (() -> Void)?
+    /// Settings asks for a new shortcut here; the app saves it only when macOS accepts it.
+    var requestShortcut: ((Shortcut) -> Void)?
+    /// Settings records keys: the current shortcut must not fire meanwhile.
+    var recordingShortcut: ((Bool) -> Void)?
+    /// Why the last shortcut asked for is not the one that works; nil when all is well.
+    var shortcutWarning: String?
     /// Pause from the menu: no automatic overlay until this moment.
     var pausedUntil: Date?
     /// Set when you dismiss the overlay while agents are still busy; it stays away until they finish.
