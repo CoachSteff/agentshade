@@ -1,7 +1,7 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 17
+next_id: 18
 last_groomed: 2026-12-15
 ---
 
@@ -19,6 +19,18 @@ last_groomed: 2026-12-15
 - Started: 2026-12-21
 - Sprint: 261221-lean-spring · worker: 261221-tidy-pond · attempt: 1 · model: claude-sonnet-5-5 · branch b-014
 
+## Ready
+
+## Open
+### B-017 Detect a shortcut that another app already holds  `P3`
+- Added: 2026-12-21 · source: sprint 261221-lean-spring, B-016 review
+- Done when: (not yet defined) RegisterEventHotKey returns noErr for keys another process registered, so the clash warning from B-016 only fires for in-process and system-reserved shortcuts; find whether any public API can tell, else drop.
+- Checked: 2026-12-21
+
+
+## Blocked
+
+## Done
 ### B-016 Let the user choose their own keyboard shortcut for the overlay  `P3`
 - Added: 2026-12-21 · source: Steff, session 261221-azure-heath
 - Done when:
@@ -30,15 +42,9 @@ last_groomed: 2026-12-15
 - Notes: today the shortcut is fixed in `Sources/HotKey.swift:12`, shown in the menu at `Sources/App.swift:434`, with only an on/off toggle at `Sources/SettingsView.swift:238`.
 - Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
 - Started: 2026-12-21
-- Sprint: 261221-lean-spring · worker: 261221-dynamic-peak · attempt: 1 · model: claude-opus-5-5 · branch b-016
+- Done: 2026-12-21 · evidence (lead, on b-016 37d6bda and merged main): Shortcut card with recorder and clear button in Settings › Overlay (four 2x pictures, light and dark, with and without warning, reviewed by the lead on Opus); merged build's menu shows Show Overlay Now with ⌃⌥⌘A (AX cmdChar A, mods 6); worker's live run: ⌃⌥⌘K recorded, applied at once, persisted across relaunch, cleared to none; ⌘Q, a System Settings shortcut and ⇧K refused with a warning and the previous shortcut kept; Steff's settings.v1 identical to the pre-test export; Tests/ShortcutTests.swift with an injected refusing registrar; website tip at index.html:84 updated, no website picture shows the Overlay pane; ./test.sh 265/0 and ./build.sh on merged main · commit dda62f9
+- Notes: RegisterEventHotKey refuses only keys held inside the same process; a shortcut another app holds is not detected (follow-up B-017).
 
-## Ready
-
-## Open
-
-## Blocked
-
-## Done
 ### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
 - Added: 2026-12-21 · source: Dayshade B-007, session 261220-tall-pearl
 - Done when: without a mouse, a user can select a session, harness or model, read its details and return to work; VoiceOver exposes named targets, selection and status. Verify with demo agents and confirm Esc still dismisses and ordinary typing does not reach the underlying app.

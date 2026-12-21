@@ -8,6 +8,7 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ### Added
 
+- Choose your own keys for showing and hiding the overlay in Settings › Overlay, or clear them; the change applies at once, the menu shows the keys, and a shortcut macOS keeps for itself is refused with a warning (B-016).
 - Explore works without a mouse: Tab, Shift-Tab and the arrow keys move between sessions, harnesses and models, Return or Space opens the details, Esc closes them and then Explore; VoiceOver reads every target with its name, status and selection (B-009).
 - `--explore` takes `--focus` to draw the keyboard focus ring in a picture (B-009).
 
