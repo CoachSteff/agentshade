@@ -6,8 +6,11 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-21
+
 ### Added
 
+- Install and update with Homebrew: `brew install --cask coachsteff/tap/agentshade`, then `brew upgrade --cask agentshade`; the cask lives in the public CoachSteff/homebrew-tap and `tools/update-cask.sh` bumps it after each release (B-014).
 - Choose your own keys for showing and hiding the overlay in Settings › Overlay, or clear them; the change applies at once, the menu shows the keys, and a shortcut macOS keeps for itself is refused with a warning (B-016).
 - Explore works without a mouse: Tab, Shift-Tab and the arrow keys move between sessions, harnesses and models, Return or Space opens the details, Esc closes them and then Explore; VoiceOver reads every target with its name, status and selection (B-009).
 - `--explore` takes `--focus` to draw the keyboard focus ring in a picture (B-009).
@@ -102,7 +105,8 @@ The first release.
 - Settings window with a live preview: Overlay, Quiet Times, Notifications, Look, Agents and General.
 - Released under the GNU GPL v3 or later.
 
-[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/CoachSteff/agentshade/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/CoachSteff/agentshade/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/CoachSteff/agentshade/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/CoachSteff/agentshade/compare/v1.3.0...v1.4.0

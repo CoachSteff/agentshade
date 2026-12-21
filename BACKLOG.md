@@ -44,6 +44,7 @@ last_groomed: 2026-12-15
 - Started: 2026-12-21
 - Done: 2026-12-21 · evidence (lead, on b-016 37d6bda and merged main): Shortcut card with recorder and clear button in Settings › Overlay (four 2x pictures, light and dark, with and without warning, reviewed by the lead on Opus); merged build's menu shows Show Overlay Now with ⌃⌥⌘A (AX cmdChar A, mods 6); worker's live run: ⌃⌥⌘K recorded, applied at once, persisted across relaunch, cleared to none; ⌘Q, a System Settings shortcut and ⇧K refused with a warning and the previous shortcut kept; Steff's settings.v1 identical to the pre-test export; Tests/ShortcutTests.swift with an injected refusing registrar; website tip at index.html:84 updated, no website picture shows the Overlay pane; ./test.sh 265/0 and ./build.sh on merged main · commit dda62f9
 - Notes: RegisterEventHotKey refuses only keys held inside the same process; a shortcut another app holds is not detected (follow-up B-017).
+- Released: v1.6.0
 
 ### B-009 Make Explore usable with the keyboard and VoiceOver  `P2`
 - Added: 2026-12-21 · source: Dayshade B-007, session 261220-tall-pearl
@@ -52,6 +53,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-21 · by: 261220-tall-pearl
 - Started: 2026-12-21
 - Done: 2026-12-21 · evidence (lead, on b-009 f63d757): live build, keys only: Tab moved to a session (AXSelected), Return opened its panel (Close details present), Esc closed the panel, second Esc dismissed Explore (no AX buttons left); AX exposes named buttons per session (title, activity, harness, model), harness and model (n of m sessions working); worker's live check with TextEdit underneath: letters did not reach it; demo agents covered by Tests/ExploreFocusTests.swift; --explore --focus picture shows the focus ring; ./test.sh 209/0 and ./build.sh on merged main · commit d9becfd
+- Released: v1.6.0
 
 ### B-015 Open Settings › About from "About Agentshade"  `P3`
 - Added: 2026-12-21 · source: Steff, session 261221-azure-heath
@@ -60,6 +62,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-21 · by: 261221-azure-heath · confirmed: 2026-12-21 (Steff, in session)
 - Started: 2026-12-21
 - Done: 2026-12-21 · evidence (lead, on b-015 1f38cca): live copy opened on Look with Finder in front, menu About Agentshade pressed via AX: window title About, About row selected, app frontmost; grep orderFrontStandardAboutPanel Sources finds nothing; About pane shows name, icon, version and build, tagline, Designed by, copyright, licence and links (credits had no other use and were removed); about light and dark at 2x reviewed by the lead on Opus, no clipping; Tests/SettingsNavigationTests.swift, ./test.sh 168/0 and ./build.sh on merged main · commit be6b46d
+- Released: v1.6.0
 
 ### B-006 Report render command errors without crashing or launching the app  `P3`
 - Added: 2026-12-20 · source: v1.2.0 app review, session 261220-tall-pearl; refined 2026-12-21 from Dayshade B-006
@@ -68,6 +71,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-20 · by: 261220-tall-pearl
 - Started: 2026-12-21
 - Done: 2026-12-21 · evidence (lead, on b-006 7b3c540): 640x400 render exits 0 and sips reads 640x400; missing path, missing value, 1280, abcxdef, 0x400, -640x400, infx400, nanx400, 100000x100000 each exit 2 with one stderr line and no file; missing directory exits 1 naming the destination; no try! in the render path; Tests/RenderArgumentsTests.swift, ./test.sh 161/0 on merged main; ./build.sh passes · commit 11add11
+- Released: v1.6.0
 
 ### B-013 Offer manual and automatic GitHub update checks  `P3`
 - Added: 2026-12-21 · source: Dayshade B-020 and Steff's approval of manual and automatic checks, session 261220-tall-pearl
