@@ -140,11 +140,11 @@ private func json(_ tag: String, _ url: String = "https://github.com/CoachSteff/
     sim.fetchLatest(userAgent: "x") { simulated = $0.flatMap(UpdateCheck.release(from:)) }
     check(simulated?.version == AppVersion("9.9.9"), "simulated latest version parses like a real answer")
 
-    // Settings: on by default, and older saved settings load with it on.
-    check(ShadeSettings().checkForUpdates, "automatic check is on by default")
+    // Settings: off by default (opt-in), and older saved settings load with it off.
+    check(!ShadeSettings().checkForUpdates, "automatic check is off by default")
     let old = Data(#"{"veil": 0.5}"#.utf8)
     let loaded = ShadeSettings.decoded(from: old)
-    check(loaded.checkForUpdates && loaded.veil == 0.5, "settings saved before the toggle existed load with it on")
-    var off = ShadeSettings(); off.checkForUpdates = false
-    check(!ShadeSettings.decoded(from: try! JSONEncoder().encode(off)).checkForUpdates, "turning it off is kept")
+    check(!loaded.checkForUpdates && loaded.veil == 0.5, "settings saved before the toggle existed load with it off")
+    var on = ShadeSettings(); on.checkForUpdates = true
+    check(ShadeSettings.decoded(from: try! JSONEncoder().encode(on)).checkForUpdates, "turning it on is kept")
 }

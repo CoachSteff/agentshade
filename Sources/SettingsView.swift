@@ -621,7 +621,7 @@ struct GeneralPane: View {
 
         Card(title: "Updates") {
             Toggle("Check for updates automatically", isOn: $state.settings.checkForUpdates)
-            Text("Once a day, Agentshade asks GitHub for the number of the latest release and tells you when a newer one is out. It sends nothing else and installs nothing. Check for Updates… in the menu works either way.")
+            Text("Off unless you turn it on. Once a day, Agentshade asks GitHub for the number of the latest release and tells you when a newer one is out. It sends nothing else and installs nothing. Check for Updates… in the menu works either way.")
                 .font(.callout).foregroundStyle(.secondary)
         }
 

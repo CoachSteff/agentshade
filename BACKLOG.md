@@ -35,6 +35,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-21 · by: 261220-tall-pearl · confirmed: 2026-12-21 (Steff, in session)
 - Done: 2026-12-21 · evidence: UpdateCheck ported from Dayshade; only network code is one ephemeral GET to api.github.com/repos/CoachSteff/agentshade/releases/latest (no cookies, cache or body); `./test.sh` 141/141 incl. comparison, 24 h schedule, auto off, failures; About (9.9.9 notice, View Release) and General (toggle on) pictures reviewed on Opus; real request returned v1.4.0, no notice; README and site text replaced · commit 5c799d2
 - Released: v1.5.0
+- Changed: 2026-12-21 · automatic check off by default (Steff, in session) · Released: v1.5.1
 
 ### B-011 Draft a one-page AgentShade site using demo data  `P3`
 - Added: 2026-12-21 · source: Dayshade B-013, B-017, B-019, B-021 and B-023, session 261220-tall-pearl

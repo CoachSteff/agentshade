@@ -165,7 +165,7 @@ struct ShadeSettings: Codable, Equatable {
 
     // General
     var showMenuIcon = true
-    var checkForUpdates = true       // once a day, asks GitHub for the latest release; a notice only
+    var checkForUpdates = false      // opt-in (Steff, 21 Dec 2026); once a day, asks GitHub for the latest release; a notice only
 
     private static let key = "settings.v1"
 
