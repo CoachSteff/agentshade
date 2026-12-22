@@ -79,6 +79,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-22 · by: 261220-tall-pearl · confirmed: 2026-12-22 (Steff, in session)
 - Sprint: lead 261222-jade-bamboo · worker: 261222-coral-oak · attempt: 1 · model: claude-opus-5-6 · branch b026
 - Done: 2026-12-22 · evidence: Settings › Agents card "Your own harnesses" with Add Harness… and Edit… sheets (name, 8 symbols, folder via NSOpenPanel, format Claude Code, Codex, Mistral Vibe or opencode), all SettingRow; sessions carry AnyHarness (.builtIn or .custom); Tests/CustomHarnessTests.swift: no duplicate when the folder overlaps ~/.claude/projects (folder, one project, ~/.claude, a symlink), decode default for existing users, validation (missing, unreadable, no transcripts, wrong format, same folder twice), turning off, token counts for Claude and Codex formats; lead viewed /private/tmp/b026/pics agents-light.png, sheet-edit-dark.png and ring.png (Otter on the harness ring with its own symbol); worker's live relaunch checks on a test bundle id (rename, off, remove persisted), problems shown live; the folder panel itself was not clicked through live (standard NSOpenPanel, add path covered by tests). `./test.sh` 538 passed on merged main. Commit bd8a994. Overlapping folders: the own harness takes those sessions' name; removing it gives them back.
+- Released: v1.9.0
 
 ### B-023 Detect and show more harnesses and model families out of the box  `P2`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "andere modellen en harnassen toevoegen, eventueel met een detectie"; scope chosen 11:18 (option c: built-ins with detection first, user-defined later as B-026)
@@ -88,6 +89,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
 - Sprint: lead 261222-jade-bamboo · worker: 261222-coral-oak · attempt: 1 · model: claude-opus-5-6 · branch b023
 - Done: 2026-12-22 · evidence: Sources/MoreHarnesses.swift readers for Cursor (chat store SQLite + app transcripts), opencode (1.x files and 2.x opencode.db), Mistral Vibe (~/.vibe/logs/session) and Aider (history files in folders of running Aider processes and of other harnesses' cwd, never folders macOS guards); SQLite read only through Sources/DatabaseCopy.swift (APFS clone of db and -wal, removed after); Sources/HarnessList.swift lists the four only when their data folder exists (a bare ~/.cursor does not count); Tests/MoreHarnessesTests.swift: fixture per parser, model-family patterns, a locked database still read, Check for Harnesses finds each by folder, says "No new harnesses found.", never duplicates and keeps disabled choices; lead viewed -snapshotSettings Agents pane light and dark (/tmp/b023/agents-*.png): source lines, Check for Harnesses right-aligned; worker's live check: opencode, Vibe and Aider run against a fake local model in their own HOME, then `CFFIXED_USER_HOME=… --scan`; Cursor from fixtures only (no sign-in). Lead's `--scan` on merged main 1.6 s; `./test.sh` 478 passed on merged main. Commits 47c70cf, 17854e0. Notes: the Cursor IDE's new chats under ~/.grok/agent-host-daemon are not read.
+- Released: v1.9.0
 
 ### B-025 Show each session's token use in Explore, as numbers and a chart  `P2`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "een grafische en numerieke token-consumptie tracking per sessie"; scope chosen 11:18 (Explore detail panel; total split into input, output, cache)
@@ -97,6 +99,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
 - Sprint: lead 261222-jade-bamboo · worker: 261222-rapid-ravine · attempt: 1 · model: claude-opus-5-6 · branch b025
 - Done: 2026-12-22 · evidence: lead viewed `--explore` renders (/tmp/b025/space-claude.png, lore-codex.png, space-nodata.png, and /tmp/lead/b025-merged.png on merged main with the bottom-left Return button): total, chart over the lifetime, input/output/cache read/cache write; Antigravity shows "No token data"; lead read Sources/Tokens.swift (incremental ledger per file by inode/size/offset, complete lines only, Claude usage keyed by message id, Codex latest cumulative snapshot with cached input split out of input); Tests/TokenTests.swift (split Claude message, Codex snapshots, growing fixtures, rescan unchanged, partial last line); worker cross-checked 544 local transcripts against an independent sum (all equal); `--scan` 0.85-0.95 s before, 0.94-0.97 s after; VoiceOver by code (values as text, chart label), not heard live; `./test.sh` 390 passed on merged main. Commits 053e80f, ad70c03. Claude subagent transcripts are not added to their parent session.
+- Released: v1.9.0
 
 ### B-024 Let the user choose the corner for the Explore "Return to work" button  `P2`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "de 'escape' button locatie kiezen (nu standaard rechtsboven), eender welke hoek"
@@ -105,6 +108,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
 - Sprint: lead 261222-jade-bamboo · worker: 261222-safe-wave · attempt: 1 · model: claude-opus-5-6 · branch b024
 - Done: 2026-12-22 · evidence: lead viewed `--explore --return-corner` renders of all four corners with the Codex panel open and without selection (/tmp/b024/*-codex.png, sheet-none.png): button in the chosen corner at 34/40 pt, clear of the panel and the hint line; clock and legend shift away from a left-hand button; Settings › Overlay › Screens and coming back has a right-aligned "Return to work button" picker (/tmp/b024/settings-{light,dark}.png); worker's relaunch check on a test bundle id kept Bottom left, Steff's defaults byte-identical; Tests/ReturnCornerTests.swift (missing key gives top right, round trips) and RenderArgumentsTests; `./test.sh` passed on merged main. Commit a403aaf. Limit: a vault constellation label can sit behind a bottom-right button.
+- Released: v1.9.0
 
 ### B-040 Add a Check Now button below the automatic update toggle  `P2`
 - Added: 2026-12-22 · source: Steff, session 261220-tall-pearl
@@ -113,6 +117,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-22 · by: 261220-tall-pearl · confirmed: 2026-12-22 (Steff, in session)
 - Sprint: lead 261222-jade-bamboo · worker: 261222-ready-owl · attempt: 1 · model: claude-opus-5-6 · branch b040
 - Done: 2026-12-22 · evidence: lead viewed -snapshotSettings General pane light and dark (/tmp/b040/general-{light,dark}.png): Check Now right-aligned with the toggles, directly below the update toggle and its footnote; worker's live AX press with -simulatedLatestVersion 9.9.9 on a b040test bundle id showed the 9.9.9 alert and left checkForUpdates false; test Tests/UpdateCheckTests.swift:137 (toggle off and on, one fetch each, stored settings unchanged); `./test.sh` 316 passed on merged main. Commit c597025.
+- Released: v1.9.0
 
 ### B-042 Remove "No account needed" from the website  `P1`
 - Added: 2026-12-22 · source: Steff, 22 Dec 2026 20:05 (via orchestrator 261222-airy-grove): confusing for a standalone app, remove it; mirrors Dayshade B-064

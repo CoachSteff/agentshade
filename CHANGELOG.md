@@ -6,6 +6,8 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-22
+
 ### Added
 
 - Settings › General has a Check Now button below "Check for updates automatically": the same check as Check for Updates… in the menu, whether the automatic check is on or off (B-040).
@@ -148,7 +150,8 @@ The first release.
 - Settings window with a live preview: Overlay, Quiet Times, Notifications, Look, Agents and General.
 - Released under the GNU GPL v3 or later.
 
-[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/CoachSteff/agentshade/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/CoachSteff/agentshade/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/CoachSteff/agentshade/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/CoachSteff/agentshade/compare/v1.6.0...v1.6.1
