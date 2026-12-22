@@ -57,7 +57,7 @@ final class Agent {
     private func usage() -> (input: Int, write: Int, read: Int, output: Int) {
         let write = rng.next(1_800...9_500), read = context
         context += write
-        return (rng.next(4...60), write, read, rng.next(350...2_600))
+        return (rng.next(120...900), write, read, rng.next(350...2_600))
     }
 
     func begin(_ at: Date) {

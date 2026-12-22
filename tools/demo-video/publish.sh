@@ -1,8 +1,8 @@
 #!/bin/bash
-# publish.sh <take A> <take B>: renders the film, loop, GIF and poster into website/media and docs/images, checks them and makes the contact sheets.
+# publish.sh <take A> <take B> <take C>: renders the film, loop, GIF and poster into website/media and docs/images, checks them and makes the contact sheets.
 . "$(dirname "$0")/common.sh"; set -e; R="$HERE/../.."; M="$R/website/media"; mkdir -p "$M"
 "$HERE/titles.sh" >/dev/null
-python3 "$HERE/edit.py" "$1" "$2" "$M/agentshade-demo.mp4"
+python3 "$HERE/edit.py" "$1" "$2" "$3" "$M/agentshade-demo.mp4"
 "$HERE/loop.sh" "$M/agentshade-demo.mp4" "$M/agentshade-loop.mp4" "$R/docs/images/agentshade-demo.gif"
 cp "$WORK/poster.jpg" "$M/agentshade-demo-poster.jpg"
 "$HERE/sheet.sh" "$M/agentshade-demo.mp4" "$WORK/sheet.png" 1 6; "$HERE/sheet.sh" "$R/docs/images/agentshade-demo.gif" "$WORK/sheet-gif.png" 1 5

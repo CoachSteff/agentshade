@@ -1,9 +1,9 @@
 #!/bin/bash
-# record.sh <scene a|b> <take name> [clock MMDDhhmmYYYY]: records the running app at 2880x1620, up to 60 fps, into $WORK/takes.
-# Two scenes, because the live preview in Settings slows the whole app to 20 fps for as long as that window exists.
+# record.sh <scene a|b|c> <take name> [clock MMDDhhmmYYYY]: records the running app up to 60 fps, into $WORK/takes.
+# Record scene c with the display at 1x (mode 1), the others at Retina (mode 2). Settings has its own scene, because the live preview in Settings slows the whole app to 20 fps for as long as that window exists.
 . "$(dirname "$0")/common.sh"; set -e
 scene=$1; take=$2; clock=${3:-}
-case $scene in a) secs=14; open="-openSettings YES -settingsPane agents";; b) secs=54; open="";; esac
+case $scene in a) secs=11; open="-openSettings YES -settingsPane agents";; b) secs=59; open="";; c) secs=46; open="";; esac
 mkdir -p "$WORK/tmp"; cp "$HERE/scenes/$scene.mouse" "$WORK/tmp/mouse.txt"; cp "$HERE/scenes/$scene.agents" "$WORK/tmp/agents.txt"
 g put "$WORK/tmp/mouse.txt" "$WORK/tmp/agents.txt" "$HERE/guest-config.sh"
 g run "for p in \$(pgrep -x demo-agents) \$(pgrep -x Agentshade) \$(pgrep -x 'System Settings'); do kill \$p; done; sleep 1

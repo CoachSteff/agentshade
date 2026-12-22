@@ -1,21 +1,4 @@
 # The mouse rests from second 0.3, so the shade comes up by itself about 15.7 s later (15 s is the shortest setting).
+# Nothing else happens: the agents finish one by one.
 move 1120 90 .3
-wait 21.6
-# the first click after the shade comes up by itself only brings the app to the front, so spend it on empty space
-click
-wait 1.5
-# explore the "agentshade" session
-move 966 230 1.1
-wait .3
-click
-wait 7.5
-# the core
-move 720 395 1.0
-wait .2
-click
-wait 3.6
-# click empty space to close the panel, then watch the agents finish
-move 1120 90 .9
-wait .1
-click
-wait 13
+wait 58

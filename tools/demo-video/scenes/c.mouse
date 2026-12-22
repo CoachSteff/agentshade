@@ -1,0 +1,22 @@
+# Explore, filmed with the display at 1x: at Retina, macOS 15 in the VM leaves one or two texts of a panel empty (1.8.0 and 1.9.0).
+# The mouse rests from second 0.3, so the shade comes up by itself about 15.7 s later (15 s is the shortest setting).
+move 1120 90 .3
+wait 22.8
+# Between two shots, not in the film: the first click after an automatic start only brings the app to the front.
+click
+wait 4.4
+# explore the "agentshade" session
+move 971 237 1.1
+wait .3
+click
+wait 8.4
+# the core
+move 720 395 1.0
+wait .2
+click
+wait 3.6
+# click empty space to close the panel
+move 1120 90 .9
+wait .1
+click
+wait 3

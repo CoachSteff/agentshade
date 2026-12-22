@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""edit.py <take A> <take B> <out.mp4> [--draft]: cuts the two takes into the demo, 1920x1080, 60 fps, no audio, nothing sped up.
+"""edit.py <take A> <take B> <take C> <out.mp4> [--draft]: cuts the three takes into the demo, 1920x1080, 60 fps, no audio, nothing sped up.
 Cut points come from the takes' own logs (first frame, mouse clicks, agents finishing) and from the moment the picture turns dark,
 so a new recording needs no new numbers."""
 import os, re, subprocess, sys
-W = os.environ["WORK"]; A, B, OUT = sys.argv[1:4]; DRAFT = "--draft" in sys.argv
+W = os.environ["WORK"]; A, B, C, OUT = sys.argv[1:5]; DRAFT = "--draft" in sys.argv
 FPS, X = 60, 0.5                                          # frames per second, crossfade seconds
 PT_W, PT_H, BAR = 1440, 810, 25                           # the desktop in points; the menu bar is always cropped off
 
@@ -21,18 +21,18 @@ def shade(take):
     m = [sum(raw[i:i + 576]) / 576 for i in range(0, len(raw), 576)]
     return next(i for i in range(60, len(m)) if m[i] < m[40] * .85) / 20
 
-ca, _ = log(A); cb, ends = log(B); S = shade(B); CLOSE = ca[0]; SESSION, CORE, EMPTY = cb[1:4]
+ca, _ = log(A); _, ends = log(B); cc, _ = log(C); S = shade(B); CLOSE = ca[0]; SESSION, CORE, EMPTY = cc[1:4]
 print(f"shade {S:.2f}  session {SESSION:.2f}  core {CORE:.2f}  panel closed {EMPTY:.2f}  finishes {[round(e, 1) for e in ends]}")
 
 # A shot: take, start, length, camera keys (second in the shot, x, y, width in points), captions (name, from, to)
 full = (PT_W / 2 - (PT_H - BAR) * 8 / 9, BAR, (PT_H - BAR) * 16 / 9)
-near = (330, 40, 1110); panel = (400, 105, 1040); close_in = (110, 112, 1220)
+near = (272, 25, 1102); panel = (400, 105, 1040)
 s0, s1 = SESSION - 1.7, CORE - SESSION
 shots = [
-    (A, 0.6, CLOSE + 0.2, [(0, *near), (CLOSE - 2.0, *near), (CLOSE - .7, *full)], [("c1", .3, CLOSE - 2.1)]),
+    (A, 1.0, CLOSE - .4, [(0, *near), (CLOSE - 2.3, *near), (CLOSE - 1.2, *full)], [("c1", .2, CLOSE - 2.2)]),
     (B, S - 1.0, 6.8, [(0, *full)], [("c2", .5, 6.2)]),
-    (B, s0, s1 + 1.7 + 3.7, [(0, *full), (1.7, *full), (3.0, *panel), (s1 + .9, *panel), (s1 + 2.1, *full)], [("c3", .6, s1 + .7), ("c4", s1 + 1.7, s1 + 5.0)]),
-    (B, ends[1] - .9, ends[-1] - ends[1] + 5.2, [(0, *full), (ends[-1] - ends[1] + 1, *full), (ends[-1] - ends[1] + 4.6, *close_in)],
+    (C, s0, s1 + 1.7 + 3.7, [(0, *full), (1.7, *full), (3.0, *panel), (s1 + .9, *panel), (s1 + 2.1, *full)], [("c3", .4, 3.6), ("c7", 3.7, s1 + .9), ("c4", s1 + 1.7, s1 + 5.0)]),
+    (B, ends[1] - .9, ends[-1] - ends[1] + 5.2, [(0, *full)],
         [("c5", .6, ends[-1] - ends[1] + 1.4), ("c6", ends[-1] - ends[1] + 2.5, 99)]),
     (B, ends[-1] + 3.5, 4.6, [(0, *full)], []),
 ]
@@ -45,13 +45,14 @@ def camera(keys, i, unit):
         if abs(d) > .01: u = f"clip((it-{t0:.3f})/{t1 - t0:.3f},0,1)"; e += f"+{d:.3f}*({u}*{u}*(3-2*{u}))"
     return e
 
-UP = 1 if DRAFT else 2                                    # zoompan moves in whole pixels; a double-size source keeps slow moves smooth
+# zoompan moves in whole pixels; an enlarged source (four pixels to a point, two in a draft) keeps slow moves smooth.
+WIDTH = {t: int(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width", "-of", "csv=p=0", f"{W}/takes/{t}.mov"], capture_output=True, text=True, check=True).stdout) for t in (A, B, C)}
 inputs, graph, last, at, film = [], [], None, 0.0, []
 def add(*a): inputs.append(a); return len(inputs) - 1
 for n, (take, start, length, keys, caps) in enumerate(shots):
     i = add("-ss", f"{start:.3f}", "-t", f"{length + 1:.3f}", "-i", f"{W}/takes/{take}.mov")
-    w = camera(keys, 3, 1); unit = 2 * UP
-    up = f"scale=iw*{UP}:-1:flags=bicubic," if UP > 1 else ""
+    px = WIDTH[take] // PT_W; UP = (2 if DRAFT else 4) // px; w = camera(keys, 3, 1); unit = px * UP
+    up = f"scale=iw*{UP}:-1:flags=lanczos," if UP > 1 else ""
     graph.append(f"[{i}]settb=1/{FPS},fps={FPS}:start_time=0,{up}zoompan=z='{PT_W}/({w})':x='{camera(keys, 1, unit)}':y='{camera(keys, 2, unit)}':d=1:s=1920x1080:fps={FPS},"
                  f"trim=0:{length:.3f},setpts=PTS-STARTPTS,setsar=1,format=yuv444p{',gblur=sigma=14' if n == len(shots) - 1 else ''}[s{n}]")
     v = f"s{n}"
@@ -65,7 +66,7 @@ for n, (take, start, length, keys, caps) in enumerate(shots):
     print(f"shot {n + 1}: film {at - length:.2f} to {at:.2f}  (take {take} from {start:.2f})")
 # The 10 s loop: five pieces of the film, each with its caption fully in view. loop.sh reads them.
 done = film[3] + ends[-1] - ends[1] + 2.9
-open(f"{W}/loop.txt", "w").writelines(f"{a:.3f} {b:.3f}\n" for a, b in [(CLOSE - 4.8, CLOSE - 2.6), (film[1] + .9, film[1] + 3.6), (film[2] + 1.5, film[2] + 4.0), (done, done + 1.3), (film[4] + 1, film[4] + 2.3)])
+open(f"{W}/loop.txt", "w").writelines(f"{a:.3f} {b:.3f}\n" for a, b in [(.6, 2.8), (film[1] + .9, film[1] + 3.6), (film[2] + 4.2, film[2] + 6.7), (done, done + 1.3), (film[4] + 1, film[4] + 2.3)])
 graph.append(f"[{last}]scale=out_range=tv,format=yuv420p[out]")
 # The poster: the settled shade without a caption, straight from the take.
 x, y, w = full
