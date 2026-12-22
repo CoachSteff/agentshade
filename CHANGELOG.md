@@ -6,6 +6,10 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+### Added
+
+- A 40-second demo video on the website and a 10-second GIF at the top of the README, recorded from the real app with demo agents (B-033).
+
 ## [1.9.0] - 2026-12-22
 
 ### Added

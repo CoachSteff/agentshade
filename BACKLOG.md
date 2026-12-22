@@ -6,13 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-033 Make a 30–45 s demo video and a 10 s GIF of Agentshade  `P2`
-- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-055
-- Done when: (1) an MP4 (H.264, 1080p or more, 30–45 s, no voice, text on screen) recorded from the real app shows agents starting, the shade appearing, Explore, and agents finishing; (2) a 10 s GIF or looping WebM under 5 MB for README and social; (3) both use demo agents and a made-up vault, never Steff's own sessions or settings; (4) README shows the GIF near the top and the website links or embeds the video without third-party scripts.
-- Notes: needed for Product Hunt (2027-01-02), the press kit (B-036) and the posts. Live recording needs Steff's installed copy quit and /tmp/agentshade-app.lock.
-- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
-- Sprint: lead 261222-jade-bamboo · worker: 261222-refined-eclipse · attempt: 1 · model: claude-opus-5-6 · branch b033 · phase 1 (prepare, dry run on v1.8.0) now, recording after v1.9.0 is public
-
 ## Ready
 ### B-047 Draw every row of the first Explore panel completely  `P2`
 - Added: 2026-12-22 · source: B-033 worker 261222-refined-eclipse, seen while recording the demo: the first panel opened after the shade appears misses text: a session panel without its "Model" label, or a core panel without the value of its "Models" row (seen 3 of 3 and 1 of 1 in v1.8.0 on macOS 15.7.7, Tart, Retina); the second panel is complete. Suspect `.textSelection(.enabled)` on DetailPanel with the opening transition.
@@ -84,6 +77,14 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-033 Make a 30–45 s demo video and a 10 s GIF of Agentshade  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-055
+- Done when: (1) an MP4 (H.264, 1080p or more, 30–45 s, no voice, text on screen) recorded from the real app shows agents starting, the shade appearing, Explore, and agents finishing; (2) a 10 s GIF or looping WebM under 5 MB for README and social; (3) both use demo agents and a made-up vault, never Steff's own sessions or settings; (4) README shows the GIF near the top and the website links or embeds the video without third-party scripts.
+- Notes: needed for Product Hunt (2027-01-02), the press kit (B-036) and the posts. Live recording needs Steff's installed copy quit and /tmp/agentshade-app.lock.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Sprint: lead 261222-jade-bamboo · worker: 261222-refined-eclipse · attempt: 1 · model: claude-opus-5-6 · branch b033 · phase 1 (prepare, dry run on v1.8.0) now, recording after v1.9.0 is public
+- Done: 2026-12-22 · evidence: lead's ffprobe: `website/media/agentshade-demo.mp4` h264, yuv420p, 1920x1080, 60 fps, 40.8 s, no audio, moov before mdat, 16.5 MB, poster `agentshade-demo-poster.jpg`; `website/media/agentshade-loop.mp4` 10.0 s, 3.4 MB; `docs/images/agentshade-demo.gif` 10.0 s, 720x406, 4.7 MB. Recorded from the public v1.9.0 (About 1.9.0) in a fresh macOS 15.7.7 Tart clone with random MAC and an ownership token checked on every SSH, demo transcripts written by tools/demo-video/demo-agents.swift and a made-up vault: agents starting, the shade, Explore with the token panel (caption "See the tokens each session has used"), core panel, agents finishing, end card; nothing sped up. Lead viewed a contact sheet of one frame per second and a full-size panel frame: only demo agents and the made-up vault, panel labels complete. Workaround: B-047 (blank text in the first Explore panel at Retina) reproduces in v1.9.0, so the Explore take ran at 1x display scale. Worker checked the site at 1440 and 390 px in light and dark: no overflow, no third-party requests, video plays. VM incident (22:17-22:25, Dayshade SSH reached this clone and ran a failed ~/audit.sh) handled: script deleted, random MAC, clone deleted afterwards, base image kept. `./test.sh` 538 passed on merged main. Commit 2487ed8.
+
 ### B-026 Let users add their own harness in Settings  `P3`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus, split off B-023; requested again in 261220-tall-pearl
 - Done when: Settings › Agents can add a named custom harness by choosing a local transcript folder and a supported log format; a matching fixture appears under that harness without duplicating a session already detected by a built-in. The entry persists across relaunch, can be edited or removed, and an unreadable folder or unsupported format is reported without adding a non-working entry. `./test.sh` passes.
