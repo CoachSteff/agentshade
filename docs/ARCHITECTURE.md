@@ -10,6 +10,7 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 | `MoreHarnesses.swift` | The scanner's readers for Cursor, opencode, Mistral Vibe and Aider, and `AiderProcesses`: the folders running Aiders work in |
 | `DatabaseCopy.swift` | Reads another app's SQLite database through a clone, never the original |
 | `HarnessList.swift` | Which harnesses Settings › Agents lists, and *Check for Harnesses* |
+| `Tokens.swift` | `TokenCounter` and `TokenLedger`: each session's token use, counted from its transcript; `TokenReadout` and `TokenSection`: the same in words and in Explore's panel |
 | `Vault.swift` | `VaultReader` and `VaultMonitor`: a Markdown vault turned into a star map |
 | `Scene.swift` | `SceneView` and `SceneRenderer`: everything drawn on the overlay |
 | `Theme.swift` | The seven themes: colours, background layer, particle motion, path style, typeface |
@@ -29,7 +30,7 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 
 ## Knowing when agents work
 
-`TranscriptScanner.scan` runs every two seconds on a background queue and takes about 70 ms on a busy Mac. It lists transcript files changed in the last ten minutes and reads only the tail of each, cached by modification date.
+`TranscriptScanner.scan` runs every two seconds on a background queue and takes about 70 ms on a busy Mac. It lists transcript files changed in the last ten minutes and reads only the tail of each, cached by modification date. Token counts are the exception: they need the whole file, once (see *Counting tokens*).
 
 - **A session is working** when its transcript is still being written and its turn has not ended. Claude Code marks the end of a turn (`stop_reason: end_turn`, a `stop_hook_summary` line), Codex writes `task_complete`, Craft Agents ends on an assistant message without a tool, and so does Antigravity (a `PLANNER_RESPONSE` step without `tool_calls` in its brain transcript; its title comes from `annotations/<id>.pbtxt`). A mid-turn agent that falls silent still counts as working for a while (*Settings › Agents*); when its last step called a tool that has not answered yet, for up to 15 minutes, because long builds and tests write nothing. Claude Code subagents write to `<session>/subagents/`, and their writes count for the session that started them.
 - **Harness.** Claude Code, Craft Agents and Yab all write to `~/.claude/projects`; the `entrypoint` field (`cli` and `claude-desktop` against `sdk-ts`) and the folder name tell them apart. Craft Agents also keeps its own `session.jsonl`, whose first line holds the model, the connection and `sdkSessionId`; the two are merged on that id, so a Craft session shows once with Craft's name and the SDK transcript's live activity.
@@ -41,6 +42,16 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 - Sessions of helpers (subagents) of these harnesses are not shown on their own.
 - **Model family** comes from the model name (`ModelFamily.classify`), also from "provider/model" names, with an Ollama or LM Studio connection counting as local.
 - `AgentMonitor` publishes the list on the main actor, keeps when each session started its current stretch (`workingSince`), and reports sessions that stop (`onFinished`) for notifications.
+
+## Counting tokens
+
+`TokenCounter` keeps a `TokenLedger` per transcript of a session on the rings: the running count, plus the byte up to which everything is counted. A scan reads only what was written after that byte, and only complete lines; a last line without its newline waits. So scanning the same data again adds nothing. A file that got shorter or has another inode is counted afresh. Lines without a usage record are skipped without parsing them, so the first read of a 100 MB transcript takes about 0.2 s, off the main thread.
+
+- **Claude transcripts** (Claude Code, Yab, the Agent SDK, and Craft Agents through the SDK transcript it is merged with): `message.usage` on assistant lines. One API message is written as several lines, one per content block, each repeating the usage, so the last value per `message.id` counts, once. `input_tokens`, `output_tokens`, `cache_read_input_tokens` and `cache_creation_input_tokens` do not overlap; the other fields in `usage` only break them down. Subagents keep their own transcripts, which are not added in.
+- **Codex**: `token_count` events, whose `info.total_token_usage` is the session's total so far. The latest one is the count; they are never added up. There `cached_input_tokens` is part of `input_tokens` and `reasoning_output_tokens` part of `output_tokens` (`total_tokens` is input plus output), so Agentshade shows Input without the cached part and leaves reasoning inside Output. `cache_write_input_tokens` was 0 in every rollout checked; it is treated as part of the input too, which keeps the total equal to Codex's own.
+- **Everything else** has no `tokens` and reads *No token data*, never zero. Craft Agents' own `tokenUsage` header is not used: it does not match the usage records of the same session.
+
+The parts always add up to the total. The chart draws the running total at each change, at most 240 points; past that, every other point is dropped.
 
 ## When the overlay appears
 

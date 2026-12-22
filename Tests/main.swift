@@ -25,6 +25,7 @@ MainActor.assumeIsolated { exploreFocusTests() }
 shortcutTests()
 feedbackTests()
 MainActor.assumeIsolated { moreHarnessesTests() }
+tokenTests()
 returnCornerTests()
 
 print("\(passes) passed, \(failures) failed")
