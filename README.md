@@ -35,7 +35,7 @@ Or install it with Homebrew: `brew install --cask coachsteff/tap/agentshade`. Up
 
 To build it yourself from source instead, see [Install](#install).
 
-> **An educational example, not a project to contribute to.** This macOS version of Agentshade is published so you can read it, copy it and adapt it under the GPL, without the CoachSteff brand ([TRADEMARKS.md](TRADEMARKS.md)). Please do not open issues or pull requests; they are closed without review. See [CONTRIBUTING.md](CONTRIBUTING.md). Only the macOS version is open source: the coming Windows version is a separate app and will not be.
+> **An educational example, not a project to contribute to.** This macOS version of Agentshade is published so you can read it, copy it and adapt it under the GPL, without the CoachSteff brand ([TRADEMARKS.md](TRADEMARKS.md)). Bug reports and ideas are welcome in [CoachSteff/feedback](https://github.com/CoachSteff/feedback); this repository takes no code contributions or pull requests, see [CONTRIBUTING.md](CONTRIBUTING.md). Only the macOS version is open source: the coming Windows version is a separate app and will not be.
 
 Agentshade is a screen shade for macOS that appears while your AI agents work. Step away from your Mac and it covers every display with a slowly turning, glowing map of everything that is running: a dense star cluster at the centre, a ring of models around it, a ring of harnesses around that, and an outer ring of live sessions, each saying what it is doing right now. Light flows from every session through its harness and model into the core.
 

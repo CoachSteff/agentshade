@@ -424,6 +424,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if let url = updates.available?.url { NSWorkspace.shared.open(url) }
     }
 
+    @objc private func sendFeedback() { NSWorkspace.shared.open(Feedback.bugReportURL(for: .current)) }
+
     @objc private func toggleIdle() { state.settings.showWhenIdle.toggle() }
     @objc private func pauseHour() { state.pausedUntil = Date().addingTimeInterval(3600) }
     @objc private func resume() { state.pausedUntil = nil }
@@ -467,6 +469,7 @@ extension AppDelegate: NSMenuDelegate {
         _ = item("About Agentshade", #selector(showAbout))
         if let title = updates.menuTitle { _ = item(title, #selector(openRelease)) }
         _ = item("Check for Updates…", #selector(checkForUpdates))
+        _ = item("Send Feedback…", #selector(sendFeedback))
         _ = item("Settings…", #selector(openSettings as () -> Void), key: ",")
         menu.addItem(NSMenuItem(title: "Quit Agentshade", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }

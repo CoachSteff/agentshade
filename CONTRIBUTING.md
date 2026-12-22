@@ -7,5 +7,7 @@ You are welcome to **copy it**. Fork it, clone it, or take the parts you need, a
 [GNU GPL v3 or later](LICENSE). Leave out the CoachSteff name and the "Designed by CoachSteff" signature
 ([TRADEMARKS.md](TRADEMARKS.md)).
 
-Please **do not open issues or pull requests**. They will be closed without review. Changes come only from Steff's own
+**Bug reports and ideas** are welcome in [CoachSteff/feedback](https://github.com/CoachSteff/feedback), or through
+"Send Feedback…" in the app's menu. Please **do not open pull requests** here; they will be closed without review.
+Changes come only from Steff's own
 backlog ([BACKLOG.md](BACKLOG.md)) and are announced in the [changelog](CHANGELOG.md).
