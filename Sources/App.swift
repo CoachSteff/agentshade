@@ -53,6 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var updateTimer: Timer?
 
     func applicationDidFinishLaunching(_ note: Notification) {
+        NSApp.mainMenu = MainMenu.make()
         // Testing aid: `-snapshotSettings out.png -settingsPane look` saves a picture of Settings and quits.
         if let out = UserDefaults.standard.string(forKey: "snapshotSettings") {
             state.persist = false

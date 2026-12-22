@@ -6,6 +6,7 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 |---|---|
 | `main.swift` | Command line test aids (`--scan`, `--render`, `--explore`, …), the app icon, and the app start |
 | `App.swift` | `AppDelegate`: menu bar item, when to show and hide the overlay, overlay windows, notifications |
+| `MainMenu.swift` | `MainMenu`: the never shown main menu that makes ⌘X, ⌘C, ⌘V, ⌘A, ⌘Z, ⌘W and ⌘Q work in Settings; it ignores every key while the overlay has them |
 | `Agents.swift` | `TranscriptScanner` and `AgentMonitor`: which agents work, with which model, where |
 | `MoreHarnesses.swift` | The scanner's readers for Cursor, opencode, Mistral Vibe and Aider, and `AiderProcesses`: the folders running Aiders work in |
 | `DatabaseCopy.swift` | Reads another app's SQLite database through a clone, never the original |

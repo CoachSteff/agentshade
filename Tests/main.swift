@@ -29,6 +29,7 @@ tokenTests()
 MainActor.assumeIsolated { customHarnessTests() }
 returnCornerTests()
 MainActor.assumeIsolated { overlayWindowTests() }
+MainActor.assumeIsolated { mainMenuTests() }
 
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)
