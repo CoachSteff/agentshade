@@ -1,12 +1,22 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 21
+next_id: 22
 last_groomed: 2026-12-15
 ---
 
 ## Doing
 ## Ready
+### B-021 Prepare the website for Windows and polish screenshots and Install  `P1`
+- Added: 2026-12-22 · source: Steff via coordinator 261221-silver-surge (11:21): greyed-out Windows button, cast shadows like coachsteff.live, separated install options, anticipate Windows, only macOS is open source
+- Done when:
+  1. Hero: a disabled, greyed-out "Download for Windows" button beside "Download for Mac", with "Windows version coming soon" beside or under it; not a link, not focusable as an action, and announced as unavailable to screen readers (`aria-disabled="true"` or a non-interactive element with that text).
+  2. Every screenshot (hero frame, the seven themes, Explore, the Settings pictures, the story section) has the cast shadow coachsteff.live uses: the exact `box-shadow` values copied from the live https://coachsteff.live CSS (rule and file named in the commit), not invented.
+  3. Install has three clearly separated parts: Download (Mac), Homebrew, Build it yourself, with a horizontal rule between each; the Homebrew commands are no longer a note under Download.
+  4. The page reads as "macOS now, Windows coming": requirements and download copy name macOS explicitly so a Windows part can slot in later; no date, no sign-up form, no new external request.
+  5. It is clear that only the macOS version is open source (GPL-3.0-or-later) and the coming Windows version will not be: the Open source section, meta descriptions, the licence and purpose pills (through `tools/badges.swift` if they come from there) and README's matching lines; LICENSE and TRADEMARKS.md untouched beyond at most a one-line clarification.
+  6. Captures in headless Chrome at 1440 and 390 px, light and dark, of the hero and the install section, reviewed on Opus; Lighthouse mobile (median of three) not lower than before the change; `./test.sh` passes; deployed with `tools/deploy-website.sh` only after the coordinator's go (website-only grant, 22 Dec 2026).
+
 ## Open
 ## Blocked
 
