@@ -12,9 +12,9 @@
 <p align="center">
   <!-- badges:start -->
   <a href="https://github.com/CoachSteff/agentshade/releases"><img alt="Release" src="https://img.shields.io/github/v/release/CoachSteff/agentshade?label=release"></a>
-  <a href="LICENSE"><img alt="Code licence: GPL-3.0-or-later" src="https://img.shields.io/badge/code-GPL--3.0--or--later-blue"></a>
+  <a href="LICENSE"><img alt="Licence of the macOS code: GPL-3.0-or-later (the coming Windows version is not open source)" src="https://img.shields.io/badge/macOS%20code-GPL--3.0--or--later-blue"></a>
   <a href="TRADEMARKS.md"><img alt="Brand: all rights reserved" src="https://img.shields.io/badge/brand-all%20rights%20reserved-393939"></a>
-  <a href="CONTRIBUTING.md"><img alt="Purpose: educational example" src="https://img.shields.io/badge/purpose-educational%20example-393939"></a>
+  <a href="CONTRIBUTING.md"><img alt="Purpose of the macOS code: educational example" src="https://img.shields.io/badge/purpose-educational%20example%20%28macOS%29-393939"></a>
   <a href="CONTRIBUTING.md"><img alt="Contributions: not accepted" src="https://img.shields.io/badge/contributions-not%20accepted-393939"></a>
   <br>
   <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-000000?logo=apple&logoColor=white">
@@ -35,7 +35,7 @@ Or install it with Homebrew: `brew install --cask coachsteff/tap/agentshade`. Up
 
 To build it yourself from source instead, see [Install](#install).
 
-> **An educational example, not a project to contribute to.** Agentshade is published so you can read it, copy it and adapt it under the GPL, without the CoachSteff brand ([TRADEMARKS.md](TRADEMARKS.md)). Please do not open issues or pull requests; they are closed without review. See [CONTRIBUTING.md](CONTRIBUTING.md).
+> **An educational example, not a project to contribute to.** This macOS version of Agentshade is published so you can read it, copy it and adapt it under the GPL, without the CoachSteff brand ([TRADEMARKS.md](TRADEMARKS.md)). Please do not open issues or pull requests; they are closed without review. See [CONTRIBUTING.md](CONTRIBUTING.md). Only the macOS version is open source: the coming Windows version is a separate app and will not be.
 
 Agentshade is a screen shade for macOS that appears while your AI agents work. Step away from your Mac and it covers every display with a slowly turning, glowing map of everything that is running: a dense star cluster at the centre, a ring of models around it, a ring of harnesses around that, and an outer ring of live sessions, each saying what it is doing right now. Light flows from every session through its harness and model into the core.
 
@@ -227,7 +227,7 @@ The badges at the top of this README and the pills on the website come from one 
 
 ## Licence
 
-Agentshade is copyleft free software, released under the **GNU General Public License, version 3 or later**. You may use, study, share and change it, as long as anything you distribute stays under the same licence and keeps its source open. See [LICENSE](LICENSE).
+The macOS version of Agentshade, the code in this repository, is copyleft free software, released under the **GNU General Public License, version 3 or later**. You may use, study, share and change it, as long as anything you distribute stays under the same licence and keeps its source open. See [LICENSE](LICENSE). The coming Windows version is a separate app, not part of this repository, and will not be open source.
 
 Model, harness and app names are used only to say what Agentshade recognises; they belong to their owners. The themes are original artwork inspired by genres, not by any particular film or game.
 
