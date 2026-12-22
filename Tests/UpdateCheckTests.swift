@@ -134,6 +134,28 @@ private func json(_ tag: String, _ url: String = "https://github.com/CoachSteff/
         check(latest, "manual: equal reported as up to date")
     }
 
+    // Check Now in Settings › General: the menu's check, whatever the toggle says, and the stored toggle stays as it was.
+    for automatic in [false, true] {
+        let (c, b, d) = make(current: "1.5.0")
+        var settings = ShadeSettings(); settings.checkForUpdates = automatic
+        let stored = try! JSONEncoder().encode(settings)
+        d.set(stored, forKey: "settings.v1")
+        check(!c.isChecking, "no check runs yet: the button is enabled")
+        var checkingInReport: Bool?
+        c.checkNow(now: now) { _ in checkingInReport = c.isChecking }
+        check(b.requests.count == 1, "Check Now asks once with automatic \(automatic)")
+        check(c.isChecking, "the button is disabled while the check runs")
+        b.answer(UpdateResponse(status: 200, body: json("v1.6.0")))
+        check(checkingInReport == false, "the button is enabled again when the outcome shows")
+        check(c.available?.version == AppVersion("1.6.0"), "Check Now sets the usual update notice")
+        c.checkNow(now: now)
+        b.answer(nil)
+        check(!c.isChecking, "a failed check enables the button again")
+        check(d.data(forKey: "settings.v1") == stored
+              && ShadeSettings.decoded(from: d.data(forKey: "settings.v1")!).checkForUpdates == automatic,
+              "Check Now leaves the stored toggle \(automatic)")
+    }
+
     // Simulated answers, for checks without the network.
     let sim = SimulatedUpdateBackend(version: "9.9.9")
     var simulated: UpdateRelease?

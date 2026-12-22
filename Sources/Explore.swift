@@ -30,6 +30,7 @@ struct OverlayRoot: View {
     }
 
     private var explore: Bool { state.settings.interaction == .explore }
+    private var corner: ReturnCorner { state.settings.returnCorner }
     private var sky: Sky? { state.settings.vaultStars ? vault.sky : nil }
 
     var body: some View {
@@ -38,6 +39,7 @@ struct OverlayRoot: View {
                                lastFinished: monitor.lastFinished, shownAt: state.shownAt, sky: sky,
                                selection: selection, hover: hover,
                                focus: explore && model.keyboard ? model.focus.current : nil,
+                               returnCorner: explore ? corner : nil,
                                hint: explore ? "Click anything, or Tab and arrows then Return, to explore  ·  Esc\(keys.isEmpty ? "" : " or " + keys) to return" : "Move the mouse, click or press Esc to return")
         let targets = self.targets
         ZStack(alignment: .topTrailing) {
@@ -84,16 +86,21 @@ struct OverlayRoot: View {
                     .overlay(Capsule().strokeBorder(.white.opacity(0.15)))
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 34).padding(.trailing, 40)
+                .padding(.vertical, ReturnCorner.edgeMargin).padding(.horizontal, ReturnCorner.sideMargin)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: corner.alignment)
             }
 
             if explore, let selection {
-                DetailPanel(id: selection, monitor: monitor, sky: sky, settings: state.settings,
-                            select: { id in withAnimation(.easeOut(duration: 0.25)) { model.focus.current = id; model.focus.selected = id } },
-                            close: { withAnimation(.easeOut(duration: 0.2)) { model.focus.selected = nil } },
-                            leave: leave)
+                GeometryReader { screen in
+                    DetailPanel(id: selection, monitor: monitor, sky: sky, settings: state.settings,
+                                select: { id in withAnimation(.easeOut(duration: 0.25)) { model.focus.current = id; model.focus.selected = id } },
+                                close: { withAnimation(.easeOut(duration: 0.2)) { model.focus.selected = nil } },
+                                leave: leave)
+                        .frame(width: 360)
+                        .alignmentGuide(.top) { -corner.panelTop(height: $0.height, screen: screen.size.height) }
+                        .frame(maxHeight: .infinity, alignment: .top)
+                }
                     .frame(width: 360)
-                    .frame(maxHeight: .infinity, alignment: .center)
                     .padding(.trailing, 40)
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }

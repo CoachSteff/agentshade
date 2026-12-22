@@ -6,13 +6,30 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-## Ready
+### B-025 Show each session's token use in Explore, as numbers and a chart  `P2`
+- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "een grafische en numerieke token-consumptie tracking per sessie"; scope chosen 11:18 (Explore detail panel; total split into input, output, cache)
+- Done when: Explore's session detail panel shows the session's total tokens and its split into input, output and cache (read and write where the harness records both), plus a small chart of use over the session's lifetime; for Claude Code and Codex the numbers equal the sums of the transcript's own usage records (fixture tests in Tests/); harnesses that record no usage show "No token data" instead of zero; the panel stays readable with VoiceOver (values as text, B-009); ./test.sh passes and an `--explore` render with a selected demo session shows the panel.
+- Done when (added 2026-12-22, Steff): the selected session's numeric counter updates as usage is recorded; scanning the same data again does not increase the count, and cumulative snapshots and cache fields are not double-counted. Verify with growing transcript fixtures.
+- Notes: the Codex parser skips `token_count`/`token_usage_record` today (Sources/Agents.swift ~364); Claude Code messages carry `usage`. No cost in euros (option c not chosen).
+- Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
+- Sprint: lead 261222-jade-bamboo · worker: 261222-rapid-ravine · attempt: 1 · model: claude-opus-5-6 · branch b025
+
+### B-023 Detect and show more harnesses and model families out of the box  `P2`
+- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "andere modellen en harnassen toevoegen, eventueel met een detectie"; scope chosen 11:18 (option c: built-ins with detection first, user-defined later as B-026)
+- Done when: Cursor, opencode, Mistral Vibe and Aider are built-in harnesses with a name, symbol and Agents-pane source line; each is detected by its own data folder on disk and offered in the Agents pane only when present; a running session in each shows in the rings with its title, activity and model (live check per harness on this Mac, or recorded transcripts where it is not installed); model names from these harnesses classify into a family (`ModelFamily.classify`), with a test per new pattern; each new parser has a fixture test in Tests/; ./test.sh passes. A harness whose sessions cannot be read locally (e.g. stored only in a database or the cloud) is recorded in Notes with why and left out, not faked.
+- Done when (added 2026-12-22, Steff): Settings › Agents has a “Check for Harnesses” action that rescans known local transcript locations, shows newly detected supported harnesses without a restart, and reports when none are found; rerunning does not duplicate entries or reset enable/disable choices.
+- Notes: today harnesses are a fixed enum in Sources/Agents.swift (`Harness`) and families come from `ModelFamily.classify`.
+- Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
+- Sprint: lead 261222-jade-bamboo · worker: 261222-coral-oak · attempt: 1 · model: claude-opus-5-6 · branch b023
+
 ### B-033 Make a 30–45 s demo video and a 10 s GIF of Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-055
 - Done when: (1) an MP4 (H.264, 1080p or more, 30–45 s, no voice, text on screen) recorded from the real app shows agents starting, the shade appearing, Explore, and agents finishing; (2) a 10 s GIF or looping WebM under 5 MB for README and social; (3) both use demo agents and a made-up vault, never Steff's own sessions or settings; (4) README shows the GIF near the top and the website links or embeds the video without third-party scripts.
 - Notes: needed for Product Hunt (2027-01-02), the press kit (B-036) and the posts. Live recording needs Steff's installed copy quit and /tmp/agentshade-app.lock.
 - Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Sprint: lead 261222-jade-bamboo · worker: 261222-refined-eclipse · attempt: 1 · model: claude-opus-5-6 · branch b033 · phase 1 (prepare, dry run on v1.8.0) now, recording after v1.9.0 is public
 
+## Ready
 ### B-034 Add a "How it was built" section to the website  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-056
 - Done when: (1) the site tells the full story of how Agentshade was built: AI coding agents, backlog and sprints (links to BACKLOG.md, CHANGELOG.md, docs/ARCHITECTURE.md), the release history, the recounted test count, Developer ID signing and notarization, no telemetry, and that the content, the launch campaign and the social media planning are made with AI in the CoachSteff.live Studio, with a link to it; (2) every number in it checked against the repo on the day of publishing; (3) the text goes through the CoachSteff.live Studio.
@@ -36,32 +53,6 @@ last_groomed: 2026-12-15
 - Done when: (1) `docs/launch/listings.md` holds per place (AlternativeTo, MacUpdate, MacBase, Mac App Supply, MacNative, Mac Menu Bar, MacAIApps, open-source-mac-os-apps, awesome-mac, awesome-claude-code) its rules, the listing text and the screenshots it needs; (2) the awesome-list pull requests are drafted against each list's contributing rules, and awesome-claude-code gets its submission as an issue, as that list asks; (3) the pull requests and the issue opened under Steff's GitHub account and the directory listings submitted, each with its link recorded here; (4) the listing texts go through the CoachSteff.live Studio.
 - Notes: Steff (2026-12-22) allows agents to open pull requests under her GitHub account. A sign-up that needs a new account or a captcha: hand that one step to Steff, then continue.
 - Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
-
-### B-023 Detect and show more harnesses and model families out of the box  `P2`
-- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "andere modellen en harnassen toevoegen, eventueel met een detectie"; scope chosen 11:18 (option c: built-ins with detection first, user-defined later as B-026)
-- Done when: Cursor, opencode, Mistral Vibe and Aider are built-in harnesses with a name, symbol and Agents-pane source line; each is detected by its own data folder on disk and offered in the Agents pane only when present; a running session in each shows in the rings with its title, activity and model (live check per harness on this Mac, or recorded transcripts where it is not installed); model names from these harnesses classify into a family (`ModelFamily.classify`), with a test per new pattern; each new parser has a fixture test in Tests/; ./test.sh passes. A harness whose sessions cannot be read locally (e.g. stored only in a database or the cloud) is recorded in Notes with why and left out, not faked.
-- Done when (added 2026-12-22, Steff): Settings › Agents has a “Check for Harnesses” action that rescans known local transcript locations, shows newly detected supported harnesses without a restart, and reports when none are found; rerunning does not duplicate entries or reset enable/disable choices.
-- Notes: today harnesses are a fixed enum in Sources/Agents.swift (`Harness`) and families come from `ModelFamily.classify`.
-- Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
-
-### B-024 Let the user choose the corner for the Explore "Return to work" button  `P2`
-- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "de 'escape' button locatie kiezen (nu standaard rechtsboven), eender welke hoek"
-- Done when: Settings offers the four corners (top left, top right default, bottom left, bottom right) as a `SettingRow` with the control right-aligned (B-020); the choice persists across relaunch; in Explore the button sits in the chosen corner with the same margins mirrored, and overlaps neither the detail panel nor the hint line; `--explore` renders of all four corners show it; existing users keep top right; ./test.sh passes with a test for the setting's default and decoding.
-- Notes: today hard-coded in Sources/Explore.swift (`ZStack(alignment: .topTrailing)`, `.padding(.top, 34).padding(.trailing, 40)`); the DetailPanel also docks right, so a right-hand corner must avoid it.
-- Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
-
-### B-025 Show each session's token use in Explore, as numbers and a chart  `P2`
-- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "een grafische en numerieke token-consumptie tracking per sessie"; scope chosen 11:18 (Explore detail panel; total split into input, output, cache)
-- Done when: Explore's session detail panel shows the session's total tokens and its split into input, output and cache (read and write where the harness records both), plus a small chart of use over the session's lifetime; for Claude Code and Codex the numbers equal the sums of the transcript's own usage records (fixture tests in Tests/); harnesses that record no usage show "No token data" instead of zero; the panel stays readable with VoiceOver (values as text, B-009); ./test.sh passes and an `--explore` render with a selected demo session shows the panel.
-- Done when (added 2026-12-22, Steff): the selected session's numeric counter updates as usage is recorded; scanning the same data again does not increase the count, and cumulative snapshots and cache fields are not double-counted. Verify with growing transcript fixtures.
-- Notes: the Codex parser skips `token_count`/`token_usage_record` today (Sources/Agents.swift ~364); Claude Code messages carry `usage`. No cost in euros (option c not chosen).
-- Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
-
-### B-040 Add a Check Now button below the automatic update toggle  `P2`
-- Added: 2026-12-22 · source: Steff, session 261220-tall-pearl
-- Done when: Settings › General shows a right-aligned “Check Now” button directly below “Check for updates automatically”; it runs the same manual check as the menu even when the toggle is off, and does not change the toggle. Verify the Settings layout and that a simulated newer release triggers the existing update notice; `./test.sh` passes.
-- Notes: follow-up to shipped B-013; reuse its manual check rather than adding a second network path.
-- Promoted: 2026-12-22 · by: 261220-tall-pearl · confirmed: 2026-12-22 (Steff, in session)
 
 ### B-026 Let users add their own harness in Settings  `P3`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus, split off B-023; requested again in 261220-tall-pearl
@@ -103,6 +94,22 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-024 Let the user choose the corner for the Explore "Return to work" button  `P2`
+- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "de 'escape' button locatie kiezen (nu standaard rechtsboven), eender welke hoek"
+- Done when: Settings offers the four corners (top left, top right default, bottom left, bottom right) as a `SettingRow` with the control right-aligned (B-020); the choice persists across relaunch; in Explore the button sits in the chosen corner with the same margins mirrored, and overlaps neither the detail panel nor the hint line; `--explore` renders of all four corners show it; existing users keep top right; ./test.sh passes with a test for the setting's default and decoding.
+- Notes: today hard-coded in Sources/Explore.swift (`ZStack(alignment: .topTrailing)`, `.padding(.top, 34).padding(.trailing, 40)`); the DetailPanel also docks right, so a right-hand corner must avoid it.
+- Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
+- Sprint: lead 261222-jade-bamboo · worker: 261222-safe-wave · attempt: 1 · model: claude-opus-5-6 · branch b024
+- Done: 2026-12-22 · evidence: lead viewed `--explore --return-corner` renders of all four corners with the Codex panel open and without selection (/tmp/b024/*-codex.png, sheet-none.png): button in the chosen corner at 34/40 pt, clear of the panel and the hint line; clock and legend shift away from a left-hand button; Settings › Overlay › Screens and coming back has a right-aligned "Return to work button" picker (/tmp/b024/settings-{light,dark}.png); worker's relaunch check on a test bundle id kept Bottom left, Steff's defaults byte-identical; Tests/ReturnCornerTests.swift (missing key gives top right, round trips) and RenderArgumentsTests; `./test.sh` passed on merged main. Commit a403aaf. Limit: a vault constellation label can sit behind a bottom-right button.
+
+### B-040 Add a Check Now button below the automatic update toggle  `P2`
+- Added: 2026-12-22 · source: Steff, session 261220-tall-pearl
+- Done when: Settings › General shows a right-aligned “Check Now” button directly below “Check for updates automatically”; it runs the same manual check as the menu even when the toggle is off, and does not change the toggle. Verify the Settings layout and that a simulated newer release triggers the existing update notice; `./test.sh` passes.
+- Notes: follow-up to shipped B-013; reuse its manual check rather than adding a second network path.
+- Promoted: 2026-12-22 · by: 261220-tall-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Sprint: lead 261222-jade-bamboo · worker: 261222-ready-owl · attempt: 1 · model: claude-opus-5-6 · branch b040
+- Done: 2026-12-22 · evidence: lead viewed -snapshotSettings General pane light and dark (/tmp/b040/general-{light,dark}.png): Check Now right-aligned with the toggles, directly below the update toggle and its footnote; worker's live AX press with -simulatedLatestVersion 9.9.9 on a b040test bundle id showed the 9.9.9 alert and left checkForUpdates false; test Tests/UpdateCheckTests.swift:137 (toggle off and on, one fetch each, stored settings unchanged); `./test.sh` 316 passed on merged main. Commit c597025.
+
 ### B-042 Remove "No account needed" from the website  `P1`
 - Added: 2026-12-22 · source: Steff, 22 Dec 2026 20:05 (via orchestrator 261222-airy-grove): confusing for a standalone app, remove it; mirrors Dayshade B-064
 - Done when: (1) no "No account needed" anywhere in `website/` (HTML and the unused `.no-account` CSS, and the `.download` wrapper if nothing else uses it, removed); (2) the Download for Mac buttons and their surroundings still look right at 1440 and 390 px, light and dark, live after `tools/deploy-website.sh` (`--check` passes).

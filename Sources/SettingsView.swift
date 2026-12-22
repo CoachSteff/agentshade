@@ -49,6 +49,7 @@ struct SettingsView: View {
     @Bindable var navigation: SettingsNavigation
     var askNotifications: () -> Void
     var preview: () -> Void
+    var checkForUpdates: () -> Void
 
     private var pane: Pane { navigation.pane }
 
@@ -85,7 +86,7 @@ struct SettingsView: View {
                         case .notify: NotifyPane(state: state, askNotifications: askNotifications)
                         case .look: LookPane(state: state, vault: vault)
                         case .agents: AgentsPane(state: state, monitor: monitor)
-                        case .general: GeneralPane(state: state)
+                        case .general: GeneralPane(state: state, updates: updates, checkForUpdates: checkForUpdates)
                         case .about: AboutPane(info: .current, updates: updates)
                         }
                     }
@@ -391,6 +392,13 @@ struct OverlayPane: View {
                     ForEach(Interaction.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
+            }
+            if state.settings.interaction == .explore {
+                SettingRow("Return to work button") {
+                    Picker("Return to work button", selection: $state.settings.returnCorner) {
+                        ForEach(ReturnCorner.allCases) { Text($0.label).tag($0) }
+                    }
+                }
             }
             SettingRow("See it on the whole screen") {
                 Button("Preview Full Screen", systemImage: "play.fill", action: preview)
@@ -764,6 +772,8 @@ struct AgentsPane: View {
 
 struct GeneralPane: View {
     @Bindable var state: ShadeState
+    let updates: UpdateChecker
+    var checkForUpdates: () -> Void
     @State private var loginEnabled = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
     @State private var confirmReset = false
@@ -781,7 +791,10 @@ struct GeneralPane: View {
 
         Card(title: "Updates") {
             ToggleRow("Check for updates automatically", isOn: $state.settings.checkForUpdates,
-                      footnote: "Off unless you turn it on. Once a day, Agentshade asks GitHub for the number of the latest release and tells you when a newer one is out. It sends nothing else and installs nothing. Check for Updates… in the menu works either way.")
+                      footnote: "Off unless you turn it on. Once a day, Agentshade asks GitHub for the number of the latest release and tells you when a newer one is out. It sends nothing else and installs nothing. Check Now works either way.")
+            SettingRow("Check for a newer release") {
+                Button("Check Now", action: checkForUpdates).disabled(updates.isChecking)
+            }
         }
 
         Card {

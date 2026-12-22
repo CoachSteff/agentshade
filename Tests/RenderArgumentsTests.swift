@@ -23,6 +23,17 @@ func renderArgumentsTests() {
     for good in ["core", "session:abc", "harness:codex", "group:0"] {
         check(parse(["--explore", "o.png", "--select", "core", "--focus", good]) == .success(RenderRequest(mode: .explore(selection: "core", focus: good), path: "o.png", width: 1800, height: 1125)), "render args: focus \(good) accepted")
     }
+    for corner in ReturnCorner.allCases {
+        var placed = RenderRequest(mode: .explore(selection: "core"), path: "o.png", width: 1800, height: 1125)
+        placed.returnCorner = corner
+        check(parse(["--explore", "o.png", "--select", "core", "--return-corner", corner.argument]) == .success(placed), "render args: return corner \(corner.argument)")
+    }
+    check(ReturnCorner.allCases.map(\.argument) == ["top-left", "top-right", "bottom-left", "bottom-right"], "render args: return corner names")
+    fails(["--explore", "o.png", "--select", "core", "--return-corner"], .missingValue("--return-corner"), "return corner without value")
+    fails(["--explore", "o.png", "--select", "core", "--return-corner", "--focus", "core"], .missingValue("--return-corner"), "return corner with flag as value")
+    for bad in ["left", "topLeft", "TOP-LEFT", "middle"] {
+        fails(["--explore", "o.png", "--select", "core", "--return-corner", bad], .invalidCorner(bad), "return corner \(bad)")
+    }
     fails(["--render", "o.png", "--size"], .missingValue("--size"), "size without value")
     for bad in ["1280", "abcxdef", "0x400", "-640x400", "infx400", "nanx400", "100000x100000", "16385x400", "640x", "1x2x3"] {
         fails(["--render", "o.png", "--size", bad], .invalidSize(bad), "size \(bad)")

@@ -151,7 +151,7 @@ final class SimulatedUpdateBackend: UpdateBackend {
     }
 }
 
-/// Holds the update notice. Checks once a day when automatic checks are on, and whenever asked from the menu.
+/// Holds the update notice. Checks once a day when automatic checks are on, and whenever asked from the menu or Settings.
 /// A failed check, a non-200 answer or bad JSON leaves the notice as it was.
 @MainActor @Observable
 final class UpdateChecker {
@@ -160,6 +160,8 @@ final class UpdateChecker {
     static let lastCheckKey = "updateLastCheck"
 
     private(set) var available: UpdateRelease?
+    /// A check you asked for is waiting for its answer; Settings disables its button meanwhile.
+    private(set) var isChecking = false
 
     @ObservationIgnored private let current: AppVersion?
     @ObservationIgnored private let userAgent: String
@@ -197,9 +199,13 @@ final class UpdateChecker {
         fetch(now: now, report: nil)
     }
 
-    /// The menu item: always checks, and reports the outcome.
+    /// The menu item and Check Now in Settings: always checks, and reports the outcome.
     func checkNow(now: Date = Date(), report: (@MainActor (Outcome) -> Void)? = nil) {
-        fetch(now: now, report: report)
+        isChecking = true
+        fetch(now: now) { [weak self] outcome in
+            self?.isChecking = false
+            report?(outcome)
+        }
     }
 
     private func fetch(now: Date, report: (@MainActor (Outcome) -> Void)?) {

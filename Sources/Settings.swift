@@ -108,6 +108,49 @@ enum Interaction: String, Codable, CaseIterable, Identifiable {
     var label: String { self == .explore ? "Explore it (Esc returns)" : "Return to work at once" }
 }
 
+/// Where Explore keeps its "Return to work" button.
+enum ReturnCorner: String, Codable, CaseIterable, Identifiable {
+    case topLeft, topRight, bottomLeft, bottomRight
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .topLeft: "Top left"
+        case .topRight: "Top right"
+        case .bottomLeft: "Bottom left"
+        case .bottomRight: "Bottom right"
+        }
+    }
+    /// The name `--return-corner` takes, such as "top-left".
+    var argument: String { label.lowercased().replacingOccurrences(of: " ", with: "-") }
+    init?(argument: String) {
+        guard let corner = Self.allCases.first(where: { $0.argument == argument }) else { return nil }
+        self = corner
+    }
+    var alignment: Alignment {
+        switch self {
+        case .topLeft: .topLeading
+        case .topRight: .topTrailing
+        case .bottomLeft: .bottomLeading
+        case .bottomRight: .bottomTrailing
+        }
+    }
+
+    /// The button's distance from the side and from the top or bottom of the screen, the same in every corner.
+    static let sideMargin = 40.0, edgeMargin = 34.0
+    /// The strip along that edge that the button needs for itself: its margin, its height (just under 32) and a gap.
+    static let strip = edgeMargin + 32 + 12
+
+    /// Where the top of the detail panel goes: centred on the right, moved only as far as it takes to clear a button on that side.
+    func panelTop(height: Double, screen: Double) -> Double {
+        let centred = (screen - height) / 2
+        return switch self {
+        case .topRight: max(centred, Self.strip)
+        case .bottomRight: min(centred, screen - Self.strip - height)
+        case .topLeft, .bottomLeft: centred
+        }
+    }
+}
+
 enum FrameRate: Int, Codable, CaseIterable, Identifiable {
     case fps30 = 30, fps60 = 60
     var id: Int { rawValue }
@@ -138,6 +181,7 @@ struct ShadeSettings: Codable, Equatable {
     var whenDone = WhenDone.keep
     var everyDisplay = true
     var interaction = Interaction.explore
+    var returnCorner = ReturnCorner.topRight
     /// Shows and hides the overlay from anywhere; `.none` when cleared.
     var shortcut = Shortcut.standard
 
