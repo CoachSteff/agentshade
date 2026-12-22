@@ -22,7 +22,7 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 | `ShortcutField.swift` | The recorder in Settings › Overlay |
 | `Settings.swift` | `ShadeSettings` (saved), `ShadeState` (live), text styles, colour helpers |
 | `SettingsView.swift` | The Settings window: Overlay, Quiet Times, Notifications, Look, Agents, General, About. Every setting is a `SettingRow` (label left, control right on one trailing edge, optional `Footnote` under it); `ToggleRow` and `SliderRow` build on it |
-| `SettingsNavigation.swift` | `SettingsNavigation`: the pane Settings shows, which `openSettings(on:)` switches before bringing the window to the front |
+| `SettingsNavigation.swift` | `SettingsNavigation`: the pane Settings shows, which `openSettings(on:)` switches before bringing the window to the front, and whether its live preview animates |
 | `AboutInfo.swift` | `AboutInfo`: name, version, build and copyright from the bundle's Info.plist, plus licence and links, shown by the About pane (the menu's About item opens Settings on it) |
 | `Display.swift` | `OverlayPlan`: which displays get an overlay window and which windows retire, from plain display IDs (no display, sleep, displays changing) |
 | `Snapshot.swift` | `SettingsSnapshot`: the `-snapshotSettings` test aid, a window server picture of the Settings window, sharpened to twice the pixels on a non-Retina screen |
@@ -87,7 +87,7 @@ Rings turn the same way at slightly different speeds, so the paths drift instead
 
 **Text styles** run through `TextStyle.write`: Braille, Runes and Ogham are letter-for-letter Unicode transliterations (Apple Braille and Apple Symbols cover them on every Mac); an installed font is drawn as is. The clock, the legend and the way back always stay readable.
 
-**Performance.** The full-screen overlay costs about a quarter of one core at 30 fps on Apple silicon, and only while it is up. Glows are radial gradients rather than blur filters, and the many small shapes are batched into few paths. `drawingGroup` did not help, so it is not used.
+**Performance.** The full-screen overlay costs about a quarter of one core at 30 fps on Apple silicon, and only while it is up. Glows are radial gradients rather than blur filters, and the many small shapes are batched into few paths. `drawingGroup` did not help, so it is not used. A `TimelineView` keeps drawing in a closed or covered window, so the app pauses the Settings preview (`SettingsPreview.runs`) whenever the window's occlusion state says it cannot be seen or the overlay covers its display.
 
 ## The night sky
 

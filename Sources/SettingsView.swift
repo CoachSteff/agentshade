@@ -73,7 +73,7 @@ struct SettingsView: View {
             VStack(spacing: 0) {
                 // Pinned above the scrolling cards, so it stays in view while you edit further down.
                 if pane != .about {
-                    PreviewCard(state: state, monitor: monitor, vault: vault, fullScreen: preview)
+                    PreviewCard(state: state, monitor: monitor, vault: vault, runs: navigation.previewRuns, fullScreen: preview)
                         .frame(height: 230)
                         .padding(.horizontal, 24).padding(.vertical, 16)
                     Divider()
@@ -281,6 +281,8 @@ struct PreviewCard: View {
     let state: ShadeState
     let monitor: AgentMonitor
     let vault: VaultMonitor
+    /// Off while the card cannot be seen; the picture then stands still.
+    var runs = true
     var fullScreen: () -> Void
 
     var body: some View {
@@ -292,7 +294,7 @@ struct PreviewCard: View {
                                     busySince: live ? monitor.busySince : Date().addingTimeInterval(-754),
                                     lastFinished: monitor.lastFinished, shownAt: nil,
                                     sky: state.settings.vaultStars ? vault.sky : nil, showHint: false),
-                  maxFPS: 20)
+                  paused: !runs, maxFPS: 20)
             .aspectRatio(screen.width / max(1, screen.height), contentMode: .fit)
             .clipShape(shape)
             .overlay(shape.strokeBorder(.white.opacity(0.15)))

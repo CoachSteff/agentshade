@@ -19,4 +19,11 @@ import Foundation
     nav.show(.look)
     pane = nav.pane
     check(pane == .look, "asking for another pane switches back")
+
+    // The live preview draws only while it can be seen (B-049).
+    check(SettingsPreview.runs(onScreen: true, windowDisplay: 1, shaded: []), "preview runs while Settings is visible")
+    check(!SettingsPreview.runs(onScreen: false, windowDisplay: 1, shaded: []), "preview stops while Settings is closed, miniaturised or covered")
+    check(!SettingsPreview.runs(onScreen: true, windowDisplay: 1, shaded: [1, 2]), "preview stops behind the shade, also a see-through one")
+    check(SettingsPreview.runs(onScreen: true, windowDisplay: 2, shaded: [1]), "preview runs on a display the shade leaves free")
+    check(!SettingsPreview.runs(onScreen: true, windowDisplay: nil, shaded: [1]), "preview stops under the shade when its display is unknown")
 }

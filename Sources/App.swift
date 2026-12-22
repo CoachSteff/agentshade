@@ -252,6 +252,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         previousApp = NSWorkspace.shared.frontmostApplication
         state.shownAt = Date()
         applyPlan(plan, screens: screens)
+        updatePreview()
         // Works after the shortcut or a menu click; shown by itself, the other app stays in front and the panel still gets the keys.
         NSApp.activate()
         overlays.first?.window.makeKey()
@@ -315,6 +316,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let (plan, screens) = overlayPlan()
         if plan.target.isEmpty { hideOverlay(); return }
         applyPlan(plan, screens: screens)
+        updatePreview()
         if !overlays.contains(where: { $0.window.isKeyWindow }) { overlays.first?.window.makeKey() }
         overlays.forEach { if $0.window.alphaValue < 1 { $0.window.animator().alphaValue = 1 } }
     }
@@ -356,6 +358,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let closing = overlays.map(\.window)
         overlays = []
         state.shownAt = nil
+        updatePreview()
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = 0.3
             closing.forEach { $0.animator().alphaValue = 0 }
@@ -411,7 +414,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.activate(ignoringOtherApps: true)
         settingsWindow?.makeKeyAndOrderFront(nil)
         settingsWindow?.orderFrontRegardless()
+        updatePreview()
     }
+
+    /// The preview in Settings animates only while it can be seen: a TimelineView keeps drawing in a closed window.
+    private func updatePreview() {
+        guard let win = settingsWindow else { return }
+        let onScreen = win.isVisible && !win.isMiniaturized && win.occlusionState.contains(.visible)
+        let runs = SettingsPreview.runs(onScreen: onScreen, windowDisplay: win.screen.flatMap(Self.displayID), shaded: overlays.map(\.id))
+        if settingsNavigation.previewRuns != runs { settingsNavigation.previewRuns = runs }
+    }
+
+    // Closing, miniaturising, hiding, switching Spaces and covering the window all change its occlusion state.
+    func windowDidChangeOcclusionState(_ note: Notification) { updatePreview() }
+    func windowDidChangeScreen(_ note: Notification) { updatePreview() }
 
     /// An open sheet would otherwise refuse Quit with a beep.
     func window(_ window: NSWindow, willPositionSheet sheet: NSWindow, using rect: NSRect) -> NSRect {
