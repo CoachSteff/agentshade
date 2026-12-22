@@ -6,6 +6,12 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+### Fixed
+
+- When the shade comes up by itself, your first click opens what you click on, on every display, and the keys you type stay on the shade: before, they went to the app behind it until you clicked (B-048).
+- Closing the shade gives the front back to the app you were in, also when Settings is open behind it (B-048).
+- Explore panels show every label and value on Retina displays with macOS 15; one or two could stay empty (B-047).
+
 ### Added
 
 - A 40-second demo video on the website and a 10-second GIF at the top of the README, recorded from the real app with demo agents (B-033).
