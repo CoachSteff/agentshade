@@ -6,13 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-024 Let the user choose the corner for the Explore "Return to work" button  `P2`
-- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "de 'escape' button locatie kiezen (nu standaard rechtsboven), eender welke hoek"
-- Done when: Settings offers the four corners (top left, top right default, bottom left, bottom right) as a `SettingRow` with the control right-aligned (B-020); the choice persists across relaunch; in Explore the button sits in the chosen corner with the same margins mirrored, and overlaps neither the detail panel nor the hint line; `--explore` renders of all four corners show it; existing users keep top right; ./test.sh passes with a test for the setting's default and decoding.
-- Notes: today hard-coded in Sources/Explore.swift (`ZStack(alignment: .topTrailing)`, `.padding(.top, 34).padding(.trailing, 40)`); the DetailPanel also docks right, so a right-hand corner must avoid it.
-- Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
-- Sprint: lead 261222-jade-bamboo · worker: 261222-safe-wave · attempt: 1 · model: claude-opus-5-6 · branch b024
-
 ### B-025 Show each session's token use in Explore, as numbers and a chart  `P2`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "een grafische en numerieke token-consumptie tracking per sessie"; scope chosen 11:18 (Explore detail panel; total split into input, output, cache)
 - Done when: Explore's session detail panel shows the session's total tokens and its split into input, output and cache (read and write where the harness records both), plus a small chart of use over the session's lifetime; for Claude Code and Codex the numbers equal the sums of the transcript's own usage records (fixture tests in Tests/); harnesses that record no usage show "No token data" instead of zero; the panel stays readable with VoiceOver (values as text, B-009); ./test.sh passes and an `--explore` render with a selected demo session shows the panel.
@@ -101,6 +94,14 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-024 Let the user choose the corner for the Explore "Return to work" button  `P2`
+- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "de 'escape' button locatie kiezen (nu standaard rechtsboven), eender welke hoek"
+- Done when: Settings offers the four corners (top left, top right default, bottom left, bottom right) as a `SettingRow` with the control right-aligned (B-020); the choice persists across relaunch; in Explore the button sits in the chosen corner with the same margins mirrored, and overlaps neither the detail panel nor the hint line; `--explore` renders of all four corners show it; existing users keep top right; ./test.sh passes with a test for the setting's default and decoding.
+- Notes: today hard-coded in Sources/Explore.swift (`ZStack(alignment: .topTrailing)`, `.padding(.top, 34).padding(.trailing, 40)`); the DetailPanel also docks right, so a right-hand corner must avoid it.
+- Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
+- Sprint: lead 261222-jade-bamboo · worker: 261222-safe-wave · attempt: 1 · model: claude-opus-5-6 · branch b024
+- Done: 2026-12-22 · evidence: lead viewed `--explore --return-corner` renders of all four corners with the Codex panel open and without selection (/tmp/b024/*-codex.png, sheet-none.png): button in the chosen corner at 34/40 pt, clear of the panel and the hint line; clock and legend shift away from a left-hand button; Settings › Overlay › Screens and coming back has a right-aligned "Return to work button" picker (/tmp/b024/settings-{light,dark}.png); worker's relaunch check on a test bundle id kept Bottom left, Steff's defaults byte-identical; Tests/ReturnCornerTests.swift (missing key gives top right, round trips) and RenderArgumentsTests; `./test.sh` passed on merged main. Commit a403aaf. Limit: a vault constellation label can sit behind a bottom-right button.
+
 ### B-040 Add a Check Now button below the automatic update toggle  `P2`
 - Added: 2026-12-22 · source: Steff, session 261220-tall-pearl
 - Done when: Settings › General shows a right-aligned “Check Now” button directly below “Check for updates automatically”; it runs the same manual check as the menu even when the toggle is off, and does not change the toggle. Verify the Settings layout and that a simulated newer release triggers the existing update notice; `./test.sh` passes.
