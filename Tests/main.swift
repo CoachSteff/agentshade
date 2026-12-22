@@ -26,6 +26,7 @@ shortcutTests()
 feedbackTests()
 MainActor.assumeIsolated { moreHarnessesTests() }
 tokenTests()
+MainActor.assumeIsolated { customHarnessTests() }
 returnCornerTests()
 
 print("\(passes) passed, \(failures) failed")

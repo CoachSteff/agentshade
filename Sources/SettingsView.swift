@@ -696,34 +696,34 @@ extension LookPane {
 struct AgentsPane: View {
     @Bindable var state: ShadeState
     let monitor: AgentMonitor
+    @State private var editing: CustomHarness?
 
     var body: some View {
         Card(title: "Harnesses", caption: "Agentshade reads the transcripts each harness writes while it works. A transcript that is still growing, and whose turn has not ended, means an agent at work.") {
             ForEach(monitor.harnesses.listed) { h in
-                let count = monitor.sessions.filter { $0.harness == h && $0.working }.count
-                SettingRow {
-                    HStack(spacing: 12) {
-                        Image(systemName: h.symbol)
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 28, height: 28)
-                            .background((count > 0 ? Color.shade : Color.gray.opacity(0.6)).gradient, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(h.name)
-                            Text(h.source).font(.caption).foregroundStyle(.secondary).monospaced()
-                        }
-                    }
-                } control: {
-                    HStack(spacing: 12) {
-                        if count > 0 {
-                            Text("\(count) working").font(.callout.weight(.medium)).foregroundStyle(Color.shade)
-                        }
-                        Toggle(h.name, isOn: enabled(h))
-                    }
+                row(.builtIn(h), isOn: enabled(h)) { EmptyView() } note: { EmptyView() }
+            }
+        }
+
+        Card(title: "Your own harnesses", caption: "For a harness that is not listed above, but writes its transcripts in a format Agentshade can read.") {
+            ForEach($state.settings.customHarnesses) { $h in
+                row(.custom(h), isOn: $h.isOn) {
+                    Button("Edit…") { editing = h }
                 } note: {
-                    EmptyView()
+                    if let problem = HarnessProblem.folder(h.folder) { Footnote(problem.message, color: .orange) }
                 }
-                .padding(.vertical, 2)
+            }
+            SettingRow(state.settings.customHarnesses.isEmpty ? "None yet" : "Another one?") {
+                Button("Add Harness…") { editing = CustomHarness() }
+            }
+        }
+        .sheet(item: $editing) { h in
+            CustomHarnessSheet(harness: h, harnesses: $state.settings.customHarnesses)
+        }
+        .onAppear {
+            // Testing aid: `-settingsSheet harness` opens the sheet, on the first harness of your own if there is one.
+            if UserDefaults.standard.string(forKey: "settingsSheet") == "harness" {
+                editing = state.settings.customHarnesses.first ?? CustomHarness()
             }
         }
 
@@ -767,11 +767,109 @@ struct AgentsPane: View {
         }
     }
 
+    private func row(_ h: AnyHarness, isOn: Binding<Bool>, @ViewBuilder edit: () -> some View, @ViewBuilder note: () -> some View) -> some View {
+        let count = monitor.sessions.filter { $0.harness == h && $0.working }.count
+        let edit = edit(), note = note()
+        return SettingRow {
+            HStack(spacing: 12) {
+                Image(systemName: h.symbol)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 28, height: 28)
+                    .background((count > 0 ? Color.shade : Color.gray.opacity(0.6)).gradient, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(h.name)
+                    Text(h.source).font(.caption).foregroundStyle(.secondary).monospaced()
+                }
+            }
+        } control: {
+            HStack(spacing: 12) {
+                if count > 0 {
+                    Text("\(count) working").font(.callout.weight(.medium)).foregroundStyle(Color.shade)
+                }
+                edit
+                Toggle(h.name, isOn: isOn)
+            }
+        } note: {
+            note
+        }
+        .padding(.vertical, 2)
+    }
+
     private func enabled(_ h: Harness) -> Binding<Bool> {
         Binding(get: { !state.settings.disabledHarnesses.contains(h) }, set: { on in
             state.settings.disabledHarnesses.removeAll { $0 == h }
             if !on { state.settings.disabledHarnesses.append(h) }
         })
+    }
+}
+
+/// Adds, changes or removes a harness of your own. Nothing is saved until the folder really holds transcripts in the chosen format.
+struct CustomHarnessSheet: View {
+    @State var harness: CustomHarness
+    @Binding var harnesses: [CustomHarness]
+    @State private var problem: HarnessProblem?
+    @Environment(\.dismiss) private var dismiss
+
+    private var isNew: Bool { !harnesses.contains { $0.id == harness.id } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(isNew ? "Add a Harness" : "Edit Harness").font(.headline)
+            SettingRow("Name") {
+                TextField("Name", text: $harness.name, prompt: Text("My harness")).textFieldStyle(.roundedBorder).frame(width: 220)
+            }
+            SettingRow("Symbol") {
+                Picker("Symbol", selection: $harness.symbol) {
+                    ForEach(HarnessSymbol.allCases) { Label($0.name, systemImage: $0.rawValue).labelStyle(.titleAndIcon).tag($0) }
+                }
+            }
+            SettingRow("Transcript folder", footnote: harness.folder.isEmpty ? "The folder the harness writes its transcripts in."
+                       : (harness.folder as NSString).abbreviatingWithTildeInPath) {
+                Button("Choose…", action: chooseFolder)
+            }
+            SettingRow("Format") {
+                Picker("Format", selection: $harness.format) {
+                    ForEach(HarnessFormat.allCases) { Text($0.name).tag($0) }
+                }
+            }
+            if let problem {
+                Label(problem.message, systemImage: "exclamationmark.triangle.fill")
+                    .font(.callout).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                if !isNew {
+                    Button("Remove", role: .destructive) {
+                        harnesses.removeAll { $0.id == harness.id }
+                        dismiss()
+                    }
+                }
+                Spacer()
+                Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(isNew ? "Add" : "Save", action: save).keyboardShortcut(.defaultAction)
+            }
+            .padding(.top, 4)
+        }
+        .padding(20)
+        .frame(width: 460)
+        .onChange(of: harness) { problem = nil }
+    }
+
+    private func save() {
+        problem = harnesses.save(harness)
+        if problem == nil { dismiss() }
+    }
+
+    private func chooseFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.showsHiddenFiles = true   // most harnesses write in a hidden folder
+        panel.prompt = "Choose"
+        NSApp.activate()
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        harness.folder = url.path
     }
 }
 

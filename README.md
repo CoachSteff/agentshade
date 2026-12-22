@@ -127,6 +127,7 @@ The live preview at the top shows every change as you make it, with your real ag
 
 **Agents**
 - Turn harnesses on or off. Cursor, opencode, Mistral Vibe and Aider are listed once they have run on your Mac; *Check for Harnesses* looks again without a restart and leaves your choices as they are.
+- Add a harness of your own: *Add Harness…* takes a name, a symbol, the folder it writes its transcripts in and their format (Claude Code, Codex, Mistral Vibe or opencode). It is added only when the folder really holds transcripts in that format, and gets its own place on the harness ring. You can edit, turn off or remove it.
 - See every session from the last ten minutes, and set how long a quiet agent still counts as working (long builds can keep an agent silent mid-turn).
 
 **General**
@@ -146,6 +147,9 @@ The live preview at the top shows every change as you make it, with your real ag
 | opencode | `~/.local/share/opencode/opencode.db` (version 1.2 or later) |
 | Mistral Vibe | `~/.vibe/logs/session/unified` |
 | Aider | `.aider.chat.history.md` in each project |
+| Your own | The folder you choose, in a format above that Agentshade can read from any folder |
+
+A harness of your own never shows a session twice. When its folder overlaps a built-in one, its sessions in that folder carry your harness's name instead (Craft Agents and Yab keep theirs), and turning it off hides them.
 
 Gemini CLI rewrites one whole file per chat, which only shows *that* it is busy, not the model or the tool.
 
@@ -157,7 +161,7 @@ The night sky reads `~/Developer/LeftBrain` when it exists; choose any other fol
 
 ## Privacy
 
-Everything stays on your Mac. Agentshade only reads: transcripts, the folders running Aiders work in, your notes vault (names, dates and links, never shown as text), and, if you turn them on, your calendar and whether the microphone or camera is in use. None of that ever leaves your Mac.
+Everything stays on your Mac. Agentshade only reads: transcripts (also in folders you add yourself), the folders running Aiders work in, your notes vault (names, dates and links, never shown as text), and, if you turn them on, your calendar and whether the microphone or camera is in use. None of that ever leaves your Mac.
 
 Agentshade tells you when a newer release is out; it never downloads or installs anything. Once a day at most, only if you turn on *Check for updates automatically* (Settings › General; off by default), and whenever you choose *Check for Updates…* in the menu or *Check Now* in Settings › General, it sends one request: `GET https://api.github.com/repos/CoachSteff/agentshade/releases/latest`, with the header `User-Agent: Agentshade/<version>` because GitHub refuses API requests without one. Nothing else is sent: no cookies, no account, no settings, no transcripts, vault or calendar data. From the answer it reads only the release number (`tag_name`) and the release page (`html_url`). When the release is newer than the one you run, the menu shows *Update to x.y.z available…* and Settings › About shows the same line with a *View Release* button; both open the release page, where you download it yourself. When you are offline or GitHub answers with an error, nothing changes. The time of the last check is kept in the app's user defaults (`updateLastCheck`), so a restart does not ask again. Turn the option off and Agentshade only asks when you choose one of those two. That request is the app's only network use.
 
@@ -191,6 +195,8 @@ build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600
 | `-snapshotScale 2` | With `-snapshotSettings`, a Retina picture at twice the pixel size, also from a non-Retina screen |
 | `-simulatedLatestVersion 9.9.9` | Answers the update check with this release instead of asking GitHub: no network, nothing stored. With `-snapshotSettings` it is the only way an update notice appears in the picture |
 | `-simulatedShortcutClash YES` | With `-snapshotSettings`, shows the warning for ⌃⌥⌘K held exclusively by another app, as if you had just pressed it; nothing is registered |
+| `-simulatedHarness /tmp/otter` | With `-snapshotSettings`, lists a made-up harness of your own, Otter, on that folder instead of your real ones; nothing is saved |
+| `-settingsSheet harness` | With `-snapshotSettings -settingsPane agents` (or `-openSettings YES`), opens the sheet that adds a harness, or edits the first of your own; the picture then shows the sheet |
 | `-settingsScrollTo shortcut` | With `-snapshotSettings` (or `-openSettings YES`), scrolls the Overlay pane to its Shortcut card; any card title in lower case works too (`feel`, `night sky`), and `end` scrolls to the bottom of the pane |
 | `-showOverlay YES` | Starts with the overlay up |
 

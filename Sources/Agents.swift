@@ -111,7 +111,7 @@ enum Harness: String, CaseIterable, Codable, Identifiable {
 
 struct AgentSession: Identifiable, Equatable {
     var id: String
-    var harness: Harness
+    var harness: AnyHarness
     var model: ModelFamily
     var modelName: String
     var title: String
@@ -127,7 +127,7 @@ struct AgentSession: Identifiable, Equatable {
     /// What it used so far; nil when its transcript records no usage.
     var tokens: TokenUsage?
     /// The file it was read from. opencode keeps every session in one database, so its ids add the session after a "#".
-    var transcript: String { harness == .opencode ? id.components(separatedBy: "#ses").first ?? id : id }
+    var transcript: String { id.range(of: ".db#", options: .backwards).map { String(id[..<$0.upperBound].dropLast()) } ?? id }
 }
 
 // MARK: - Scanning transcripts
@@ -147,6 +147,8 @@ final class TranscriptScanner: @unchecked Sendable {
     var projectFolders: Set<String> = []
     /// Sessions read from a database, kept until it changes.
     var databaseCache: [String: (Date, [DatabaseSession])] = [:]
+    /// Files in the folders of your own harnesses that turned out to be in the format chosen for them.
+    var recognised: Set<String> = []
 
     init(root: URL = FileManager.default.homeDirectoryForCurrentUser, aiderFolders: @escaping () -> [String] = AiderProcesses.folders) {
         home = root
@@ -167,8 +169,9 @@ final class TranscriptScanner: @unchecked Sendable {
     }
 
     /// `recent` is how far back finished sessions are kept (they fade out on the outer ring);
-    /// `silence` is how long a mid-turn agent may stay quiet and still count as working.
-    func scan(recent: TimeInterval, silence: TimeInterval, now: Date = Date()) -> [AgentSession] {
+    /// `silence` is how long a mid-turn agent may stay quiet and still count as working;
+    /// `custom` are the harnesses you added yourself.
+    func scan(recent: TimeInterval, silence: TimeInterval, custom: [CustomHarness] = [], now: Date = Date()) -> [AgentSession] {
         var out: [AgentSession] = []
         var craftBySdk: [String: Int] = [:]
         /// The transcript that holds each session's usage records, by session id.
@@ -191,8 +194,7 @@ final class TranscriptScanner: @unchecked Sendable {
             let p = parsed(url, fileTime) { parseClaude($0) }
             let sessionId = url.deletingPathExtension().lastPathComponent
             // Subagents write their own transcripts while the main one waits for them.
-            let sub = p.ended ? nil : files(in: url.deletingPathExtension().appendingPathComponent("subagents"), depthPattern: ["*.jsonl"], newerThan: fileTime).map(\.1).max()
-            let mtime = max(fileTime, sub ?? fileTime)
+            let mtime = p.ended ? fileTime : helpersWrote(url, since: fileTime)
             let working = isWorking(mtime, ended: p.ended, now: now, quiet: silence, pending: p.pending)
             if let i = craftBySdk[sessionId] {
                 // The same Craft session, seen through the SDK's own transcript, which is written live.
@@ -206,7 +208,7 @@ final class TranscriptScanner: @unchecked Sendable {
                 continue
             }
             let dir = url.deletingLastPathComponent().lastPathComponent
-            let harness: Harness
+            let harness: AnyHarness
             switch p.entrypoint ?? "cli" {
             case _ where dir.contains("Yab-agent"): harness = .yab
             case _ where dir.contains("-craft-agent-workspaces-"): harness = .craftAgents
@@ -266,6 +268,7 @@ final class TranscriptScanner: @unchecked Sendable {
         out += cursorSessions(recent: recent, silence: silence, now: now)
         out += opencodeSessions(recent: recent, silence: silence, now: now)
         out += vibeSessions(recent: recent, silence: silence, now: now)
+        addCustomSessions(custom, to: &out, tokenSources: &tokenSources, recent: recent, silence: silence, now: now)
         projectFolders.formUnion(out.compactMap(\.cwd))
         out += aiderSessions(recent: recent, silence: silence, now: now)
 
@@ -279,6 +282,11 @@ final class TranscriptScanner: @unchecked Sendable {
     func isWorking(_ mtime: Date, ended: Bool, now: Date, quiet: TimeInterval, pending: Bool = false) -> Bool {
         if ended { return false }
         return now.timeIntervalSince(mtime) < (pending ? max(quiet, Self.pendingGrace) : quiet)
+    }
+
+    /// When the subagents of a Claude Code transcript last wrote, or `time` when that is later.
+    func helpersWrote(_ url: URL, since time: Date) -> Date {
+        files(in: url.deletingPathExtension().appendingPathComponent("subagents"), depthPattern: ["*.jsonl"], newerThan: time).map(\.1).max() ?? time
     }
 
     func parsed(_ url: URL, _ mtime: Date, _ parse: (URL) -> Parsed) -> Parsed {
@@ -361,7 +369,7 @@ final class TranscriptScanner: @unchecked Sendable {
         return name == NSUserName() ? "Home" : name
     }
 
-    private func parseClaude(_ url: URL) -> Parsed {
+    func parseClaude(_ url: URL) -> Parsed {
         let t = tail(url)
         var p = Parsed()
         p.model = lastValue("model", in: t) { $0.hasPrefix("<") } ?? ""
@@ -397,7 +405,7 @@ final class TranscriptScanner: @unchecked Sendable {
         return p
     }
 
-    private func parseCodex(_ url: URL) -> Parsed {
+    func parseCodex(_ url: URL) -> Parsed {
         let t = tail(url, bytes: 200_000)
         var p = Parsed()
         p.model = lastValue("model", in: t) ?? lastValue("model", in: head(url)) ?? ""
@@ -501,6 +509,14 @@ final class AgentMonitor {
     let harnesses = HarnessList()
     var demo = false { didSet { publish(raw) } }
     var enabled: Set<Harness> = Set(Harness.allCases) { didSet { publish(raw) } }
+    /// The harnesses you added yourself, the ones turned off included: those keep claiming their sessions.
+    var custom: [CustomHarness] = [] {
+        didSet {
+            guard custom != oldValue else { return }
+            publish(raw)
+            tick()
+        }
+    }
     var silence: TimeInterval = 120
     var onChange: (() -> Void)?
     /// Sessions that just stopped working, so they can be announced.
@@ -530,22 +546,22 @@ final class AgentMonitor {
     }
 
     func scanNow() -> [AgentSession] {
-        scanner.scan(recent: 600, silence: silence)
+        scanner.scan(recent: 600, silence: silence, custom: custom)
     }
 
     private func tick() {
-        let silence = self.silence
+        let silence = self.silence, custom = self.custom
         queue.async { [scanner] in
-            let found = scanner.scan(recent: 600, silence: silence)
+            let found = scanner.scan(recent: 600, silence: silence, custom: custom)
             Task { @MainActor [weak self] in self?.publish(found) }
         }
     }
 
     private func publish(_ found: [AgentSession]) {
         raw = found
-        var list = found.filter { enabled.contains($0.harness) }
+        var list = Self.shown(found, enabled: enabled, custom: custom)
         if demo { list += AgentMonitor.demoSessions() }
-        list.sort { ($0.harness.rawValue, $0.title) < ($1.harness.rawValue, $1.title) }
+        list.sort { ($0.harness.id, $0.title) < ($1.harness.id, $1.title) }
         let wasBusy = isBusy
         let before = Set(sessions.filter(\.working).map(\.id))
         let now = Date()
@@ -567,10 +583,24 @@ final class AgentMonitor {
         onChange?()
     }
 
+    /// The sessions of harnesses that are turned on, under the name and symbol your own ones have now.
+    nonisolated static func shown(_ found: [AgentSession], enabled: Set<Harness>, custom: [CustomHarness]) -> [AgentSession] {
+        found.compactMap { s in
+            switch s.harness {
+            case .builtIn(let h): return enabled.contains(h) ? s : nil
+            case .custom(let c):
+                guard let now = custom.first(where: { $0.id == c.id }), now.isOn else { return nil }
+                var s = s
+                s.harness = .custom(now)
+                return s
+            }
+        }
+    }
+
     /// Sample agents, for the preview, the --render option and Demo mode.
     nonisolated static func demoSessions(now: Date = Date()) -> [AgentSession] {
-        func s(_ h: Harness, _ m: ModelFamily, _ name: String, _ title: String, _ act: String?, working: Bool = true, tokens: TokenUsage? = nil) -> AgentSession {
-            AgentSession(id: "demo-\(h.rawValue)-\(title)", harness: h, model: m, modelName: name, title: title, activity: act,
+        func s(_ h: AnyHarness, _ m: ModelFamily, _ name: String, _ title: String, _ act: String?, working: Bool = true, tokens: TokenUsage? = nil) -> AgentSession {
+            AgentSession(id: "demo-\(h.id)-\(title)", harness: h, model: m, modelName: name, title: title, activity: act,
                          lastWrite: now, working: working, tokens: tokens)
         }
         func used(_ input: Int, _ output: Int, _ read: Int, _ write: Int, _ minutes: Double) -> TokenUsage {
