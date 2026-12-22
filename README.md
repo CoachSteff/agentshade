@@ -109,7 +109,7 @@ The live preview at the top shows every change as you make it, with your real ag
 **Overlay**
 - *When it appears*: after you have been away for a while (2 minutes by default), and optionally as soon as an agent starts. *Only for work that runs at least* keeps a quick question from bringing it up. *Once I dismiss it, stay away until the agents finish* is there for when you want to watch.
 - *When the agents finish*: keep showing, marked done with the time, or fade out.
-- *Screens and coming back*: every display or only the main one; explore with mouse and keyboard, or return at the first touch.
+- *Screens and coming back*: every display or only the main one; explore with mouse and keyboard, or return at the first touch; and which corner holds the *Return to work* button while you explore (top right by default).
 - *Shortcut*: the keys that show and hide the overlay from any app, **⌃⌥⌘A** by default. Click the field and press the keys you want, with at least one of ⌘, ⌃ or ⌥; the new shortcut works at once and the menu shows it. Esc cancels, Delete or the clear button removes it, and then only the menu opens the overlay. When macOS keeps those keys for itself (⌘Q, ⌘Tab, ⌘Space, ⌃Space, the screenshot keys ⌘⇧3, 4 and 5 and the like, or any shortcut turned on in System Settings › Keyboard › Keyboard Shortcuts), or macOS refuses to register them, Settings says so and the previous shortcut stays. macOS does not tell apps about most other apps' shortcuts. It reports only an app that claimed the keys for itself alone, and then Settings says *Another app already uses* them; any other clash shows only as both apps reacting, or the overlay not responding. Choose other keys then.
 
 **Quiet Times**
@@ -175,6 +175,7 @@ build/Agentshade.app/Contents/MacOS/Agentshade --render out.png --size 2560x1600
 | `--explore out.png --select harness:codex` | Draws the overlay with something selected and its panel open (`session:…`, `harness:…`, `model:claude`, `core`, `group:0`) |
 | exit codes | `--render` and `--explore` exit 0 on success, 2 with a one-line message on bad arguments (`--size` takes 1 to 16384 per side), 1 when the file cannot be written |
 | `--explore out.png --select core --focus model:claude` | Also draws the keyboard focus ring on that target (same ids as `--select`); an unknown id or no value exits with 2 |
+| `--explore out.png --select none --return-corner bottom-left` | Puts the *Return to work* button in that corner (`top-left`, `top-right`, `bottom-left`, `bottom-right`; top right when left out, whatever your settings say); another value or none exits with 2. `--select none` draws the overlay with nothing selected and no panel |
 | `--icon out.png` | Draws the app icon at 1024 px |
 | `-snapshotSettings out.png -settingsPane look` | Saves a picture of the Settings window, sidebar included, with that pane selected (`overlay`, `quiet`, `notify`, `look`, `agents`, `general`, `about`), using demo agents, and quits. The window server takes the picture, as on screen; your own window needs no screen recording permission |
 | `-snapshotAppearance dark` | With `-snapshotSettings`, draws that picture in dark (or `light`) for this run only; the system appearance and saved settings are left alone |

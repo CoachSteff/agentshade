@@ -19,6 +19,8 @@ struct RenderRequest: Equatable {
     var time: Double? = nil
     var phase: Double? = nil
     var layer = SceneLayer.all
+    /// `--return-corner`: where `--explore` draws the "Return to work" button, whatever the saved settings say.
+    var returnCorner = ReturnCorner.topRight
 }
 
 /// Why a `--render` / `--explore` command line was refused. Each case is a usage error (exit 2).
@@ -31,6 +33,7 @@ enum RenderArgumentError: Error, Equatable {
     case sampleWithLive
     case invalidNumber(String, String)
     case invalidLayer(String)
+    case invalidCorner(String)
 
     var message: String {
         switch self {
@@ -46,6 +49,8 @@ enum RenderArgumentError: Error, Equatable {
             return "\(flag) needs a number, got '\(raw)'"
         case .invalidLayer(let raw):
             return "--layer must be base, twinkle0, twinkle1, twinkle2, twinkle3 or icons, got '\(raw)'"
+        case .invalidCorner(let raw):
+            return "--return-corner must be \(ReturnCorner.allCases.map(\.argument).joined(separator: ", ")), got '\(raw)'"
         case .sampleWithLive:
             return "--agents and --done pick sample agents, so they cannot be used with --live"
         case .invalidSize(let raw):
@@ -77,7 +82,13 @@ func parseRenderArguments(_ args: [String]) -> Result<RenderRequest, RenderArgum
             guard isExploreTarget(f) else { return .failure(.invalidTarget(f)) }
             focus = f
         }
-        return .success(RenderRequest(mode: .explore(selection: sel, focus: focus), path: path, width: 1800, height: 1125))
+        var request = RenderRequest(mode: .explore(selection: sel, focus: focus), path: path, width: 1800, height: 1125)
+        if args.contains("--return-corner") {
+            guard let v = value("--return-corner"), !v.hasPrefix("-") else { return .failure(.missingValue("--return-corner")) }
+            guard let corner = ReturnCorner(argument: v) else { return .failure(.invalidCorner(v)) }
+            request.returnCorner = corner
+        }
+        return .success(request)
     }
     if missing("--size") { return .failure(.missingValue("--size")) }
     var width = 2560.0, height = 1600.0

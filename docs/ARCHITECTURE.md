@@ -61,7 +61,7 @@ Drawing order, back to front:
 
 Rings turn the same way at slightly different speeds, so the paths drift instead of tangling. Sessions are grouped in the harness ring's order, so each group starts beside its harness, and glide to new places when sessions come and go.
 
-**Explore.** Each frame records its clickable spots in `SceneMemory.targets`. `OverlayRoot` hit-tests hover and clicks against them and passes the result back as `selection` and `hover`; the renderer dims everything outside the chosen chain. `DetailPanel` is ordinary SwiftUI on top of the canvas, so its text can be selected.
+**Explore.** Each frame records its clickable spots in `SceneMemory.targets`. `OverlayRoot` hit-tests hover and clicks against them and passes the result back as `selection` and `hover`; the renderer dims everything outside the chosen chain. `DetailPanel` is ordinary SwiftUI on top of the canvas, so its text can be selected. The *Return to work* button always sits in the corner you chose (`settings.returnCorner`) with the same margins; what else lives there makes room: the clock moves down, the legend moves up, and a panel tall enough to reach the button slides just clear of it (`ReturnCorner.panelTop`).
 
 **Text styles** run through `TextStyle.write`: Braille, Runes and Ogham are letter-for-letter Unicode transliterations (Apple Braille and Apple Symbols cover them on every Mac); an installed font is drawn as is. The clock, the legend and the way back always stay readable.
 

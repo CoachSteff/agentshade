@@ -393,6 +393,13 @@ struct OverlayPane: View {
                 }
                 .pickerStyle(.segmented)
             }
+            if state.settings.interaction == .explore {
+                SettingRow("Return to work button") {
+                    Picker("Return to work button", selection: $state.settings.returnCorner) {
+                        ForEach(ReturnCorner.allCases) { Text($0.label).tag($0) }
+                    }
+                }
+            }
             SettingRow("See it on the whole screen") {
                 Button("Preview Full Screen", systemImage: "play.fill", action: preview)
             }
