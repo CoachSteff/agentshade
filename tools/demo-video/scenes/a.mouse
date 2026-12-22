@@ -1,0 +1,9 @@
+# Points on the 1440x810 desktop. Settings > Agents shows the agents arriving, then the window closes.
+move 1290 560 .3
+wait 7.9
+move 294 41 1.1
+wait .4
+click
+wait .5
+move 1120 90 .9
+wait 2

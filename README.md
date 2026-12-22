@@ -23,6 +23,10 @@
   <!-- badges:end -->
 </p>
 
+<p align="center">
+  <img src="docs/images/agentshade-demo.gif" alt="Agentshade in ten seconds: AI agents start working, you step away and the shade appears, a click on an agent shows what it is doing, and every agent is marked done" width="720">
+</p>
+
 ## Download
 
 **[Download Agentshade for macOS](https://github.com/CoachSteff/agentshade/releases/latest/download/Agentshade.dmg)** (macOS 15 Sequoia or later, Apple silicon). The app is signed with the Developer ID of CS Workx (BE) and notarized by Apple.
