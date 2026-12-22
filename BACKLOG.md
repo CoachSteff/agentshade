@@ -1,7 +1,7 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 40
+next_id: 41
 last_groomed: 2026-12-15
 ---
 
@@ -40,6 +40,7 @@ last_groomed: 2026-12-15
 ### B-023 Detect and show more harnesses and model families out of the box  `P2`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "andere modellen en harnassen toevoegen, eventueel met een detectie"; scope chosen 11:18 (option c: built-ins with detection first, user-defined later as B-026)
 - Done when: Cursor, opencode, Mistral Vibe and Aider are built-in harnesses with a name, symbol and Agents-pane source line; each is detected by its own data folder on disk and offered in the Agents pane only when present; a running session in each shows in the rings with its title, activity and model (live check per harness on this Mac, or recorded transcripts where it is not installed); model names from these harnesses classify into a family (`ModelFamily.classify`), with a test per new pattern; each new parser has a fixture test in Tests/; ./test.sh passes. A harness whose sessions cannot be read locally (e.g. stored only in a database or the cloud) is recorded in Notes with why and left out, not faked.
+- Done when (added 2026-12-22, Steff): Settings › Agents has a “Check for Harnesses” action that rescans known local transcript locations, shows newly detected supported harnesses without a restart, and reports when none are found; rerunning does not duplicate entries or reset enable/disable choices.
 - Notes: today harnesses are a fixed enum in Sources/Agents.swift (`Harness`) and families come from `ModelFamily.classify`.
 - Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
 
@@ -52,20 +53,27 @@ last_groomed: 2026-12-15
 ### B-025 Show each session's token use in Explore, as numbers and a chart  `P2`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "een grafische en numerieke token-consumptie tracking per sessie"; scope chosen 11:18 (Explore detail panel; total split into input, output, cache)
 - Done when: Explore's session detail panel shows the session's total tokens and its split into input, output and cache (read and write where the harness records both), plus a small chart of use over the session's lifetime; for Claude Code and Codex the numbers equal the sums of the transcript's own usage records (fixture tests in Tests/); harnesses that record no usage show "No token data" instead of zero; the panel stays readable with VoiceOver (values as text, B-009); ./test.sh passes and an `--explore` render with a selected demo session shows the panel.
+- Done when (added 2026-12-22, Steff): the selected session's numeric counter updates as usage is recorded; scanning the same data again does not increase the count, and cumulative snapshots and cache fields are not double-counted. Verify with growing transcript fixtures.
 - Notes: the Codex parser skips `token_count`/`token_usage_record` today (Sources/Agents.swift ~364); Claude Code messages carry `usage`. No cost in euros (option c not chosen).
 - Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
+
+### B-040 Add a Check Now button below the automatic update toggle  `P2`
+- Added: 2026-12-22 · source: Steff, session 261220-tall-pearl
+- Done when: Settings › General shows a right-aligned “Check Now” button directly below “Check for updates automatically”; it runs the same manual check as the menu even when the toggle is off, and does not change the toggle. Verify the Settings layout and that a simulated newer release triggers the existing update notice; `./test.sh` passes.
+- Notes: follow-up to shipped B-013; reuse its manual check rather than adding a second network path.
+- Promoted: 2026-12-22 · by: 261220-tall-pearl · confirmed: 2026-12-22 (Steff, in session)
+
+### B-026 Let users add their own harness in Settings  `P3`
+- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus, split off B-023; requested again in 261220-tall-pearl
+- Done when: Settings › Agents can add a named custom harness by choosing a local transcript folder and a supported log format; a matching fixture appears under that harness without duplicating a session already detected by a built-in. The entry persists across relaunch, can be edited or removed, and an unreadable folder or unsupported format is reported without adding a non-working entry. `./test.sh` passes.
+- Notes: offer a symbol choice and use the known log parsers; arbitrary new formats are not in scope. Coordinate with B-023's discovery and parsers.
+- Promoted: 2026-12-22 · by: 261220-tall-pearl · confirmed: 2026-12-22 (Steff, in session)
 
 ## Open
 ### B-039 Submit Agentshade to the official Homebrew cask  `P3`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-061
 - Done when: (not yet defined)
 - Notes: Homebrew requires 75 stars (225 when self-submitted) and a repo older than 30 days; goal for after the launch. The own tap already works.
-- Checked: 2026-12-22, new.
-
-### B-026 Let users add their own harness in Settings  `P3`
-- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus, split off B-023 (option c: user-defined harnesses come later)
-- Done when: (not yet defined)
-- Notes: name, symbol, transcript folder and a choice from the known log formats; depends on B-023's parsers.
 - Checked: 2026-12-22, new.
 
 ## Blocked
