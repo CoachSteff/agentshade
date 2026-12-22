@@ -6,14 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-025 Show each session's token use in Explore, as numbers and a chart  `P2`
-- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "een grafische en numerieke token-consumptie tracking per sessie"; scope chosen 11:18 (Explore detail panel; total split into input, output, cache)
-- Done when: Explore's session detail panel shows the session's total tokens and its split into input, output and cache (read and write where the harness records both), plus a small chart of use over the session's lifetime; for Claude Code and Codex the numbers equal the sums of the transcript's own usage records (fixture tests in Tests/); harnesses that record no usage show "No token data" instead of zero; the panel stays readable with VoiceOver (values as text, B-009); ./test.sh passes and an `--explore` render with a selected demo session shows the panel.
-- Done when (added 2026-12-22, Steff): the selected session's numeric counter updates as usage is recorded; scanning the same data again does not increase the count, and cumulative snapshots and cache fields are not double-counted. Verify with growing transcript fixtures.
-- Notes: the Codex parser skips `token_count`/`token_usage_record` today (Sources/Agents.swift ~364); Claude Code messages carry `usage`. No cost in euros (option c not chosen).
-- Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
-- Sprint: lead 261222-jade-bamboo · worker: 261222-rapid-ravine · attempt: 1 · model: claude-opus-5-6 · branch b025
-
 ### B-023 Detect and show more harnesses and model families out of the box  `P2`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "andere modellen en harnassen toevoegen, eventueel met een detectie"; scope chosen 11:18 (option c: built-ins with detection first, user-defined later as B-026)
 - Done when: Cursor, opencode, Mistral Vibe and Aider are built-in harnesses with a name, symbol and Agents-pane source line; each is detected by its own data folder on disk and offered in the Agents pane only when present; a running session in each shows in the rings with its title, activity and model (live check per harness on this Mac, or recorded transcripts where it is not installed); model names from these harnesses classify into a family (`ModelFamily.classify`), with a test per new pattern; each new parser has a fixture test in Tests/; ./test.sh passes. A harness whose sessions cannot be read locally (e.g. stored only in a database or the cloud) is recorded in Notes with why and left out, not faked.
@@ -94,6 +86,15 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-025 Show each session's token use in Explore, as numbers and a chart  `P2`
+- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "een grafische en numerieke token-consumptie tracking per sessie"; scope chosen 11:18 (Explore detail panel; total split into input, output, cache)
+- Done when: Explore's session detail panel shows the session's total tokens and its split into input, output and cache (read and write where the harness records both), plus a small chart of use over the session's lifetime; for Claude Code and Codex the numbers equal the sums of the transcript's own usage records (fixture tests in Tests/); harnesses that record no usage show "No token data" instead of zero; the panel stays readable with VoiceOver (values as text, B-009); ./test.sh passes and an `--explore` render with a selected demo session shows the panel.
+- Done when (added 2026-12-22, Steff): the selected session's numeric counter updates as usage is recorded; scanning the same data again does not increase the count, and cumulative snapshots and cache fields are not double-counted. Verify with growing transcript fixtures.
+- Notes: the Codex parser skips `token_count`/`token_usage_record` today (Sources/Agents.swift ~364); Claude Code messages carry `usage`. No cost in euros (option c not chosen).
+- Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
+- Sprint: lead 261222-jade-bamboo · worker: 261222-rapid-ravine · attempt: 1 · model: claude-opus-5-6 · branch b025
+- Done: 2026-12-22 · evidence: lead viewed `--explore` renders (/tmp/b025/space-claude.png, lore-codex.png, space-nodata.png, and /tmp/lead/b025-merged.png on merged main with the bottom-left Return button): total, chart over the lifetime, input/output/cache read/cache write; Antigravity shows "No token data"; lead read Sources/Tokens.swift (incremental ledger per file by inode/size/offset, complete lines only, Claude usage keyed by message id, Codex latest cumulative snapshot with cached input split out of input); Tests/TokenTests.swift (split Claude message, Codex snapshots, growing fixtures, rescan unchanged, partial last line); worker cross-checked 544 local transcripts against an independent sum (all equal); `--scan` 0.85-0.95 s before, 0.94-0.97 s after; VoiceOver by code (values as text, chart label), not heard live; `./test.sh` 390 passed on merged main. Commits 053e80f, ad70c03. Claude subagent transcripts are not added to their parent session.
+
 ### B-024 Let the user choose the corner for the Explore "Return to work" button  `P2`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "de 'escape' button locatie kiezen (nu standaard rechtsboven), eender welke hoek"
 - Done when: Settings offers the four corners (top left, top right default, bottom left, bottom right) as a `SettingRow` with the control right-aligned (B-020); the choice persists across relaunch; in Explore the button sits in the chosen corner with the same margins mirrored, and overlaps neither the detail panel nor the hint line; `--explore` renders of all four corners show it; existing users keep top right; ./test.sh passes with a test for the setting's default and decoding.
