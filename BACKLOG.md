@@ -13,6 +13,13 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
 - Sprint: lead 261222-jade-bamboo · worker: 261222-refined-eclipse · attempt: 1 · model: claude-opus-5-6 · branch b033 · phase 1 (prepare, dry run on v1.8.0) now, recording after v1.9.0 is public
 
+### B-026 Let users add their own harness in Settings  `P3`
+- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus, split off B-023; requested again in 261220-tall-pearl
+- Done when: Settings › Agents can add a named custom harness by choosing a local transcript folder and a supported log format; a matching fixture appears under that harness without duplicating a session already detected by a built-in. The entry persists across relaunch, can be edited or removed, and an unreadable folder or unsupported format is reported without adding a non-working entry. `./test.sh` passes.
+- Notes: offer a symbol choice and use the known log parsers; arbitrary new formats are not in scope. Coordinate with B-023's discovery and parsers.
+- Promoted: 2026-12-22 · by: 261220-tall-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Sprint: lead 261222-jade-bamboo · worker: 261222-coral-oak · attempt: 1 · model: claude-opus-5-6 · branch b026
+
 ## Ready
 ### B-034 Add a "How it was built" section to the website  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-056
@@ -37,12 +44,6 @@ last_groomed: 2026-12-15
 - Done when: (1) `docs/launch/listings.md` holds per place (AlternativeTo, MacUpdate, MacBase, Mac App Supply, MacNative, Mac Menu Bar, MacAIApps, open-source-mac-os-apps, awesome-mac, awesome-claude-code) its rules, the listing text and the screenshots it needs; (2) the awesome-list pull requests are drafted against each list's contributing rules, and awesome-claude-code gets its submission as an issue, as that list asks; (3) the pull requests and the issue opened under Steff's GitHub account and the directory listings submitted, each with its link recorded here; (4) the listing texts go through the CoachSteff.live Studio.
 - Notes: Steff (2026-12-22) allows agents to open pull requests under her GitHub account. A sign-up that needs a new account or a captcha: hand that one step to Steff, then continue.
 - Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
-
-### B-026 Let users add their own harness in Settings  `P3`
-- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus, split off B-023; requested again in 261220-tall-pearl
-- Done when: Settings › Agents can add a named custom harness by choosing a local transcript folder and a supported log format; a matching fixture appears under that harness without duplicating a session already detected by a built-in. The entry persists across relaunch, can be edited or removed, and an unreadable folder or unsupported format is reported without adding a non-working entry. `./test.sh` passes.
-- Notes: offer a symbol choice and use the known log parsers; arbitrary new formats are not in scope. Coordinate with B-023's discovery and parsers.
-- Promoted: 2026-12-22 · by: 261220-tall-pearl · confirmed: 2026-12-22 (Steff, in session)
 
 ## Open
 ### B-043 Give each launch channel its own tagged link to the website  `P2`
