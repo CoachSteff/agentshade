@@ -148,7 +148,7 @@ struct DetailPanel: View {
         case "session":
             if let s = monitor.sessions.first(where: { $0.id == key }) { return session(s) }
         case "harness":
-            if let h = Harness(rawValue: key) { return harness(h) }
+            if let h = Harness(rawValue: key).map(AnyHarness.builtIn) ?? monitor.sessions.first(where: { $0.harness.id == key })?.harness { return harness(h) }
         case "model":
             if let m = ModelFamily(rawValue: key) { return model(m) }
         case "group":
@@ -238,7 +238,7 @@ struct DetailPanel: View {
         }))
     }
 
-    private func harness(_ h: Harness) -> (AnyView, AnyView) {
+    private func harness(_ h: AnyHarness) -> (AnyView, AnyView) {
         let mine = monitor.sessions.filter { $0.harness == h }
         let working = mine.filter(\.working).count
         return (header("Harness", h.name, .shadeCyan), AnyView(VStack(alignment: .leading, spacing: 8) {
@@ -300,8 +300,9 @@ struct DetailPanel: View {
 
 /// The desktop app behind each harness, to bring it forward.
 enum AppLink {
-    static func app(for h: Harness) -> String? {
-        switch h {
+    static func app(for harness: AnyHarness) -> String? {
+        guard case .builtIn(let h) = harness else { return nil }
+        return switch h {
         case .claudeCode: "Claude"
         case .codex: "Codex"
         case .craftAgents: "Craft Agents"

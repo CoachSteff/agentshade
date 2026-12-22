@@ -172,12 +172,12 @@ private func scannerTokenTests(_ home: URL, claude: (String, Int, Int, Int, Int,
 
     let scanner = TranscriptScanner(root: home)
     func scan() -> [AgentSession] { scanner.scan(recent: 600, silence: 120) }
-    func total(_ list: [AgentSession], _ h: Harness) -> Int? { list.first { $0.harness == h }?.tokens?.total }
+    func total(_ list: [AgentSession], _ h: AnyHarness) -> Int? { list.first { $0.harness == h }?.tokens?.total }
     let first = scan()
     check(first.count == 5, "tokens: the scanner sees all five sessions, got \(first.count)")
     check(total(first, .claudeCode) == 10 && total(first, .codex) == 110, "tokens: the scanner fills in Claude Code and Codex")
     check(total(first, .craftAgents) == 100, "tokens: a Craft session counts its Claude transcript once")
-    for h in [Harness.geminiCLI, .antigravity] {
+    for h in [AnyHarness.geminiCLI, .antigravity] {
         let s = first.first { $0.harness == h }
         check(s != nil && s?.tokens == nil && TokenReadout(s?.tokens).total.short == "No token data", "tokens: \(h.name) shows No token data")
     }

@@ -50,11 +50,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if UserDefaults.standard.bool(forKey: "simulatedShortcutClash") {
                 state.shortcutWarning = SimulatedClash.warning(keeping: state.settings.shortcut)
             }
+            // `-simulatedHarness /tmp/otter` lists a made-up harness of your own on that folder instead of the real ones.
+            if let folder = UserDefaults.standard.string(forKey: "simulatedHarness") {
+                state.settings.customHarnesses = [CustomHarness(name: "Otter", symbol: .bolt, folder: folder)]
+            }
             openSettings()
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
                 // `-snapshotScale 2` saves a Retina picture, twice the pixel size.
                 let scale = SettingsSnapshot.scale(UserDefaults.standard.integer(forKey: "snapshotScale"))
-                if let window = self?.settingsWindow, !SettingsSnapshot.save(window, scale: scale, to: URL(fileURLWithPath: out)) {
+                if let window = self?.settingsWindow.map({ $0.attachedSheet ?? $0 }), !SettingsSnapshot.save(window, scale: scale, to: URL(fileURLWithPath: out)) {
                     FileHandle.standardError.write(Data("Could not capture the Settings window\n".utf8))
                 }
                 NSApp.terminate(nil)
@@ -127,6 +131,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         monitor.demo = state.settings.demo
         monitor.silence = state.settings.silence
         monitor.enabled = Set(Harness.allCases).subtracting(state.settings.disabledHarnesses)
+        monitor.custom = state.settings.customHarnesses
         vault.path = state.settings.vaultPath ?? VaultMonitor.defaultPath
         updateIcon()
     }
@@ -392,6 +397,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.activate(ignoringOtherApps: true)
         settingsWindow?.makeKeyAndOrderFront(nil)
         settingsWindow?.orderFrontRegardless()
+    }
+
+    /// An open sheet would otherwise refuse Quit with a beep.
+    func window(_ window: NSWindow, willPositionSheet sheet: NSWindow, using rect: NSRect) -> NSRect {
+        sheet.preventsApplicationTerminationWhenModal = false
+        return rect
     }
 
     /// The menu's About item shows the About pane of Settings, which holds everything the standard panel did.

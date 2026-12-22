@@ -185,7 +185,7 @@ struct SceneRenderer {
         guard parts.count == 2 else { return nil }
         switch parts[0] {
         case "session": return [parts[1]]
-        case "harness": return Set(input.sessions.filter { $0.harness.rawValue == parts[1] }.map(\.id))
+        case "harness": return Set(input.sessions.filter { $0.harness.id == parts[1] }.map(\.id))
         case "model": return Set(input.sessions.filter { $0.model.rawValue == parts[1] }.map(\.id))
         default: return nil
         }
@@ -209,7 +209,7 @@ struct SceneRenderer {
         memory.phase += dt * s.rotation
         memory.targets = []
         let focus = self.focus
-        let focusedHarnesses = focus.map { f in Set(input.sessions.filter { f.contains($0.id) }.map(\.harness.rawValue)) }
+        let focusedHarnesses = focus.map { f in Set(input.sessions.filter { f.contains($0.id) }.map(\.harness.id)) }
         let focusedModels = focus.map { f in Set(input.sessions.filter { f.contains($0.id) }.map(\.model.rawValue)) }
         // A still frame (render, first preview frame) shows the scene settled, mid-rotation.
         let phase = memory.phase + 40
@@ -257,16 +257,14 @@ struct SceneRenderer {
                             active: activeModels.contains(m))
         }
 
-        // Harnesses: the big four always, others while they have sessions.
-        let disabled = Set(s.disabledHarnesses)
-        var harnesses = [Harness.claudeCode, .codex, .craftAgents, .antigravity].filter { !disabled.contains($0) }
-        for h in Harness.allCases where !harnesses.contains(h) && input.sessions.contains(where: { $0.harness == h }) { harnesses.append(h) }
+        // Harnesses: the big four always, others while they have sessions, your own last.
+        let harnesses = AnyHarness.ring(sessions: input.sessions, disabled: s.disabledHarnesses)
         let harnessNodes = harnesses.enumerated().map { i, h -> RingNode in
             let a = -Double.pi / 2 + (Double(i) + 0.5) / Double(max(1, harnesses.count)) * 2 * .pi + spin2
             let rr = r2 * (0.86 + 0.14 * stage(2))
             let mine = working.filter { $0.harness == h }
             let rgb = RGB.average(Array(Set(mine.map(\.model))).map(tint)) ?? ink.mix(th.base, 0.3)
-            return RingNode(id: h.rawValue, angle: a, radius: rr, point: polar(center, rr, a), presence: stage(2), rgb: rgb, active: !mine.isEmpty)
+            return RingNode(id: h.id, angle: a, radius: rr, point: polar(center, rr, a), presence: stage(2), rgb: rgb, active: !mine.isEmpty)
         }
 
         let sessionNodes = layoutSessions(center: center, r: r3 * (0.9 + 0.1 * stage(3)), spin: spin3, dt: dt, presence: stage(3), order: harnesses)
@@ -280,15 +278,15 @@ struct SceneRenderer {
         additive.blendMode = .plusLighter
         for node in sessionNodes {
             guard let sess = memory.nodes[node.id]?.session,
-                  let h = harnessNodes.first(where: { $0.id == sess.harness.rawValue }) else { continue }
+                  let h = harnessNodes.first(where: { $0.id == sess.harness.id }) else { continue }
             connect(&additive, from: node, to: h, center: center, rgb: tint(sess.model), unit: unit, t: t,
                     strength: node.presence * (sess.working ? 1 : 0.25) * dim(focus?.contains(sess.id) ?? true) * (focus?.contains(sess.id) == true ? 1.6 : 1), flowing: sess.working, seed: pathSeed(node.id))
         }
         var pairs = Set<String>()
         for sess in input.sessions {
-            let key = "\(sess.harness.rawValue)|\(sess.model.rawValue)"
+            let key = "\(sess.harness.id)|\(sess.model.rawValue)"
             guard !pairs.contains(key),
-                  let h = harnessNodes.first(where: { $0.id == sess.harness.rawValue }),
+                  let h = harnessNodes.first(where: { $0.id == sess.harness.id }),
                   let m = modelNodes.first(where: { $0.id == sess.model.rawValue }) else { continue }
             pairs.insert(key)
             let live = input.sessions.contains { $0.working && $0.harness == sess.harness && $0.model == sess.model }
@@ -357,9 +355,9 @@ struct SceneRenderer {
     }
 
     /// Spreads sessions evenly; new ones fade in, finished ones fade out, and everyone glides to their new slot.
-    private func layoutSessions(center: CGPoint, r: Double, spin: Double, dt: Double, presence: Double, order: [Harness]) -> [RingNode] {
+    private func layoutSessions(center: CGPoint, r: Double, spin: Double, dt: Double, presence: Double, order: [AnyHarness]) -> [RingNode] {
         // Grouped in the harness ring's order, so each group starts out beside its harness.
-        let rank = { (h: Harness) in order.firstIndex(of: h) ?? 99 }
+        let rank = { (h: AnyHarness) in order.firstIndex(of: h) ?? 99 }
         let shown = Array(input.sessions.sorted { (rank($0.harness), $0.title) < (rank($1.harness), $1.title) }.prefix(18))
         let ids = Set(shown.map(\.id))
         let k = 1 - exp(-dt * 2.2)
@@ -983,7 +981,7 @@ struct SceneRenderer {
               color: ink.color((0.4 + 0.5 * lit) * a), subColor: n.rgb.color(0.85 * a), size: unit * 0.56)
     }
 
-    private func harnessNode(_ gc: inout GraphicsContext, _ n: RingNode, harness: Harness, center: CGPoint, unit: Double, t: Double) {
+    private func harnessNode(_ gc: inout GraphicsContext, _ n: RingNode, harness: AnyHarness, center: CGPoint, unit: Double, t: Double) {
         let a = n.presence
         guard a > 0 else { return }
         let lit = n.active ? 1.0 : 0.35

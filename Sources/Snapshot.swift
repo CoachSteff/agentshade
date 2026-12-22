@@ -79,6 +79,8 @@ enum SettingsSnapshot {
             if let list = all(NSTableView.self, in: sidebar).first {
                 redraw(list, over: list.convert(list.bounds, to: nil).intersection(content), vibrant: true)
             }
+        } else if let sheet = window.contentView {
+            redraw(sheet, over: sheet.convert(sheet.bounds, to: nil))
         }
         for title in all(NSTextField.self, in: frame) where title.stringValue == window.title {
             redraw(title, over: title.convert(title.bounds, to: nil))

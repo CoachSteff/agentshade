@@ -206,6 +206,8 @@ struct ShadeSettings: Codable, Equatable {
     // Detection
     var silence: Double = 120
     var disabledHarnesses: [Harness] = []
+    /// The harnesses you added yourself.
+    var customHarnesses: [CustomHarness] = []
     var demo = false
 
     // General
@@ -228,6 +230,13 @@ struct ShadeSettings: Codable, Equatable {
         // Before 1.6 the shortcut was fixed and could only be turned off.
         if storedDict["shortcut"] == nil, storedDict["hotKey"] as? Bool == false {
             dict["shortcut"] = ["keyCode": 0, "modifiers": 0]
+        }
+        // One harness of your own this version cannot read (a format from a newer one) must not cost you every setting.
+        if let own = storedDict["customHarnesses"] as? [Any] {
+            dict["customHarnesses"] = own.filter {
+                guard let entry = $0 as? [String: Any], let data = try? JSONSerialization.data(withJSONObject: entry) else { return false }
+                return (try? JSONDecoder().decode(CustomHarness.self, from: data)) != nil
+            }
         }
         guard let merged = try? JSONSerialization.data(withJSONObject: dict),
               let s = try? JSONDecoder().decode(ShadeSettings.self, from: merged) else { return ShadeSettings() }

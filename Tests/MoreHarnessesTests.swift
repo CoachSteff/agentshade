@@ -156,6 +156,19 @@ import SQLite3
     check(inVibe("over")?.title == "Grind the flour" && inVibe("over")?.ended == true && inVibe("over")?.activity == nil, "idle Vibe session is done")
     check(inVibe("local")?.model == .local, "Vibe's local model counts as local")
 
+    // MARK: The same files as a harness of your own
+
+    for (format, home, folders) in [(HarnessFormat.vibe, "vibe", [".vibe", ".vibe/logs/session/unified"]), (.opencode, "oc2", [".local/share/opencode"])] {
+        for folder in folders {
+            let own = CustomHarness(name: "Otter", folder: root.appendingPathComponent("\(home)/\(folder)").path, format: format)
+            check(HarnessProblem.check(own, among: []) == nil, "own: \(folder) is a \(format.name) folder")
+            for at in [home, "nobody"] {
+                let list = TranscriptScanner(root: root.appendingPathComponent(at), aiderFolders: { [] }).scan(recent: 600, silence: 120, custom: [own], now: now)
+                check(list.count == scan(home).count && list.allSatisfy { $0.harness == .custom(own) }, "own: \(folder) shows each \(format.name) session once from \(at) (\(list.count))")
+            }
+        }
+    }
+
     // MARK: Aider
 
     let start = "\n# aider chat started at 2026-12-22 22:21:02\n\n> Aider v0.86.2  \n"

@@ -12,13 +12,11 @@ enum ExploreTargets {
     /// Every target in focus order: sessions, harnesses, models, the core, then constellations.
     /// Mirrors what the scene draws (at most 18 sessions, the harnesses and models it keeps on screen).
     static func make(sessions: [AgentSession], disabledHarnesses: [Harness], groups: [Sky.Group]) -> [ExploreTarget] {
-        let disabled = Set(disabledHarnesses)
-        var harnesses = [Harness.claudeCode, .codex, .craftAgents, .antigravity].filter { !disabled.contains($0) }
-        for h in Harness.allCases where !harnesses.contains(h) && sessions.contains(where: { $0.harness == h }) { harnesses.append(h) }
+        let harnesses = AnyHarness.ring(sessions: sessions, disabled: disabledHarnesses)
         var models = ModelFamily.core
         if sessions.contains(where: { $0.model == .other }) { models.append(.other) }
 
-        let rank = { (h: Harness) in harnesses.firstIndex(of: h) ?? 99 }
+        let rank = { (h: AnyHarness) in harnesses.firstIndex(of: h) ?? 99 }
         let shown = Array(sessions.sorted { (rank($0.harness), $0.title) < (rank($1.harness), $1.title) }.prefix(18))
         var out: [ExploreTarget] = []
         for s in shown {
@@ -27,7 +25,7 @@ enum ExploreTargets {
         }
         for h in harnesses {
             let mine = sessions.filter { $0.harness == h }
-            out.append(.init(id: "harness:\(h.rawValue)", label: "Harness \(h.name)", value: count(mine)))
+            out.append(.init(id: "harness:\(h.id)", label: "Harness \(h.name)", value: count(mine)))
         }
         for m in models {
             out.append(.init(id: "model:\(m.rawValue)", label: "Model \(m.name)", value: count(sessions.filter { $0.model == m })))

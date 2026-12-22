@@ -45,7 +45,7 @@ extension TranscriptScanner {
         return list
     }
 
-    private func session(_ s: DatabaseSession, _ harness: Harness, silence: TimeInterval, now: Date) -> AgentSession {
+    private func session(_ s: DatabaseSession, _ harness: AnyHarness, silence: TimeInterval, now: Date) -> AgentSession {
         AgentSession(id: s.id, harness: harness, model: .classify(s.model, connection: s.provider), modelName: s.model,
                      title: s.title ?? project(s.cwd) ?? harness.name, activity: s.ended ? nil : s.activity, lastWrite: s.lastWrite,
                      working: isWorking(s.lastWrite, ended: s.ended, now: now, quiet: silence, pending: s.pending), ended: s.ended, cwd: s.cwd)
@@ -181,8 +181,8 @@ extension TranscriptScanner {
     // MARK: opencode
 
     /// One database for every session. Version 2 keeps them in `session_v2`, version 1 in `session`.
-    func opencodeSessions(recent: TimeInterval, silence: TimeInterval, now: Date) -> [AgentSession] {
-        let url = home.appendingPathComponent(".local/share/opencode/opencode.db")
+    func opencodeSessions(in folder: URL? = nil, recent: TimeInterval, silence: TimeInterval, now: Date) -> [AgentSession] {
+        let url = (folder ?? home.appendingPathComponent(".local/share/opencode")).appendingPathComponent("opencode.db")
         guard let changed = DatabaseCopy.changed(url), changed > cutoff(recent, now) else { return [] }
         let since = String(Int((now.timeIntervalSince1970 - 86_400) * 1000))
         return fromDatabase(url, changed) { db in
@@ -262,8 +262,8 @@ extension TranscriptScanner {
     // MARK: Mistral Vibe
 
     /// Vibe keeps a folder per session: a summary it rewrites at every step, and a journal of the steps themselves.
-    func vibeSessions(recent: TimeInterval, silence: TimeInterval, now: Date) -> [AgentSession] {
-        files(in: home.appendingPathComponent(".vibe/logs/session/unified"), depthPattern: ["*", "listing-summary.json"], newerThan: cutoff(recent, now)).compactMap { url, mtime in
+    func vibeSessions(in folder: URL? = nil, recent: TimeInterval, silence: TimeInterval, now: Date) -> [AgentSession] {
+        files(in: folder ?? home.appendingPathComponent(".vibe/logs/session/unified"), depthPattern: ["*", "listing-summary.json"], newerThan: cutoff(recent, now)).compactMap { url, mtime in
             let p = parsed(url, mtime) { parseVibe($0) }
             guard p.entrypoint == nil else { return nil }
             return AgentSession(id: url.path, harness: .mistralVibe, model: .classify(p.model, connection: p.connection), modelName: p.model,

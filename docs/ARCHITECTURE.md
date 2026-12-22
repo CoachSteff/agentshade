@@ -10,6 +10,7 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 | `MoreHarnesses.swift` | The scanner's readers for Cursor, opencode, Mistral Vibe and Aider, and `AiderProcesses`: the folders running Aiders work in |
 | `DatabaseCopy.swift` | Reads another app's SQLite database through a clone, never the original |
 | `HarnessList.swift` | Which harnesses Settings › Agents lists, and *Check for Harnesses* |
+| `CustomHarness.swift` | Harnesses you add yourself: `CustomHarness` (saved), `AnyHarness` (what a session carries: built-in or your own), `HarnessProblem` (the check before one is added) and the scanner's reading of their folders |
 | `Tokens.swift` | `TokenCounter` and `TokenLedger`: each session's token use, counted from its transcript; `TokenReadout` and `TokenSection`: the same in words and in Explore's panel |
 | `Vault.swift` | `VaultReader` and `VaultMonitor`: a Markdown vault turned into a star map |
 | `Scene.swift` | `SceneView` and `SceneRenderer`: everything drawn on the overlay |
@@ -39,6 +40,7 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 - **Cursor.** The `cursor-agent` database holds the chat's name and model as hex-encoded JSON and its messages as JSON. The app's transcripts name no model; that comes from `~/.cursor/ai-tracking` when it is there.
 - **Mistral Vibe** rewrites `listing-summary.json` at every step, with the status, title and folder; the tool comes from the journal beside it.
 - **Aider** has only a Markdown history per project. A `####` line starts a turn, the `> Tokens:` report ends it. Folders come from the process list and from other sessions' `cwd`; folders macOS guards are skipped.
+- **Your own harnesses** reuse the Claude Code, Codex, Vibe and opencode readers on a folder you chose. They come after the built-in readers, and a file is known by its device and inode, so neither a link nor a folder inside `~/.claude/projects` shows a session twice: the one already found gets your harness's name instead. Craft Agents and Yab sessions keep theirs, because those are recognised by more than their format.
 - Sessions of helpers (subagents) of these harnesses are not shown on their own.
 - **Model family** comes from the model name (`ModelFamily.classify`), also from "provider/model" names, with an Ollama or LM Studio connection counting as local.
 - `AgentMonitor` publishes the list on the main actor, keeps when each session started its current stretch (`workingSince`), and reports sessions that stop (`onFinished`) for notifications.

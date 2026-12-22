@@ -20,7 +20,7 @@ func writePNG<V: View>(_ view: V, to path: String, scale: CGFloat = 1) {
 
 // `Agentshade --scan` prints the sessions it can see right now.
 if args.contains("--scan") {
-    let found = TranscriptScanner().scan(recent: 600, silence: 120)
+    let found = TranscriptScanner().scan(recent: 600, silence: 120, custom: ShadeSettings.load().customHarnesses.filter(\.isOn))
     for s in found.sorted(by: { $0.lastWrite > $1.lastWrite }) {
         let age = Int(Date().timeIntervalSince(s.lastWrite))
         print("\(s.working ? "WORKING" : "idle   ")  \(s.harness.name.padding(toLength: 13, withPad: " ", startingAt: 0)) \(s.model.name.padding(toLength: 8, withPad: " ", startingAt: 0)) \(s.modelName.padding(toLength: 20, withPad: " ", startingAt: 0)) \(s.title)  [\(s.activity ?? "-")]  \(age)s ago")
@@ -66,7 +66,7 @@ if let parsed = parseRenderArguments(args) {
         switch request.mode {
         case .render:
             let sample = (try? pickSampleSessions(AgentMonitor.demoSessions(), agents: request.agents, done: request.done).get()) ?? []
-            let sessions = args.contains("--live") ? TranscriptScanner().scan(recent: 600, silence: 120) : sample
+            let sessions = args.contains("--live") ? TranscriptScanner().scan(recent: 600, silence: 120, custom: ShadeSettings.load().customHarnesses.filter(\.isOn)) : sample
             var settings = ShadeSettings.load()
             settings.demo = false
             if let theme = value("--theme").flatMap(ThemeID.init(rawValue:)) { settings.theme = theme }
