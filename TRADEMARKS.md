@@ -6,8 +6,11 @@ The code and documentation in this repository are licensed under the GNU General
 **Not covered by that licence, all rights reserved by Steff Vanhaverbeke:**
 
 - the name CoachSteff and the signature "Designed by CoachSteff";
-- any CoachSteff logo or mark. This repository ships none; the name appears in the author lines of `README.md` and the
-  About panel (`Sources/App.swift`) and in the bundle identifier `io.github.coachsteff.agentshade`.
+- the CoachSteff.live logo of the website's brand bar, in `website/img/coachsteff-ink.svg`,
+  `website/img/coachsteff.svg` (its dark version) and `website/img/coachsteff-mark.svg`.
+
+The name also appears in the author lines of `README.md` and the About panel (`Sources/App.swift`) and in the bundle
+identifier `io.github.coachsteff.agentshade`.
 
 **What that means if you build on this.** Use, study and change the code under the GPL. If you distribute a changed
 version, give it your own name, bundle identifier and author line, and do not present it as Steff's or as a CoachSteff

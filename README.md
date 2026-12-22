@@ -5,7 +5,7 @@
 <h1 align="center">Agentshade</h1>
 
 <p align="center">
-  A screen shade for macOS that shows your AI agents at work. By Steff Vanhaverbeke, <a href="https://coachsteff.live">CoachSteff.live</a>.<br>
+  An idle screen for your Mac that shows your AI agents at work. By Steff Vanhaverbeke, <a href="https://coachsteff.live">CoachSteff.live</a>.<br>
   Website: <a href="https://agentshade.coachsteff.live">agentshade.coachsteff.live</a>
 </p>
 
@@ -37,7 +37,7 @@ To build it yourself from source instead, see [Install](#install).
 
 > **An educational example, not a project to contribute to.** This macOS version of Agentshade is published so you can read it, copy it and adapt it under the GPL, without the CoachSteff brand ([TRADEMARKS.md](TRADEMARKS.md)). Please do not open issues or pull requests; they are closed without review. See [CONTRIBUTING.md](CONTRIBUTING.md). Only the macOS version is open source: the coming Windows version is a separate app and will not be.
 
-Agentshade is a screen shade for macOS that appears while your AI agents work. Step away from your Mac and it covers every display with a slowly turning, glowing map of everything that is running: a dense star cluster at the centre, a ring of models around it, a ring of harnesses around that, and an outer ring of live sessions, each saying what it is doing right now. Light flows from every session through its harness and model into the core.
+Agentshade is an idle screen for your Mac that shows your AI agents at work. Step away from your Mac while they are busy and it covers every display with a slowly turning, glowing map of everything that is running: a dense star cluster at the centre, a ring of models around it, a ring of harnesses around that, and an outer ring of live sessions, each saying what it is doing right now. Light flows from every session through its harness and model into the core.
 
 It knows by itself when Claude Code, Codex, Craft Agents, Antigravity and others are at work, so there is nothing to start or stop.
 

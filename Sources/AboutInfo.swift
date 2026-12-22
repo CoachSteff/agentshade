@@ -27,7 +27,7 @@ struct AboutInfo {
     var icon: NSImage { NSApp.applicationIconImage }
     var versionLine: String { "Version \(version) (\(build))" }
 
-    static let tagline = "A screen shade for while your agents work: a glowing brain inside rings of models, harnesses and sessions."
+    static let tagline = "An idle screen for your Mac that shows your AI agents at work."
     static let signaturePrefix = "Designed by"
     static var signature: String { "\(signaturePrefix) \(designer.title)" }
     static let licence = "Free software under the GNU General Public License, version 3 or later. You may use, study, share and change it, as long as what you share stays under the same licence."
