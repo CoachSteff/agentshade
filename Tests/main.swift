@@ -24,6 +24,7 @@ MainActor.assumeIsolated { settingsNavigationTests() }
 MainActor.assumeIsolated { exploreFocusTests() }
 shortcutTests()
 feedbackTests()
+tokenTests()
 
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)

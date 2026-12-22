@@ -221,6 +221,8 @@ struct DetailPanel: View {
             fact("Last write", s.lastWrite.formatted(date: .omitted, time: .standard))
             if let cwd = s.cwd { fact("Folder", cwd, mono: true) }
             Divider().overlay(.white.opacity(0.1)).padding(.vertical, 4)
+            TokenSection(usage: s.tokens, tint: s.model.color)
+            Divider().overlay(.white.opacity(0.1)).padding(.vertical, 4)
             if let app = AppLink.app(for: s.harness) { action("Open \(app)", "arrow.up.forward.app") { AppLink.open(app) } }
             if let cwd = s.cwd { action("Show Folder in Finder", "folder") { NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: cwd) } }
             if !s.id.hasPrefix("demo-") {

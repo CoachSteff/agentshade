@@ -104,6 +104,8 @@ struct AgentSession: Identifiable, Equatable {
     var workedFor: TimeInterval?
     /// The project folder the agent works in, when the transcript says.
     var cwd: String?
+    /// What it used so far; nil when its transcript records no usage.
+    var tokens: TokenUsage?
 }
 
 // MARK: - Scanning transcripts
@@ -115,6 +117,7 @@ final class TranscriptScanner: @unchecked Sendable {
     /// Where the harnesses keep their folders (`.claude`, `.codex`, …): the home folder, or a temporary one in tests.
     private let home: URL
     private var cache: [String: (Date, Parsed)] = [:]
+    private let tokenCounter = TokenCounter()
 
     init(root: URL = FileManager.default.homeDirectoryForCurrentUser) { home = root }
 
@@ -136,6 +139,8 @@ final class TranscriptScanner: @unchecked Sendable {
     func scan(recent: TimeInterval, silence: TimeInterval, now: Date = Date()) -> [AgentSession] {
         var out: [AgentSession] = []
         var craftBySdk: [String: Int] = [:]
+        /// The transcript that holds each session's usage records, by session id.
+        var tokenSources: [String: (URL, TokenFormat)] = [:]
 
         // Craft Agents keeps one session.jsonl per session, with the model in its first line.
         for (url, mtime) in files(in: home.appendingPathComponent(".craft-agent/workspaces"), depthPattern: ["*", "sessions", "*", "session.jsonl"], newerThan: now.addingTimeInterval(-max(recent, 86_400))) {
@@ -163,6 +168,7 @@ final class TranscriptScanner: @unchecked Sendable {
                 out[i].working = working
                 out[i].ended = p.ended
                 if out[i].cwd == nil { out[i].cwd = p.cwd }
+                tokenSources[out[i].id] = (url, .claude)
                 out[i].activity = working ? (p.activity ?? out[i].activity) : nil
                 if out[i].modelName.isEmpty { out[i].modelName = p.model; out[i].model = .classify(p.model) }
                 continue
@@ -177,6 +183,7 @@ final class TranscriptScanner: @unchecked Sendable {
             }
             out.append(AgentSession(id: url.path, harness: harness, model: .classify(p.model), modelName: p.model,
                                     title: p.title ?? harness.name, activity: p.activity, lastWrite: mtime, working: working, ended: p.ended, cwd: p.cwd))
+            tokenSources[url.path] = (url, .claude)
         }
 
         // Codex files its rollouts by date, so only today's and yesterday's folders matter.
@@ -188,6 +195,7 @@ final class TranscriptScanner: @unchecked Sendable {
                 out.append(AgentSession(id: url.path, harness: .codex, model: .classify(p.model.isEmpty ? "gpt" : p.model), modelName: p.model,
                                         title: p.title ?? "Codex", activity: p.activity, lastWrite: mtime,
                                         working: isWorking(mtime, ended: p.ended, now: now, quiet: silence, pending: p.pending), ended: p.ended, cwd: p.cwd))
+                tokenSources[url.path] = (url, .codex)
             }
         }
 
@@ -222,7 +230,7 @@ final class TranscriptScanner: @unchecked Sendable {
                                     activity: nil, lastWrite: mtime, working: now.timeIntervalSince(mtime) < 30))
         }
 
-        return out.filter { $0.working || now.timeIntervalSince($0.lastWrite) < recent }
+        return tokenCounter.attach(to: out.filter { $0.working || now.timeIntervalSince($0.lastWrite) < recent }, from: tokenSources)
     }
 
     /// How long a pending tool call keeps an agent working. File cutoffs for harnesses that detect pending tools must reach this far.
@@ -520,19 +528,22 @@ final class AgentMonitor {
 
     /// Sample agents, for the preview, the --render option and Demo mode.
     nonisolated static func demoSessions(now: Date = Date()) -> [AgentSession] {
-        func s(_ h: Harness, _ m: ModelFamily, _ name: String, _ title: String, _ act: String?, working: Bool = true) -> AgentSession {
+        func s(_ h: Harness, _ m: ModelFamily, _ name: String, _ title: String, _ act: String?, working: Bool = true, tokens: TokenUsage? = nil) -> AgentSession {
             AgentSession(id: "demo-\(h.rawValue)-\(title)", harness: h, model: m, modelName: name, title: title, activity: act,
-                         lastWrite: now, working: working)
+                         lastWrite: now, working: working, tokens: tokens)
+        }
+        func used(_ input: Int, _ output: Int, _ read: Int, _ write: Int, _ minutes: Double) -> TokenUsage {
+            .sample(input: input, output: output, cacheRead: read, cacheWrite: write, minutes: minutes, turns: 10 + Int(minutes / 3), now: now)
         }
         return [
-            s(.claudeCode, .claude, "claude-opus-5-5", "agentshade", "editing"),
-            s(.claudeCode, .claude, "claude-sonnet-5-5", "dayshade", "running commands"),
-            s(.codex, .chatgpt, "gpt-6.1", "invoice-service", "reading"),
-            s(.craftAgents, .claude, "claude-opus-5-5", "Weekly planning", "searching"),
+            s(.claudeCode, .claude, "claude-opus-5-5", "agentshade", "editing", tokens: used(18_420, 96_310, 6_842_900, 412_760, 94)),
+            s(.claudeCode, .claude, "claude-sonnet-5-5", "dayshade", "running commands", tokens: used(7_930, 41_280, 2_317_400, 188_050, 47)),
+            s(.codex, .chatgpt, "gpt-6.1", "invoice-service", "reading", tokens: used(143_200, 28_640, 1_096_700, 0, 33)),
+            s(.craftAgents, .claude, "claude-opus-5-5", "Weekly planning", "searching", tokens: used(4_110, 22_470, 864_300, 97_600, 21)),
             s(.craftAgents, .local, "qwen3:32b", "Draft newsletter", "editing"),
             s(.craftAgents, .mistral, "mistral-large", "Translate course", nil, working: false),
             s(.antigravity, .gemini, "gemini-3-pro", "Antigravity", "editing"),
-            s(.yab, .claude, "claude-haiku-5-5", "Research", "on the web"),
+            s(.yab, .claude, "claude-haiku-5-5", "Research", "on the web", tokens: used(2_860, 9_740, 318_200, 54_900, 12)),
         ]
     }
 }
