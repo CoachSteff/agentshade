@@ -39,7 +39,7 @@ To build it yourself from source instead, see [Install](#install).
 
 Agentshade is an idle screen for your Mac that shows your AI agents at work. Step away from your Mac while they are busy and it covers every display with a slowly turning, glowing map of everything that is running: a dense star cluster at the centre, a ring of models around it, a ring of harnesses around that, and an outer ring of live sessions, each saying what it is doing right now. Light flows from every session through its harness and model into the core.
 
-It knows by itself when Claude Code, Codex, Craft Agents, Antigravity and others are at work, so there is nothing to start or stop.
+It knows by itself when Claude Code, Codex, Craft Agents, Antigravity, Cursor, opencode, Mistral Vibe, Aider and others are at work, so there is nothing to start or stop.
 
 ![Agentshade in the Deep Space theme](docs/images/space.jpg)
 
