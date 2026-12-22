@@ -1,12 +1,24 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 41
+next_id: 47
 last_groomed: 2026-12-15
 ---
 
 ## Doing
 ## Ready
+### B-041 Put "Report a bug" and "Suggest an idea" buttons in the website's brand bar  `P1`
+- Added: 2026-12-22 · source: Steff, 22 Dec 2026 20:01 and 20:05 (via orchestrator 261222-airy-grove): an easy way to give feedback, on GitHub only, as clear buttons at the top right of the logo bar; mirrors Dayshade B-063
+- Done when: (1) the brand bar on `website/index.html` keeps the CoachSteff.live logo on the left and shows two buttons on the right, "Report a bug" and "Suggest an idea", opening `https://github.com/CoachSteff/feedback/issues/new?template=bug-report-agentshade.yml` and `…?template=idea-agentshade.yml` (forms with App already set to Agentshade), never the shared `bug-report.yml`; (2) the Feedback links in the Open source section and the footer go to the same two forms instead of the repo home page; (3) README.md and CONTRIBUTING.md feedback mentions link the same two forms and both keep "no code contributions" (commit only); (4) buttons look right and stay on one line with the logo at 1440 and 390 px, light and dark, in a local preview and live after `tools/deploy-website.sh` (`--check` passes); (5) `./test.sh` passes; Sign in and Start free stay in the footer (B-030).
+- Notes: website only, no app release. The app's "Send Feedback…" already opens `bug-report-agentshade.yml` (B-027, Sources/Feedback.swift).
+- Promoted: 2026-12-22 · by: 261222-rapid-shoal · confirmed: 2026-12-22 (Steff, 20:05, via orchestrator)
+
+### B-042 Remove "No account needed" from the website  `P1`
+- Added: 2026-12-22 · source: Steff, 22 Dec 2026 20:05 (via orchestrator 261222-airy-grove): confusing for a standalone app, remove it; mirrors Dayshade B-064
+- Done when: (1) no "No account needed" anywhere in `website/` (HTML and the unused `.no-account` CSS, and the `.download` wrapper if nothing else uses it, removed); (2) the Download for Mac buttons and their surroundings still look right at 1440 and 390 px, light and dark, live after `tools/deploy-website.sh` (`--check` passes).
+- Notes: reverses B-030 criterion 3 (Steff, 22 Dec 2026 20:05).
+- Promoted: 2026-12-22 · by: 261222-rapid-shoal · confirmed: 2026-12-22 (Steff, 20:05, via orchestrator)
+
 ### B-033 Make a 30–45 s demo video and a 10 s GIF of Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-055
 - Done when: (1) an MP4 (H.264, 1080p or more, 30–45 s, no voice, text on screen) recorded from the real app shows agents starting, the shade appearing, Explore, and agents finishing; (2) a 10 s GIF or looping WebM under 5 MB for README and social; (3) both use demo agents and a made-up vault, never Steff's own sessions or settings; (4) README shows the GIF near the top and the website links or embeds the video without third-party scripts.
@@ -70,6 +82,30 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-22 · by: 261220-tall-pearl · confirmed: 2026-12-22 (Steff, in session)
 
 ## Open
+### B-043 Give each launch channel its own tagged link to the website  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan "Lanceerplan Agentshade en Dayshade (herzien)" (2026-12-22), section Meten: UTM links per channel following the existing convention
+- Done when: (1) `docs/launch/links.md` lists one link to https://agentshade.coachsteff.live per channel (Product Hunt, LinkedIn, X, Bluesky, r/ClaudeAI, r/ClaudeCode, the directories and awesome lists of B-037, the press kit), tagged per Steff's existing UTM convention (found in LeftBrain or asked once, never invented); (2) `tools/launch-stats.sh` counts page views per `utm_source` from the site log; (3) the links open the site with no redirect and no third-party script.
+- Notes: before 2027-01-02. Visitor log without IPs already in place (B-031).
+- Checked: 2026-12-22, new.
+
+### B-044 Prepare the Product Hunt gallery and thumbnail for Agentshade  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22): Product Hunt launch Saturday 2027-01-02 09:01, scheduled up to 30 days ahead
+- Done when: (1) a thumbnail and gallery images in the sizes Product Hunt asks for on the day they are made (recorded here with the source), made with demo agents and a made-up vault, never Steff's own sessions or settings; (2) the demo video of B-033 as the first gallery item; (3) name, tagline (the one tagline of B-029, shortened only if the limit requires) and description saved in `docs/launch/product-hunt.md`, the text going through the CoachSteff.live Studio.
+- Notes: after B-033. Steff makes her own personal Product Hunt account; scheduling the launch is not part of this item.
+- Checked: 2026-12-22, new.
+
+### B-045 Make the changelog easy to read for launch visitors  `P3`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22): "een onrustige changelog" is one of the weak spots
+- Done when: (1) every released version in CHANGELOG.md opens with one plain sentence on what it brings a user; (2) website-only and tooling entries sit under one clearly named heading per version, after the user-facing ones; (3) no version number, date or release link changes, and the GitHub release notes are left as they are.
+- Notes: before 2027-01-02 if time allows.
+- Checked: 2026-12-22, new.
+
+### B-046 List Agentshade on Peerlist, Uneed and DevHunt the week after Product Hunt  `P3`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), channel table: calmer launch boards, optional, the week after Product Hunt
+- Done when: (1) each board's rules checked and recorded in `docs/launch/listings.md`, skipping any board that forbids AI-written submissions; (2) listings submitted between 2027-01-04 and 2027-01-08 under Steff's account, each link recorded here; (3) the listing texts go through the CoachSteff.live Studio.
+- Notes: optional. A sign-up that needs a new account or a captcha: hand that one step to Steff, then continue.
+- Checked: 2026-12-22, new.
+
 ### B-039 Submit Agentshade to the official Homebrew cask  `P3`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-061
 - Done when: (not yet defined)
@@ -99,7 +135,7 @@ last_groomed: 2026-12-15
 
 ### B-030 Move "Sign in" and "Start free" from the website header to the footer  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-054
-- Done when: (1) the brand bar of website/index.html keeps the CoachSteff.live logo but no longer shows "Sign in" or "Start free"; (2) both links sit in the footer; (3) next to every "Download for Mac" the page says "No account needed"; (4) checked in a local preview at 1440 and 390 px wide, and live after `tools/deploy-website.sh`.
+- Done when: (1) the brand bar of website/index.html keeps the CoachSteff.live logo but no longer shows "Sign in" or "Start free"; (2) both links sit in the footer; (3) ~~next to every "Download for Mac" the page says "No account needed"~~ (reversed by Steff, 22 Dec 2026 20:05: removed, see B-042); (4) checked in a local preview at 1440 and 390 px wide, and live after `tools/deploy-website.sh`.
 - Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
 - Started: 2026-12-22
 - Done: 2026-12-22 · evidence: (1) brand bar shows only the CoachSteff.live logo (live page: no Sign in in the brand bar); (2) Sign in and Start free in the footer; (3) "No account needed" twice, at both Download for Mac buttons (live HTML count 2); (4) lead rendered 1440 and 390 px (no horizontal overflow) and checked the live page after `tools/deploy-website.sh` (check passed). Merge ccdbe24.
