@@ -7,8 +7,7 @@ The code and documentation in this repository are licensed under the GNU General
 
 - the name CoachSteff and the signature "Designed by CoachSteff";
 - the CoachSteff.live logo of the website's brand bar, in `website/img/coachsteff-ink.svg`,
-  `website/img/coachsteff.svg` (its dark version) and `website/img/coachsteff-mark.svg`, and any other CoachSteff logo
-  or mark.
+  `website/img/coachsteff.svg` (its dark version) and `website/img/coachsteff-mark.svg`.
 
 The name also appears in the author lines of `README.md` and the About panel (`Sources/App.swift`) and in the bundle
 identifier `io.github.coachsteff.agentshade`.
