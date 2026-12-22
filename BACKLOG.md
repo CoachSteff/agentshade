@@ -6,19 +6,22 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-## Ready
 ### B-047 Draw every row of the first Explore panel completely  `P2`
 - Added: 2026-12-22 · source: B-033 worker 261222-refined-eclipse, seen while recording the demo: the first panel opened after the shade appears misses text: a session panel without its "Model" label, or a core panel without the value of its "Models" row (seen 3 of 3 and 1 of 1 in v1.8.0 on macOS 15.7.7, Tart, Retina); the second panel is complete. Suspect `.textSelection(.enabled)` on DetailPanel with the opening transition.
 - Done when: on macOS 15 (Tart VM) and on this Mac, the first panel opened after the shade appears, for a session, a harness and the core, shows every label and value (screenshots of each, light of the default theme); a reproduction recipe is in the item; `./test.sh` passes.
+- Sprint: lead 261222-jade-bamboo · worker: 261222-refined-eclipse · attempt: 1 · model: claude-opus-5-6 · branch b047 · for an unpublished v1.9.1 (orchestrator 261222-airy-grove, 23:54)
 
 ### B-048 Open what you click on the first click after the shade appears by itself  `P2`
 - Added: 2026-12-22 · source: B-033 worker 261222-refined-eclipse, seen while recording the demo: after idle, the first click on a node only highlights it and opens nothing (seen once in v1.8.0, Tart); after a click on empty space, or when Agentshade was already in front, clicks work. Probably the overlay window does not accept the first mouse click.
 - Done when: with another app in front and the shade shown by the idle timer, one click on a session opens its panel (live check in a Tart VM, 5 of 5); keyboard behaviour unchanged; `./test.sh` passes.
+- Sprint: lead 261222-jade-bamboo · worker: 261222-wild-crow · attempt: 1 · model: claude-opus-5-6 · branch b048 · for an unpublished v1.9.1
 
 ### B-049 Keep the shade at full frame rate while the Settings window exists  `P3`
 - Added: 2026-12-22 · source: B-033 worker 261222-refined-eclipse, seen while recording the demo: while the Settings window exists, also after it was closed, the shade runs at about 20 fps instead of 30 to 50 fps in the same VM; the Settings preview seems to keep drawing.
 - Done when: the Settings preview stops drawing when the window is closed or hidden behind the shade; a measured frame rate of the shade with and without a closed Settings window (same machine, method recorded) differs by less than 10%; `./test.sh` passes.
+- Sprint: lead 261222-jade-bamboo · worker: 261222-wild-crow (after B-048) · attempt: 1 · model: claude-opus-5-6 · branch b048 · for an unpublished v1.9.1
 
+## Ready
 ### B-034 Add a "How it was built" section to the website  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-056
 - Done when: (1) the site tells the full story of how Agentshade was built: AI coding agents, backlog and sprints (links to BACKLOG.md, CHANGELOG.md, docs/ARCHITECTURE.md), the release history, the recounted test count, Developer ID signing and notarization, no telemetry, and that the content, the launch campaign and the social media planning are made with AI in the CoachSteff.live Studio, with a link to it; (2) every number in it checked against the repo on the day of publishing; (3) the text goes through the CoachSteff.live Studio.
