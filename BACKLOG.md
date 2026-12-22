@@ -6,6 +6,11 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
+## Ready
+## Open
+## Blocked
+
+## Done
 ### B-021 Prepare the website for Windows and polish screenshots and Install  `P1`
 - Added: 2026-12-22 · source: Steff via coordinator 261221-silver-surge (11:21): greyed-out Windows button, cast shadows like coachsteff.live, separated install options, anticipate Windows, only macOS is open source
 - Done when:
@@ -15,14 +20,9 @@ last_groomed: 2026-12-15
   4. The page reads as "macOS now, Windows coming": requirements and download copy name macOS explicitly so a Windows part can slot in later; no date, no sign-up form, no new external request.
   5. It is clear that only the macOS version is open source (GPL-3.0-or-later) and the coming Windows version will not be: the Open source section, meta descriptions, the licence and purpose pills (through `tools/badges.swift` if they come from there) and README's matching lines; LICENSE and TRADEMARKS.md untouched beyond at most a one-line clarification.
   6. Captures in headless Chrome at 1440 and 390 px, light and dark, of the hero and the install section, reviewed on Opus; Lighthouse mobile (median of three) not lower than before the change; `./test.sh` passes; deployed with `tools/deploy-website.sh` only after the coordinator's go (website-only grant, 22 Dec 2026).
-- Started: 2026-12-22
-- Sprint: 261221-lean-spring · worker: 261222-fine-steel · attempt: 1 · model: claude-opus-5-5 · branch b-021
+- Done: 2026-12-22 · evidence (lead, on b-021 7723305 plus the lead's wrap fix, merged main): 1. hero capture at 1440 and 390: greyed disabled button 'Download for Windows' (a disabled button, not a link) with 'Windows version coming soon' under it. 2. --shadow uses coachsteff.live's values from its live Base CSS (`figure img{box-shadow:var(--shadow)}`, light and dark, named in the commit), on hero, themes, story, Explore and Settings pictures. 3. install capture: Download for macOS, Homebrew (own part with Copy buttons), Build it yourself, with a rule between each; long commands now wrap and are fully readable at 1440 and 390 (coordinator's fix). 4. install lead names macOS 15 on Apple silicon and says Windows is coming soon; no date, form or new request. 5. 'Only the macOS version is open source' live; pills 'macOS code · GPL-3.0-or-later'; README matches; LICENSE and TRADEMARKS.md unchanged. 6. worker's Lighthouse mobile medians equal on main and the branch; ./test.sh 297/0 on merged main; the coordinator said go at 11:30; deployed, live and in step · commit 72a003a
+- Changelog: none for the app; website and README only.
 
-## Ready
-## Open
-## Blocked
-
-## Done
 ### B-020 Right-align the controls in every Settings pane  `P1`
 - Added: 2026-12-21 · source: Steff via coordinator 261221-silver-surge (22:18): "all controls in the settings panes aligned to the right as much as possible", modelled on Dayshade's General pane (Dayshade B-044)
 - Done when:
