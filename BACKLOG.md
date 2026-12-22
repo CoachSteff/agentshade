@@ -6,6 +6,14 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
+### B-038 Re-test the v1.8.0 release from DMG and Homebrew on a clean macOS 15 VM  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-057
+- Done when: on a fresh Tart clone of the cached macOS Sequoia image (Gatekeeper enabled first): (1) the quarantined `releases/latest/download/Agentshade.dmg` passes spctl "Notarized Developer ID" and the app starts; (2) `brew install --cask coachsteff/tap/agentshade` installs the same version and `brew uninstall --cask agentshade` removes it; (3) both outcomes recorded with versions, and the clone deleted (the cached image stays).
+- Notes: after v1.8.0. Recipe in project memory (B-014, 21 Dec 2026).
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Started: 2026-12-22
+- Sprint: lead 261222-grand-pearl · worker: 261222-prime-flow · attempt: 1 · model: claude-sonnet-5-6
+
 ### B-029 Use one tagline everywhere: "An idle screen for your Mac that shows your AI agents at work"  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-053
 - Done when: (1) README's subtitle and first sentence, the website `<title>`, og:description and twitter:description carry "An idle screen for your Mac that shows your AI agents at work"; (2) the GitHub repo description of CoachSteff/agentshade says the same (`gh repo view` shows it); (3) the Homebrew cask `desc` says the same without the leading article (brew style rejects "A"/"An") and `brew style` passes; (4) `tools/deploy-website.sh --check` passes after deploy.
@@ -17,12 +25,6 @@ last_groomed: 2026-12-15
 - Released: v1.8.0
 
 ## Ready
-### B-038 Re-test the v1.8.0 release from DMG and Homebrew on a clean macOS 15 VM  `P2`
-- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-057
-- Done when: on a fresh Tart clone of the cached macOS Sequoia image (Gatekeeper enabled first): (1) the quarantined `releases/latest/download/Agentshade.dmg` passes spctl "Notarized Developer ID" and the app starts; (2) `brew install --cask coachsteff/tap/agentshade` installs the same version and `brew uninstall --cask agentshade` removes it; (3) both outcomes recorded with versions, and the clone deleted (the cached image stays).
-- Notes: after v1.8.0. Recipe in project memory (B-014, 21 Dec 2026).
-- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
-
 ### B-033 Make a 30–45 s demo video and a 10 s GIF of Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-055
 - Done when: (1) an MP4 (H.264, 1080p or more, 30–45 s, no voice, text on screen) recorded from the real app shows agents starting, the shade appearing, Explore, and agents finishing; (2) a 10 s GIF or looping WebM under 5 MB for README and social; (3) both use demo agents and a made-up vault, never Steff's own sessions or settings; (4) README shows the GIF near the top and the website links or embeds the video without third-party scripts.
