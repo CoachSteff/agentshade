@@ -6,6 +6,8 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+## [1.9.1] - Unreleased
+
 ### Fixed
 
 - When the shade comes up by itself, your first click opens what you click on, on every display, and the keys you type stay on the shade: before, they went to the app behind it until you clicked (B-048).
@@ -163,7 +165,8 @@ The first release.
 - Settings window with a live preview: Overlay, Quiet Times, Notifications, Look, Agents and General.
 - Released under the GNU GPL v3 or later.
 
-[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.9.1...HEAD
+[1.9.1]: https://github.com/CoachSteff/agentshade/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/CoachSteff/agentshade/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/CoachSteff/agentshade/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/CoachSteff/agentshade/compare/v1.6.1...v1.7.0
