@@ -6,22 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-041 Put "Report a bug" and "Suggest an idea" buttons in the website's brand bar  `P1`
-- Added: 2026-12-22 · source: Steff, 22 Dec 2026 20:01 and 20:05 (via orchestrator 261222-airy-grove): an easy way to give feedback, on GitHub only, as clear buttons at the top right of the logo bar; mirrors Dayshade B-063
-- Done when: (1) the brand bar on `website/index.html` keeps the CoachSteff.live logo on the left and shows two buttons on the right, "Report a bug" and "Suggest an idea", opening `https://github.com/CoachSteff/feedback/issues/new?template=bug-report-agentshade.yml` and `…?template=idea-agentshade.yml` (forms with App already set to Agentshade), never the shared `bug-report.yml`; (2) the Feedback links in the Open source section and the footer go to the same two forms instead of the repo home page; (3) README.md and CONTRIBUTING.md feedback mentions link the same two forms and both keep "no code contributions" (commit only); (4) buttons look right and stay on one line with the logo at 1440 and 390 px, light and dark, in a local preview and live after `tools/deploy-website.sh` (`--check` passes); (5) `./test.sh` passes; Sign in and Start free stay in the footer (B-030).
-- Notes: website only, no app release. The app's "Send Feedback…" already opens `bug-report-agentshade.yml` (B-027, Sources/Feedback.swift).
-- Promoted: 2026-12-22 · by: 261222-rapid-shoal · confirmed: 2026-12-22 (Steff, 20:05, via orchestrator)
-- Sprint: lead 261222-rapid-shoal · worker: 261222-witty-nebula · attempt: 1 · model: claude-sonnet-5-6 · branch b-041
-- Started: 2026-12-22
-
-### B-042 Remove "No account needed" from the website  `P1`
-- Added: 2026-12-22 · source: Steff, 22 Dec 2026 20:05 (via orchestrator 261222-airy-grove): confusing for a standalone app, remove it; mirrors Dayshade B-064
-- Done when: (1) no "No account needed" anywhere in `website/` (HTML and the unused `.no-account` CSS, and the `.download` wrapper if nothing else uses it, removed); (2) the Download for Mac buttons and their surroundings still look right at 1440 and 390 px, light and dark, live after `tools/deploy-website.sh` (`--check` passes).
-- Notes: reverses B-030 criterion 3 (Steff, 22 Dec 2026 20:05).
-- Promoted: 2026-12-22 · by: 261222-rapid-shoal · confirmed: 2026-12-22 (Steff, 20:05, via orchestrator)
-- Sprint: lead 261222-rapid-shoal · worker: 261222-witty-nebula · attempt: 1 · model: claude-sonnet-5-6 · branch b-041
-- Started: 2026-12-22
-
 ## Ready
 ### B-033 Make a 30–45 s demo video and a 10 s GIF of Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-055
@@ -119,6 +103,26 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-042 Remove "No account needed" from the website  `P1`
+- Added: 2026-12-22 · source: Steff, 22 Dec 2026 20:05 (via orchestrator 261222-airy-grove): confusing for a standalone app, remove it; mirrors Dayshade B-064
+- Done when: (1) no "No account needed" anywhere in `website/` (HTML and the unused `.no-account` CSS, and the `.download` wrapper if nothing else uses it, removed); (2) the Download for Mac buttons and their surroundings still look right at 1440 and 390 px, light and dark, live after `tools/deploy-website.sh` (`--check` passes).
+- Notes: reverses B-030 criterion 3 (Steff, 22 Dec 2026 20:05).
+- Promoted: 2026-12-22 · by: 261222-rapid-shoal · confirmed: 2026-12-22 (Steff, 20:05, via orchestrator)
+- Sprint: lead 261222-rapid-shoal · worker: 261222-witty-nebula · attempt: 1 · model: claude-sonnet-5-6 · branch b-041
+- Started: 2026-12-22
+- Done: 2026-12-22 · evidence: (1) "No account needed" 0 times in website/ and on the live page, `.no-account` 0 times in the live style.css, the `.download` wrapper and rule removed; (2) lead viewed the hero and Install section live at 1440 and 390 px, light and dark: Download for Mac, the disabled Windows button and View on GitHub sit as before. Merge 790fd70, deployed with `tools/deploy-website.sh`, `--check` passed.
+- Changelog: none, website only
+
+### B-041 Put "Report a bug" and "Suggest an idea" buttons in the website's brand bar  `P1`
+- Added: 2026-12-22 · source: Steff, 22 Dec 2026 20:01 and 20:05 (via orchestrator 261222-airy-grove): an easy way to give feedback, on GitHub only, as clear buttons at the top right of the logo bar; mirrors Dayshade B-063
+- Done when: (1) the brand bar on `website/index.html` keeps the CoachSteff.live logo on the left and shows two buttons on the right, "Report a bug" and "Suggest an idea", opening `https://github.com/CoachSteff/feedback/issues/new?template=bug-report-agentshade.yml` and `…?template=idea-agentshade.yml` (forms with App already set to Agentshade), never the shared `bug-report.yml`; (2) the Feedback links in the Open source section and the footer go to the same two forms instead of the repo home page; (3) README.md and CONTRIBUTING.md feedback mentions link the same two forms and both keep "no code contributions" (commit only); (4) buttons look right and stay on one line with the logo at 1440 and 390 px, light and dark, in a local preview and live after `tools/deploy-website.sh` (`--check` passes); (5) `./test.sh` passes; Sign in and Start free stay in the footer (B-030).
+- Notes: website only, no app release. The app's "Send Feedback…" already opens `bug-report-agentshade.yml` (B-027, Sources/Feedback.swift).
+- Promoted: 2026-12-22 · by: 261222-rapid-shoal · confirmed: 2026-12-22 (Steff, 20:05, via orchestrator)
+- Sprint: lead 261222-rapid-shoal · worker: 261222-witty-nebula · attempt: 1 · model: claude-sonnet-5-6 · branch b-041
+- Started: 2026-12-22
+- Done: 2026-12-22 · evidence: (1) brand bar website/index.html:39-42 with the two buttons, style.css feedback-nav rules; live HTML has `template=bug-report-agentshade.yml` and `template=idea-agentshade.yml` 3 times each (bar, Open source, footer), the shared bug-report.yml and the bare feedback repo link 0 times; (2) Open source paragraph and footer link both forms (lead read the diff); (3) README.md:38 and CONTRIBUTING.md:10-11 link both forms, "do not open pull requests" kept; (4) lead captured the live page over CDP at 1440 and 390 px, light and dark: logo and buttons on one line (button tops 18 px at 1440, 20 px at 390), scrollWidth equals the viewport; (5) `./test.sh` 302 passed on merged main; Sign in and Start free still in the footer. Merge 790fd70, deployed with `tools/deploy-website.sh`, `--check` passed. Website only, no app release.
+- Changelog: none, website and repo docs only
+
 ### B-029 Use one tagline everywhere: "An idle screen for your Mac that shows your AI agents at work"  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-053
 - Done when: (1) README's subtitle and first sentence, the website `<title>`, og:description and twitter:description carry "An idle screen for your Mac that shows your AI agents at work"; (2) the GitHub repo description of CoachSteff/agentshade says the same (`gh repo view` shows it); (3) the Homebrew cask `desc` says the same without the leading article (brew style rejects "A"/"An") and `brew style` passes; (4) `tools/deploy-website.sh --check` passes after deploy.
