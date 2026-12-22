@@ -6,13 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-040 Add a Check Now button below the automatic update toggle  `P2`
-- Added: 2026-12-22 · source: Steff, session 261220-tall-pearl
-- Done when: Settings › General shows a right-aligned “Check Now” button directly below “Check for updates automatically”; it runs the same manual check as the menu even when the toggle is off, and does not change the toggle. Verify the Settings layout and that a simulated newer release triggers the existing update notice; `./test.sh` passes.
-- Notes: follow-up to shipped B-013; reuse its manual check rather than adding a second network path.
-- Promoted: 2026-12-22 · by: 261220-tall-pearl · confirmed: 2026-12-22 (Steff, in session)
-- Sprint: lead 261222-jade-bamboo · worker: 261222-ready-owl · attempt: 1 · model: claude-opus-5-6 · branch b040
-
 ### B-024 Let the user choose the corner for the Explore "Return to work" button  `P2`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "de 'escape' button locatie kiezen (nu standaard rechtsboven), eender welke hoek"
 - Done when: Settings offers the four corners (top left, top right default, bottom left, bottom right) as a `SettingRow` with the control right-aligned (B-020); the choice persists across relaunch; in Explore the button sits in the chosen corner with the same margins mirrored, and overlaps neither the detail panel nor the hint line; `--explore` renders of all four corners show it; existing users keep top right; ./test.sh passes with a test for the setting's default and decoding.
@@ -108,6 +101,14 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-040 Add a Check Now button below the automatic update toggle  `P2`
+- Added: 2026-12-22 · source: Steff, session 261220-tall-pearl
+- Done when: Settings › General shows a right-aligned “Check Now” button directly below “Check for updates automatically”; it runs the same manual check as the menu even when the toggle is off, and does not change the toggle. Verify the Settings layout and that a simulated newer release triggers the existing update notice; `./test.sh` passes.
+- Notes: follow-up to shipped B-013; reuse its manual check rather than adding a second network path.
+- Promoted: 2026-12-22 · by: 261220-tall-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Sprint: lead 261222-jade-bamboo · worker: 261222-ready-owl · attempt: 1 · model: claude-opus-5-6 · branch b040
+- Done: 2026-12-22 · evidence: lead viewed -snapshotSettings General pane light and dark (/tmp/b040/general-{light,dark}.png): Check Now right-aligned with the toggles, directly below the update toggle and its footnote; worker's live AX press with -simulatedLatestVersion 9.9.9 on a b040test bundle id showed the 9.9.9 alert and left checkForUpdates false; test Tests/UpdateCheckTests.swift:137 (toggle off and on, one fetch each, stored settings unchanged); `./test.sh` 316 passed on merged main. Commit c597025.
+
 ### B-042 Remove "No account needed" from the website  `P1`
 - Added: 2026-12-22 · source: Steff, 22 Dec 2026 20:05 (via orchestrator 261222-airy-grove): confusing for a standalone app, remove it; mirrors Dayshade B-064
 - Done when: (1) no "No account needed" anywhere in `website/` (HTML and the unused `.no-account` CSS, and the `.download` wrapper if nothing else uses it, removed); (2) the Download for Mac buttons and their surroundings still look right at 1440 and 390 px, light and dark, live after `tools/deploy-website.sh` (`--check` passes).

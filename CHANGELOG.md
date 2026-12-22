@@ -6,6 +6,10 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+### Added
+
+- Settings › General has a Check Now button below "Check for updates automatically": the same check as Check for Updates… in the menu, whether the automatic check is on or off (B-040).
+
 ## [1.8.0] - 2026-12-22
 
 ### Added
