@@ -6,16 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-029 Use one tagline everywhere: "An idle screen for your Mac that shows your AI agents at work"  `P2`
-- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-053
-- Done when: (1) README's subtitle and first sentence, the website `<title>`, og:description and twitter:description carry "An idle screen for your Mac that shows your AI agents at work"; (2) the GitHub repo description of CoachSteff/agentshade says the same (`gh repo view` shows it); (3) the Homebrew cask `desc` says the same without the leading article (brew style rejects "A"/"An") and `brew style` passes; (4) `tools/deploy-website.sh --check` passes after deploy.
-- Notes: "screen shade" reads as a screen dimmer on the Mac (launch plan). The About pane's `AboutInfo.tagline` follows. Repo description and cask desc are outward-facing, granted 22 Dec 2026 for v1.8.0.
-- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
-- Started: 2026-12-22
-- Sprint: lead 261222-grand-pearl · worker: 261222-deft-birch · attempt: 1 · model: claude-sonnet-5-6 · branch b-029 (repo description and cask desc: lead)
-- Notes: (1) live: README, `<title>`, og/twitter description, hero line and About pane carry the tagline; (2) `gh repo view` shows it; (4) `tools/deploy-website.sh --check` passed after deploy. (3) not met as written: `brew style` rejects a platform name in a cask desc ("Description shouldn't contain the platform"), so the tap 1.8.0 (64d7cf1) says "Idle screen that shows your AI agents at work"; waiting on Steff whether that wording is acceptable.
-- Released: v1.8.0
-
 ## Ready
 ### B-033 Make a 30–45 s demo video and a 10 s GIF of Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-055
@@ -81,6 +71,15 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-029 Use one tagline everywhere: "An idle screen for your Mac that shows your AI agents at work"  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-053
+- Done when: (1) README's subtitle and first sentence, the website `<title>`, og:description and twitter:description carry "An idle screen for your Mac that shows your AI agents at work"; (2) the GitHub repo description of CoachSteff/agentshade says the same (`gh repo view` shows it); (3) the Homebrew cask `desc` says the same without the leading article (brew style rejects "A"/"An") and `brew style` passes; (4) `tools/deploy-website.sh --check` passes after deploy.
+- Notes: "screen shade" reads as a screen dimmer on the Mac (launch plan). The About pane's `AboutInfo.tagline` follows. Repo description and cask desc are outward-facing, granted 22 Dec 2026 for v1.8.0.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Started: 2026-12-22
+- Done: 2026-12-22 · evidence: (1) live README, `<title>`, og/twitter description, hero line and About pane carry the tagline; (2) `gh repo view` shows it; (3) tap 1.8.0 (64d7cf1) desc "Idle screen that shows your AI agents at work", `brew style` no offenses; Steff, 22 Dec 2026 19:59 (via orchestrator 261222-fluid-bluff): "1a", keep that wording, since brew style rejects a platform word; (4) `tools/deploy-website.sh --check` passed after deploy. Merge ccdbe24.
+- Released: v1.8.0
+
 ### B-038 Re-test the v1.8.0 release from DMG and Homebrew on a clean macOS 15 VM  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-057
 - Done when: on a fresh Tart clone of the cached macOS Sequoia image (Gatekeeper enabled first): (1) the quarantined `releases/latest/download/Agentshade.dmg` passes spctl "Notarized Developer ID" and the app starts; (2) `brew install --cask coachsteff/tap/agentshade` installs the same version and `brew uninstall --cask agentshade` removes it; (3) both outcomes recorded with versions, and the clone deleted (the cached image stays).
