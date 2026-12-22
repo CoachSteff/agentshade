@@ -231,7 +231,7 @@ struct DetailPanel: View {
             if let app = AppLink.app(for: s.harness) { action("Open \(app)", "arrow.up.forward.app") { AppLink.open(app) } }
             if let cwd = s.cwd { action("Show Folder in Finder", "folder") { NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: cwd) } }
             if !s.id.hasPrefix("demo-") {
-                action("Show Transcript in Finder", "doc.text") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: s.id)]) }
+                action("Show Transcript in Finder", "doc.text") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: s.transcript)]) }
             }
         }))
     }
@@ -305,7 +305,7 @@ enum AppLink {
         case .craftAgents: "Craft Agents"
         case .antigravity: "Antigravity"
         case .yab: "Yab"
-        case .geminiCLI, .agentSDK: nil
+        case .geminiCLI, .agentSDK, .cursor, .opencode, .mistralVibe, .aider: nil
         }
     }
 

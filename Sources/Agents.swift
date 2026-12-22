@@ -35,20 +35,28 @@ enum ModelFamily: String, CaseIterable, Codable, Identifiable {
     static let core: [ModelFamily] = [.claude, .chatgpt, .gemini, .mistral, .local]
 
     static func classify(_ raw: String, connection: String? = nil) -> ModelFamily {
-        let m = raw.lowercased()
+        var m = raw.lowercased()
         let c = (connection ?? "").lowercased()
+        // opencode and Aider write "provider/model". Aider's "openai/" is also how it names any OpenAI-compatible server.
+        if ["ollama/", "ollama_chat/", "lmstudio/", "lm_studio/"].contains(where: m.hasPrefix) { return .local }
+        if m.hasSuffix(":free") { m = String(m.dropLast(5)) }
+        if m.hasPrefix("openai/") {
+            let family = classify(String(m.dropFirst(7)), connection: connection)
+            return family == .other ? .chatgpt : family
+        }
+        let base = m.split(separator: "/").last.map(String.init) ?? m
         if c.contains("ollama") || c.contains("lmstudio") || c.contains("lm-studio") || c.contains("local") { return .local }
         if m.hasPrefix("claude") || m.contains("anthropic") || m.contains("opus") || m.contains("sonnet") || m.contains("haiku") || m.contains("fable") { return .claude }
-        if m.hasPrefix("gpt") || m.hasPrefix("o1") || m.hasPrefix("o3") || m.hasPrefix("o4") || m.contains("codex") || m.contains("openai") { return .chatgpt }
+        if ["gpt", "chatgpt", "o1", "o3", "o4"].contains(where: base.hasPrefix) || m.contains("codex") || m.contains("openai") { return .chatgpt }
         if m.contains("gemini") || m.contains("google") { return .gemini }
-        if m.contains("mistral") || m.contains("codestral") || m.contains("devstral") || m.contains("magistral") || m.contains("pixtral") { return .mistral }
+        if m.contains("mistral") || m.contains("codestral") || m.contains("devstral") || m.contains("magistral") || m.contains("ministral") || m.contains("mixtral") || m.contains("pixtral") { return .mistral }
         if m.contains("llama") || m.contains("qwen") || m.contains("gemma") || m.contains("deepseek") || m.contains("phi") || m.contains(":") || m.contains("gguf") || m.contains("mlx") { return .local }
         return m.isEmpty ? .other : .other
     }
 }
 
 enum Harness: String, CaseIterable, Codable, Identifiable {
-    case claudeCode, codex, craftAgents, antigravity, geminiCLI, yab, agentSDK
+    case claudeCode, codex, craftAgents, antigravity, geminiCLI, yab, agentSDK, cursor, opencode, mistralVibe, aider
     var id: String { rawValue }
 
     var name: String {
@@ -60,6 +68,10 @@ enum Harness: String, CaseIterable, Codable, Identifiable {
         case .geminiCLI: "Gemini CLI"
         case .yab: "Yab"
         case .agentSDK: "Agent SDK"
+        case .cursor: "Cursor"
+        case .opencode: "opencode"
+        case .mistralVibe: "Mistral Vibe"
+        case .aider: "Aider"
         }
     }
 
@@ -72,6 +84,10 @@ enum Harness: String, CaseIterable, Codable, Identifiable {
         case .geminiCLI: "apple.terminal.fill"
         case .yab: "globe"
         case .agentSDK: "cpu.fill"
+        case .cursor: "cursorarrow.rays"
+        case .opencode: "curlybraces"
+        case .mistralVibe: "wind"
+        case .aider: "wrench.and.screwdriver.fill"
         }
     }
 
@@ -85,6 +101,10 @@ enum Harness: String, CaseIterable, Codable, Identifiable {
         case .geminiCLI: "~/.gemini/tmp"
         case .yab: "~/.claude/projects (Yab agent)"
         case .agentSDK: "~/.claude/projects (other SDK apps)"
+        case .cursor: "~/.cursor/chats, ~/.cursor/projects"
+        case .opencode: "~/.local/share/opencode"
+        case .mistralVibe: "~/.vibe/logs/session"
+        case .aider: ".aider.chat.history.md in each project"
         }
     }
 }
@@ -104,6 +124,8 @@ struct AgentSession: Identifiable, Equatable {
     var workedFor: TimeInterval?
     /// The project folder the agent works in, when the transcript says.
     var cwd: String?
+    /// The file it was read from. opencode keeps every session in one database, so its ids add the session after a "#".
+    var transcript: String { harness == .opencode ? id.components(separatedBy: "#ses").first ?? id : id }
 }
 
 // MARK: - Scanning transcripts
@@ -111,12 +133,22 @@ struct AgentSession: Identifiable, Equatable {
 /// Reads the transcripts every harness writes while it works. A file that is still being written,
 /// and whose last turn has not ended, is an agent at work. Nothing here needs special permissions.
 final class TranscriptScanner: @unchecked Sendable {
-    private let fm = FileManager.default
+    let fm = FileManager.default
     /// Where the harnesses keep their folders (`.claude`, `.codex`, …): the home folder, or a temporary one in tests.
-    private let home: URL
+    let home: URL
     private var cache: [String: (Date, Parsed)] = [:]
 
-    init(root: URL = FileManager.default.homeDirectoryForCurrentUser) { home = root }
+    /// The folders running Aiders work in; tests pass their own.
+    let aiderFolders: () -> [String]
+    /// Project folders any harness has worked in since the app started: where Aider's history files may be.
+    var projectFolders: Set<String> = []
+    /// Sessions read from a database, kept until it changes.
+    var databaseCache: [String: (Date, [DatabaseSession])] = [:]
+
+    init(root: URL = FileManager.default.homeDirectoryForCurrentUser, aiderFolders: @escaping () -> [String] = AiderProcesses.folders) {
+        home = root
+        self.aiderFolders = aiderFolders
+    }
 
     struct Parsed {
         var model = ""
@@ -222,6 +254,13 @@ final class TranscriptScanner: @unchecked Sendable {
                                     activity: nil, lastWrite: mtime, working: now.timeIntervalSince(mtime) < 30))
         }
 
+        // Cursor, opencode, Mistral Vibe and Aider: MoreHarnesses.swift.
+        out += cursorSessions(recent: recent, silence: silence, now: now)
+        out += opencodeSessions(recent: recent, silence: silence, now: now)
+        out += vibeSessions(recent: recent, silence: silence, now: now)
+        projectFolders.formUnion(out.compactMap(\.cwd))
+        out += aiderSessions(recent: recent, silence: silence, now: now)
+
         return out.filter { $0.working || now.timeIntervalSince($0.lastWrite) < recent }
     }
 
@@ -229,12 +268,12 @@ final class TranscriptScanner: @unchecked Sendable {
     static let pendingGrace: TimeInterval = 900
 
     /// A tool that is still running (a build, tests, a long download) keeps the agent at work for up to 15 minutes of silence.
-    private func isWorking(_ mtime: Date, ended: Bool, now: Date, quiet: TimeInterval, pending: Bool = false) -> Bool {
+    func isWorking(_ mtime: Date, ended: Bool, now: Date, quiet: TimeInterval, pending: Bool = false) -> Bool {
         if ended { return false }
         return now.timeIntervalSince(mtime) < (pending ? max(quiet, Self.pendingGrace) : quiet)
     }
 
-    private func parsed(_ url: URL, _ mtime: Date, _ parse: (URL) -> Parsed) -> Parsed {
+    func parsed(_ url: URL, _ mtime: Date, _ parse: (URL) -> Parsed) -> Parsed {
         if let (m, p) = cache[url.path], m == mtime { return p }
         let p = parse(url)
         cache[url.path] = (mtime, p)
@@ -242,7 +281,7 @@ final class TranscriptScanner: @unchecked Sendable {
     }
 
     /// Files under `root` matching a path pattern of components ("*" or "*.ext" or a literal), with their mtimes.
-    private func files(in root: URL, depthPattern: [String], newerThan: Date) -> [(URL, Date)] {
+    func files(in root: URL, depthPattern: [String], newerThan: Date) -> [(URL, Date)] {
         var level: [URL] = [root]
         for (i, part) in depthPattern.enumerated() {
             let last = i == depthPattern.count - 1
@@ -269,7 +308,7 @@ final class TranscriptScanner: @unchecked Sendable {
 
     // MARK: Parsers
 
-    private func tail(_ url: URL, bytes: Int = 400_000) -> String {
+    func tail(_ url: URL, bytes: Int = 400_000) -> String {
         guard let h = try? FileHandle(forReadingFrom: url) else { return "" }
         defer { try? h.close() }
         let size = (try? h.seekToEnd()) ?? 0
@@ -278,13 +317,13 @@ final class TranscriptScanner: @unchecked Sendable {
         return String(decoding: data, as: UTF8.self)
     }
 
-    private func head(_ url: URL, bytes: Int = 64_000) -> String {
+    func head(_ url: URL, bytes: Int = 64_000) -> String {
         guard let h = try? FileHandle(forReadingFrom: url) else { return "" }
         defer { try? h.close() }
         return String(decoding: (try? h.read(upToCount: bytes)) ?? Data(), as: UTF8.self)
     }
 
-    private func lastLines(_ text: String, _ n: Int) -> [[String: Any]] {
+    func lastLines(_ text: String, _ n: Int) -> [[String: Any]] {
         var out: [[String: Any]] = []
         for line in text.split(separator: "\n", omittingEmptySubsequences: true).reversed() {
             guard let obj = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any] else { continue }
@@ -295,7 +334,7 @@ final class TranscriptScanner: @unchecked Sendable {
     }
 
     /// The value of the last `"key":"…"` in a blob of JSON lines, without parsing all of it.
-    private func lastValue(_ key: String, in text: String, skip: (String) -> Bool = { _ in false }) -> String? {
+    func lastValue(_ key: String, in text: String, skip: (String) -> Bool = { _ in false }) -> String? {
         let needle = "\"\(key)\":\""
         var end = text.endIndex
         while let r = text.range(of: needle, options: .backwards, range: text.startIndex..<end) {
@@ -308,7 +347,7 @@ final class TranscriptScanner: @unchecked Sendable {
         return nil
     }
 
-    private func project(_ cwd: String?) -> String? {
+    func project(_ cwd: String?) -> String? {
         guard let cwd, !cwd.isEmpty, cwd != "/" else { return nil }
         let name = (cwd as NSString).lastPathComponent
         return name == NSUserName() ? "Home" : name
@@ -425,7 +464,7 @@ final class TranscriptScanner: @unchecked Sendable {
         return t.isEmpty ? nil : t
     }
 
-    private func friendlyTool(_ raw: String) -> String {
+    func friendlyTool(_ raw: String) -> String {
         if raw.hasPrefix("mcp__") {
             let parts = raw.split(separator: "_", omittingEmptySubsequences: true)
             return parts.last.map { String($0).replacingOccurrences(of: "-", with: " ") } ?? raw
@@ -450,6 +489,8 @@ final class AgentMonitor {
     /// When the current stretch of work started, for the elapsed-time readout.
     private(set) var busySince: Date?
     private(set) var lastFinished: Date?
+    /// Which harnesses the Agents pane lists.
+    let harnesses = HarnessList()
     var demo = false { didSet { publish(raw) } }
     var enabled: Set<Harness> = Set(Harness.allCases) { didSet { publish(raw) } }
     var silence: TimeInterval = 120
