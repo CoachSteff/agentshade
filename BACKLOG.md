@@ -1,12 +1,17 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 52
+next_id: 53
 last_groomed: 2026-12-15
 ---
 
 ## Doing
 ## Ready
+### B-052 Publish v1.9.1 (prepared, waiting for Steff's yes)  `P1`
+- Added: 2026-12-23 · source: orchestrator 261222-airy-grove (23:54): prepare v1.9.1 with B-047 to B-051, publish only after Steff's grant.
+- Prepared: branch `release-1.9.1` (pushed, commit 08c4ea7 on main bef8b85): build.sh 1.9.1, CHANGELOG `## [1.9.1] - Unreleased`, badges. `./build.sh release` on 2026-12-23 00:58: notarized and stapled; spctl "accepted, source=Notarized Developer ID" on the app and the DMG, stapler validate passes on both, CFBundleShortVersionString 1.9.1; Agentshade.dmg identical to Agentshade-1.9.1.dmg (sha256 3894c0f1a61947f9a5fd2183d99607308fffa84101756d751385733109fe911e), zip sha256 a1da01be38de4526e59ecadd7f66b7b0470968c936e05e168e5661fb1a9f1f47. Files in /Users/steffvanhaverbeke/Developer/agentshade-lead/build/ and copies in /Users/steffvanhaverbeke/.craft-agent/workspaces/developer/sessions/261222-jade-bamboo/data/v1.9.1/. Draft notes: /Users/steffvanhaverbeke/.craft-agent/workspaces/developer/sessions/261222-jade-bamboo/data/v1.9.1/notes-1.9.1.md (download line plus the 1.9.1 Fixed and Added sections).
+- Done when (after Steff's yes): on release-1.9.1, CHANGELOG heading becomes `## [1.9.1] - <date>`, B-047 to B-051 get `- Released: v1.9.1`; merge into main, push; `git tag -a v1.9.1 -m v1.9.1` and push; `gh release create v1.9.1 --title v1.9.1 --notes-file <notes> --latest Agentshade.dmg Agentshade-1.9.1.dmg Agentshade-1.9.1.zip` (the prepared files; rebuild only if main changed); download through releases/latest matches the sha256 and passes spctl and stapler; cask bumped by hand in ~/Developer/homebrew-tap after `git log origin/main..` is empty, `tools/update-cask.sh --check` in step; `tools/deploy-website.sh` then `--check`.
+
 ### B-034 Add a "How it was built" section to the website  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-056
 - Done when: (1) the site tells the full story of how Agentshade was built: AI coding agents, backlog and sprints (links to BACKLOG.md, CHANGELOG.md, docs/ARCHITECTURE.md), the release history, the recounted test count, Developer ID signing and notarization, no telemetry, and that the content, the launch campaign and the social media planning are made with AI in the CoachSteff.live Studio, with a link to it; (2) every number in it checked against the repo on the day of publishing; (3) the text goes through the CoachSteff.live Studio.
