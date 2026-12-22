@@ -1,12 +1,82 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 27
+next_id: 40
 last_groomed: 2026-12-15
 ---
 
 ## Doing
 ## Ready
+### B-027 Point README, website and app at the shared feedback channel  `P1`
+- Added: 2026-12-22 · source: Steff, launch plan "Lanceerplan Agentshade en Dayshade (herzien)" (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-052
+- Done when: (1) README.md and CONTRIBUTING.md keep "no code contributions" but replace "do not open issues" with a link to https://github.com/CoachSteff/feedback for bug reports and ideas; (2) website/index.html has a Feedback link in the Open source section and in the footer; (3) the app has a "Send Feedback…" item in the menu and a Feedback link in Settings › About, both opening the bug-report URL of CoachSteff/feedback with App set to Agentshade, the Agentshade version and the macOS version prefilled, built by a non-view type with a unit test in Tests/; (4) `./test.sh` passes and a live click opens the right URL.
+- Notes: field ids `app`, `app-version`, `macos-version`, form `bug-report.yml` (Dayshade Sources/Feedback.swift). The App prefill depends on B-028.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+
+### B-028 Make the App dropdown of the shared feedback forms prefillable from the URL  `P1`
+- Added: 2026-12-22 · source: Steff, via orchestrator 261222-fluid-bluff: the Dayshade lead found the App dropdown is not prefilled from the URL
+- Done when: (1) a new-issue URL for CoachSteff/feedback with App = Agentshade, opened signed in, shows the bug-report form with Agentshade chosen and both version fields filled (screenshot or DOM read recorded here); the same holds for Dayshade and for the Idea form; (2) Dayshade v1.11.0's shipped URL (`template=bug-report.yml&labels=bug,dayshade&app-version=…&macos-version=…`) still opens a working form; (3) the app-label workflow still labels a test issue with the right app, and the test issue is closed; (4) nothing else in CoachSteff/feedback changes.
+- Notes: GitHub documents URL prefill by field id; a dropdown's `default` is an index in the form file. Outward-facing: granted by Steff 22 Dec 2026 for this change only.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+
+### B-029 Use one tagline everywhere: "An idle screen for your Mac that shows your AI agents at work"  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-053
+- Done when: (1) README's subtitle and first sentence, the website `<title>`, og:description and twitter:description carry "An idle screen for your Mac that shows your AI agents at work"; (2) the GitHub repo description of CoachSteff/agentshade says the same (`gh repo view` shows it); (3) the Homebrew cask `desc` says the same without the leading article (brew style rejects "A"/"An") and `brew style` passes; (4) `tools/deploy-website.sh --check` passes after deploy.
+- Notes: "screen shade" reads as a screen dimmer on the Mac (launch plan). The About pane's `AboutInfo.tagline` follows. Repo description and cask desc are outward-facing, granted 22 Dec 2026 for v1.8.0.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+
+### B-030 Move "Sign in" and "Start free" from the website header to the footer  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-054
+- Done when: (1) the brand bar of website/index.html keeps the CoachSteff.live logo but no longer shows "Sign in" or "Start free"; (2) both links sit in the footer; (3) next to every "Download for Mac" the page says "No account needed"; (4) checked in a local preview at 1440 and 390 px wide, and live after `tools/deploy-website.sh`.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+
+### B-031 Record the launch baseline: stars, downloads per release, site page views  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-060
+- Done when: (1) `tools/launch-stats.sh` prints stars, forks and download counts per release asset (`gh api`, read only) and page views per day from the site's server log; (2) its first output is saved in `docs/launch/baseline-YYYY-MM-DD.md` before 2027-01-02; (3) rerunning it gives a comparable table; (4) agentshade.coachsteff.live logs visits without IP addresses (no client IP, no forwarded-for or other request headers; date, path, status, user agent and referrer at most; kept 90 days), the Caddy config validated before reload, and every other site on that Caddy answers the same before and after.
+- Notes: visitor log granted by Steff 22 Dec 2026, same recipe as Dayshade's (project memory of Dayshade, 22 Dec). Counting starts the day the log is enabled.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+
+### B-032 Neutralise logo copyright notes and credits  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-050
+- Done when: (1) `command grep -rniI "house of coaching\|thoc\|CoachSteff logo\|logo"` over README.md, TRADEMARKS.md, CONTRIBUTING.md, website/ and Sources/ finds no copyright or licence statement about a CoachSteff or The House of Coaching logo and no THOC credit (CHANGELOG and BACKLOG history excepted; the brand bar markup and CSS may name its own logo files); (2) TRADEMARKS.md still reserves the name CoachSteff, the "Designed by CoachSteff" signature and the brand bar logo files (`website/img/coachsteff-ink.svg`, `coachsteff.svg`, `coachsteff-mark.svg`), and no longer claims the repo ships no logo; (3) `./test.sh` passes.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+
+### B-038 Re-test the v1.8.0 release from DMG and Homebrew on a clean macOS 15 VM  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-057
+- Done when: on a fresh Tart clone of the cached macOS Sequoia image (Gatekeeper enabled first): (1) the quarantined `releases/latest/download/Agentshade.dmg` passes spctl "Notarized Developer ID" and the app starts; (2) `brew install --cask coachsteff/tap/agentshade` installs the same version and `brew uninstall --cask agentshade` removes it; (3) both outcomes recorded with versions, and the clone deleted (the cached image stays).
+- Notes: after v1.8.0. Recipe in project memory (B-014, 21 Dec 2026).
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+
+### B-033 Make a 30–45 s demo video and a 10 s GIF of Agentshade  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-055
+- Done when: (1) an MP4 (H.264, 1080p or more, 30–45 s, no voice, text on screen) recorded from the real app shows agents starting, the shade appearing, Explore, and agents finishing; (2) a 10 s GIF or looping WebM under 5 MB for README and social; (3) both use demo agents and a made-up vault, never Steff's own sessions or settings; (4) README shows the GIF near the top and the website links or embeds the video without third-party scripts.
+- Notes: needed for Product Hunt (2027-01-02), the press kit (B-036) and the posts. Live recording needs Steff's installed copy quit and /tmp/agentshade-app.lock.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+
+### B-034 Add a "How it was built" section to the website  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-056
+- Done when: (1) the site tells the full story of how Agentshade was built: AI coding agents, backlog and sprints (links to BACKLOG.md, CHANGELOG.md, docs/ARCHITECTURE.md), the release history, the recounted test count, Developer ID signing and notarization, no telemetry, and that the content, the launch campaign and the social media planning are made with AI in the CoachSteff.live Studio, with a link to it; (2) every number in it checked against the repo on the day of publishing; (3) the text goes through the CoachSteff.live Studio.
+- Notes: Steff (2026-12-22): tell it fully, with agents and real numbers. Base it on the repo history and LeftBrain.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+
+### B-035 Write the launch FAQ on the website and in the README  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-058
+- Done when: (1) a FAQ answers: why no code contributions (feedback goes to CoachSteff/feedback), why only the macOS version is open source, what Agentshade reads on the Mac and what it sends over the network (nothing unless the update check is on), what it costs in CPU and battery, how it was built, and points privacy questions to docs/ARCHITECTURE.md; (2) the CPU figure is measured on the release build (method and number recorded in the item) and the test count recounted from `./test.sh`; (3) the text goes through the CoachSteff.live Studio.
+- Notes: Windows: planned, no dates or requirements; never state any.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+
+### B-036 Build a press kit page for Agentshade  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-059
+- Done when: (1) `website/press/` (linked from the footer) offers the app icon (1024 px PNG), five screenshots made with demo agents and a made-up vault, the demo video, one paragraph about Agentshade, the facts line (version, macOS 15 or newer on Apple silicon, free, site, download, uninstall via Trash or `brew uninstall --cask agentshade`), Steff's photo and bio; (2) a single zip of all of it; (3) bio and photo taken from coachsteff.live and the text goes through the CoachSteff.live Studio; (4) live after `tools/deploy-website.sh`.
+- Notes: after B-033.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+
+### B-037 Prepare directory and list submissions for Agentshade  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-062
+- Done when: (1) `docs/launch/listings.md` holds per place (AlternativeTo, MacUpdate, MacBase, Mac App Supply, MacNative, Mac Menu Bar, MacAIApps, open-source-mac-os-apps, awesome-mac, awesome-claude-code) its rules, the listing text and the screenshots it needs; (2) the awesome-list pull requests are drafted against each list's contributing rules, and awesome-claude-code gets its submission as an issue, as that list asks; (3) the pull requests and the issue opened under Steff's GitHub account and the directory listings submitted, each with its link recorded here; (4) the listing texts go through the CoachSteff.live Studio.
+- Notes: Steff (2026-12-22) allows agents to open pull requests under her GitHub account. A sign-up that needs a new account or a captcha: hand that one step to Steff, then continue.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+
 ### B-023 Detect and show more harnesses and model families out of the box  `P2`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "andere modellen en harnassen toevoegen, eventueel met een detectie"; scope chosen 11:18 (option c: built-ins with detection first, user-defined later as B-026)
 - Done when: Cursor, opencode, Mistral Vibe and Aider are built-in harnesses with a name, symbol and Agents-pane source line; each is detected by its own data folder on disk and offered in the Agents pane only when present; a running session in each shows in the rings with its title, activity and model (live check per harness on this Mac, or recorded transcripts where it is not installed); model names from these harnesses classify into a family (`ModelFamily.classify`), with a test per new pattern; each new parser has a fixture test in Tests/; ./test.sh passes. A harness whose sessions cannot be read locally (e.g. stored only in a database or the cloud) is recorded in Notes with why and left out, not faked.
@@ -26,6 +96,12 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
 
 ## Open
+### B-039 Submit Agentshade to the official Homebrew cask  `P3`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-061
+- Done when: (not yet defined)
+- Notes: Homebrew requires 75 stars (225 when self-submitted) and a repo older than 30 days; goal for after the launch. The own tap already works.
+- Checked: 2026-12-22, new.
+
 ### B-026 Let users add their own harness in Settings  `P3`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus, split off B-023 (option c: user-defined harnesses come later)
 - Done when: (not yet defined)
