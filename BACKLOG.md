@@ -6,16 +6,17 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
+### B-050 Make ⌘C copy selected text in an Explore panel  `P3`
+- Added: 2026-12-23 · source: B-047 worker 261222-refined-eclipse: in a macOS 15 VM, ⌘C does not copy text selected in an Explore panel (before and after B-047, one try each), although Sources/App.swift says "⌘C still copies"; right-click Copy works; ⌘C works in TextEdit in the same VM.
+- Done when: on macOS 15 and on this Mac, text selected in a session panel is on the clipboard after ⌘C (pbpaste shows it, 3 of 3 each); other key presses still go nowhere; `./test.sh` passes.
+- Sprint: lead 261222-jade-bamboo · worker: 261222-refined-eclipse · attempt: 1 · model: claude-opus-5-6 · branch b050 · for an unpublished v1.9.1
+
 ### B-049 Keep the shade at full frame rate while the Settings window exists  `P3`
 - Added: 2026-12-22 · source: B-033 worker 261222-refined-eclipse, seen while recording the demo: while the Settings window exists, also after it was closed, the shade runs at about 20 fps instead of 30 to 50 fps in the same VM; the Settings preview seems to keep drawing.
 - Done when: the Settings preview stops drawing when the window is closed or hidden behind the shade; a measured frame rate of the shade with and without a closed Settings window (same machine, method recorded) differs by less than 10%; `./test.sh` passes.
 - Sprint: lead 261222-jade-bamboo · worker: 261222-wild-crow (after B-048) · attempt: 1 · model: claude-opus-5-6 · branch b048 · for an unpublished v1.9.1
 
 ## Ready
-### B-050 Make ⌘C copy selected text in an Explore panel  `P3`
-- Added: 2026-12-23 · source: B-047 worker 261222-refined-eclipse: in a macOS 15 VM, ⌘C does not copy text selected in an Explore panel (before and after B-047, one try each), although Sources/App.swift says "⌘C still copies"; right-click Copy works; ⌘C works in TextEdit in the same VM.
-- Done when: on macOS 15 and on this Mac, text selected in a session panel is on the clipboard after ⌘C (pbpaste shows it, 3 of 3 each); other key presses still go nowhere; `./test.sh` passes.
-
 ### B-034 Add a "How it was built" section to the website  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-056
 - Done when: (1) the site tells the full story of how Agentshade was built: AI coding agents, backlog and sprints (links to BACKLOG.md, CHANGELOG.md, docs/ARCHITECTURE.md), the release history, the recounted test count, Developer ID signing and notarization, no telemetry, and that the content, the launch campaign and the social media planning are made with AI in the CoachSteff.live Studio, with a link to it; (2) every number in it checked against the repo on the day of publishing; (3) the text goes through the CoachSteff.live Studio.
