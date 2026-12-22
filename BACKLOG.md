@@ -11,11 +11,6 @@ last_groomed: 2026-12-15
 - Done when: on macOS 15 and on this Mac, text selected in a session panel is on the clipboard after ⌘C (pbpaste shows it, 3 of 3 each); other key presses still go nowhere; `./test.sh` passes.
 - Sprint: lead 261222-jade-bamboo · worker: 261222-refined-eclipse · attempt: 1 · model: claude-opus-5-6 · branch b050 · for an unpublished v1.9.1
 
-### B-049 Keep the shade at full frame rate while the Settings window exists  `P3`
-- Added: 2026-12-22 · source: B-033 worker 261222-refined-eclipse, seen while recording the demo: while the Settings window exists, also after it was closed, the shade runs at about 20 fps instead of 30 to 50 fps in the same VM; the Settings preview seems to keep drawing.
-- Done when: the Settings preview stops drawing when the window is closed or hidden behind the shade; a measured frame rate of the shade with and without a closed Settings window (same machine, method recorded) differs by less than 10%; `./test.sh` passes.
-- Sprint: lead 261222-jade-bamboo · worker: 261222-wild-crow (after B-048) · attempt: 1 · model: claude-opus-5-6 · branch b048 · for an unpublished v1.9.1
-
 ## Ready
 ### B-034 Add a "How it was built" section to the website  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-056
@@ -75,6 +70,12 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-049 Keep the shade at full frame rate while the Settings window exists  `P3`
+- Added: 2026-12-22 · source: B-033 worker 261222-refined-eclipse, seen while recording the demo: while the Settings window exists, also after it was closed, the shade runs at about 20 fps instead of 30 to 50 fps in the same VM; the Settings preview seems to keep drawing.
+- Done when: the Settings preview stops drawing when the window is closed or hidden behind the shade; a measured frame rate of the shade with and without a closed Settings window (same machine, method recorded) differs by less than 10%; `./test.sh` passes.
+- Sprint: lead 261222-jade-bamboo · worker: 261222-wild-crow (after B-048) · attempt: 1 · model: claude-opus-5-6 · branch b048 · for an unpublished v1.9.1
+- Done: 2026-12-23 · evidence: cause: the Settings preview is a 20 fps TimelineView that kept drawing in a closed, miniaturised or covered window until quit (about 25% of a core with no shade up). Fix: the app pauses it from the window's occlusion state and the displays the shade covers (Sources/App.swift:421, rule SettingsPreview.runs in Sources/SettingsNavigation.swift, used in SettingsView.swift:76); lead read the diff. Worker's measurements on this Mac (temporary draw counter in SceneRenderer.draw, 5 s windows, same script for both builds): preview 20 fps visible, about 0.5 fps redraws when closed, miniaturised, covered or behind the shade; CPU with Settings closed 27% before, 0% after; shade at the 60 fps setting, never-opened vs opened-then-closed Settings: before 50 vs 42 fps (15% lower), after 48 vs 51 fps (no loss); preview still animates when visible, after restore and reopen. 5 new checks in Tests/SettingsNavigationTests.swift; `./test.sh` passed on merged main. Commits bf499ed, e2f8195. Not tested on macOS 15.
+
 ### B-047 Draw every row of the first Explore panel completely  `P2`
 - Added: 2026-12-22 · source: B-033 worker 261222-refined-eclipse, seen while recording the demo: the first panel opened after the shade appears misses text: a session panel without its "Model" label, or a core panel without the value of its "Models" row (seen 3 of 3 and 1 of 1 in v1.8.0 on macOS 15.7.7, Tart, Retina); the second panel is complete. Suspect `.textSelection(.enabled)` on DetailPanel with the opening transition.
 - Done when: on macOS 15 (Tart VM) and on this Mac, the first panel opened after the shade appears, for a session, a harness and the core, shows every label and value (screenshots of each, light of the default theme); a reproduction recipe is in the item; `./test.sh` passes.
