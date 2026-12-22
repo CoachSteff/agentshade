@@ -1,13 +1,31 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 23
+next_id: 26
 last_groomed: 2026-12-15
 ---
 
 ## Doing
 ## Ready
+### B-024 Let the user choose the corner for the Explore "Return to work" button  `P2`
+- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "de 'escape' button locatie kiezen (nu standaard rechtsboven), eender welke hoek"
+- Done when: Settings offers the four corners (top left, top right default, bottom left, bottom right) as a `SettingRow` with the control right-aligned (B-020); the choice persists across relaunch; in Explore the button sits in the chosen corner with the same margins mirrored, and overlaps neither the detail panel nor the hint line; `--explore` renders of all four corners show it; existing users keep top right; ./test.sh passes with a test for the setting's default and decoding.
+- Notes: today hard-coded in Sources/Explore.swift (`ZStack(alignment: .topTrailing)`, `.padding(.top, 34).padding(.trailing, 40)`); the DetailPanel also docks right, so a right-hand corner must avoid it.
+- Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
+
 ## Open
+### B-023 Let users add other models and harnesses, with detection where possible  `P2`
+- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "andere modellen en harnassen toevoegen, eventueel met een detectie"
+- Done when: (not yet defined)
+- Notes: harnesses are a fixed enum (Sources/Agents.swift `Harness`: claudeCode, codex, craftAgents, antigravity, geminiCLI, yab, agentSDK) and model families are classified by name (`ModelFamily.classify`). Open questions: user-defined entries in Settings (name, icon, transcript folder, format) or only more built-ins; detection = scan known install/transcript paths (e.g. Cursor, opencode, Mistral Vibe, Aider) and offer to enable them. Draft criterion: a harness not built in shows up in the rings once added or detected, with its sessions and model.
+- Checked: 2026-12-22, new.
+
+### B-025 Track token consumption per session, as a graph and as numbers  `P2`
+- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "een grafische en numerieke token-consumptie tracking per sessie"
+- Done when: (not yet defined)
+- Notes: the transcript parsers skip token records today (Sources/Agents.swift ~364 skips Codex `token_count`/`token_usage_record`); Claude Code transcripts carry `usage` per message. Open questions: where it shows (Explore detail panel per session, Settings, or both), which harnesses expose usage, input/output/cache split, time window. Draft criterion: Explore's session panel shows total tokens and a small over-time chart that match the transcript's own usage sums for Claude Code and Codex sessions.
+- Checked: 2026-12-22, new.
+
 ## Blocked
 
 ## Done
