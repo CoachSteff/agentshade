@@ -1,0 +1,4 @@
+# The mouse rests from second 0.3, so the shade comes up by itself about 15.7 s later (15 s is the shortest setting).
+# Nothing else happens: the agents finish one by one.
+move 1120 90 .3
+wait 58

@@ -1,0 +1,10 @@
+0.0 start agentshade
+0.1 start invoice-service
+0.2 start newsletter
+0.3 start garden-planner
+0.4 start workshop
+35.6 finish workshop
+44.6 finish newsletter
+46.1 finish invoice-service
+48.1 finish garden-planner
+49.6 finish agentshade
