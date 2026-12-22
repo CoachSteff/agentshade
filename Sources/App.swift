@@ -13,6 +13,15 @@ final class OverlayWindow: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
     override func keyDown(with event: NSEvent) {}
+
+    /// ⌘C copies the text selected in an Explore panel. Usually Edit › Copy does that, but a menu bar app has no Edit menu.
+    /// Every other key keeps its way: nowhere.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting(.capsLock)
+        guard modifiers == .command, event.charactersIgnoringModifiers?.lowercased() == "c" else { return super.performKeyEquivalent(with: event) }
+        firstResponder?.tryToPerform(#selector(NSText.copy(_:)), with: self)
+        return true
+    }
 }
 
 /// Takes the click that also brings its window forward: the first click on the shade opens what is under it,

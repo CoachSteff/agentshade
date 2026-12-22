@@ -18,4 +18,23 @@ import SwiftUI
     check(win.canBecomeKey && win.canBecomeMain, "the borderless overlay window can take the keys")
     check(win.styleMask.contains(.nonactivatingPanel) && !win.hidesOnDeactivate && !win.becomesKeyOnlyIfNeeded,
           "the overlay takes the keys, and stays, while another app is in front")
+
+    // ⌘C asks the selected text to copy itself (B-050); a stand-in counts, so the tests leave the clipboard alone.
+    let copier = CopyCounter(frame: host.frame)
+    win.contentView = copier
+    win.makeFirstResponder(copier)
+    func press(_ key: String, _ modifiers: NSEvent.ModifierFlags) -> Bool {
+        win.performKeyEquivalent(with: NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0, windowNumber: win.windowNumber,
+                                                        context: nil, characters: key, charactersIgnoringModifiers: key, isARepeat: false, keyCode: 0)!)
+    }
+    check(press("c", .command) && copier.copies == 1, "⌘C copies the selected text once, got \(copier.copies)")
+    check(press("C", [.command, .capsLock]) && copier.copies == 2, "⌘C also copies with Caps Lock on, got \(copier.copies)")
+    _ = press("c", []); _ = press("x", .command); _ = press("v", .command); _ = press("c", [.command, .option])
+    check(copier.copies == 2, "no other key copies, got \(copier.copies)")
+}
+
+private final class CopyCounter: NSView {
+    var copies = 0
+    override var acceptsFirstResponder: Bool { true }
+    @objc func copy(_ sender: Any?) { copies += 1 }
 }
