@@ -6,19 +6,23 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-## Ready
 ### B-041 Put "Report a bug" and "Suggest an idea" buttons in the website's brand bar  `P1`
 - Added: 2026-12-22 · source: Steff, 22 Dec 2026 20:01 and 20:05 (via orchestrator 261222-airy-grove): an easy way to give feedback, on GitHub only, as clear buttons at the top right of the logo bar; mirrors Dayshade B-063
 - Done when: (1) the brand bar on `website/index.html` keeps the CoachSteff.live logo on the left and shows two buttons on the right, "Report a bug" and "Suggest an idea", opening `https://github.com/CoachSteff/feedback/issues/new?template=bug-report-agentshade.yml` and `…?template=idea-agentshade.yml` (forms with App already set to Agentshade), never the shared `bug-report.yml`; (2) the Feedback links in the Open source section and the footer go to the same two forms instead of the repo home page; (3) README.md and CONTRIBUTING.md feedback mentions link the same two forms and both keep "no code contributions" (commit only); (4) buttons look right and stay on one line with the logo at 1440 and 390 px, light and dark, in a local preview and live after `tools/deploy-website.sh` (`--check` passes); (5) `./test.sh` passes; Sign in and Start free stay in the footer (B-030).
 - Notes: website only, no app release. The app's "Send Feedback…" already opens `bug-report-agentshade.yml` (B-027, Sources/Feedback.swift).
 - Promoted: 2026-12-22 · by: 261222-rapid-shoal · confirmed: 2026-12-22 (Steff, 20:05, via orchestrator)
+- Sprint: lead 261222-rapid-shoal · worker: 261222-witty-nebula · attempt: 1 · model: claude-sonnet-5-6 · branch b-041
+- Started: 2026-12-22
 
 ### B-042 Remove "No account needed" from the website  `P1`
 - Added: 2026-12-22 · source: Steff, 22 Dec 2026 20:05 (via orchestrator 261222-airy-grove): confusing for a standalone app, remove it; mirrors Dayshade B-064
 - Done when: (1) no "No account needed" anywhere in `website/` (HTML and the unused `.no-account` CSS, and the `.download` wrapper if nothing else uses it, removed); (2) the Download for Mac buttons and their surroundings still look right at 1440 and 390 px, light and dark, live after `tools/deploy-website.sh` (`--check` passes).
 - Notes: reverses B-030 criterion 3 (Steff, 22 Dec 2026 20:05).
 - Promoted: 2026-12-22 · by: 261222-rapid-shoal · confirmed: 2026-12-22 (Steff, 20:05, via orchestrator)
+- Sprint: lead 261222-rapid-shoal · worker: 261222-witty-nebula · attempt: 1 · model: claude-sonnet-5-6 · branch b-041
+- Started: 2026-12-22
 
+## Ready
 ### B-033 Make a 30–45 s demo video and a 10 s GIF of Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-055
 - Done when: (1) an MP4 (H.264, 1080p or more, 30–45 s, no voice, text on screen) recorded from the real app shows agents starting, the shade appearing, Explore, and agents finishing; (2) a 10 s GIF or looping WebM under 5 MB for README and social; (3) both use demo agents and a made-up vault, never Steff's own sessions or settings; (4) README shows the GIF near the top and the website links or embeds the video without third-party scripts.
