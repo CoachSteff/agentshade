@@ -18,6 +18,8 @@ struct SceneInput {
     var hover: String? = nil
     /// The target the keyboard is on; drawn as a solid double ring.
     var focus: String? = nil
+    /// The corner with Explore's "Return to work" button; the clock or the legend makes room for it there.
+    var returnCorner: ReturnCorner? = nil
     var hint = "Move the mouse, click or press Esc to return"
     /// Draws only part of the scene, for the website's live picture (render-only `--layer`).
     var layer = SceneLayer.all
@@ -1065,7 +1067,8 @@ struct SceneRenderer {
         }
         if s.showClock {
             // Top left, clear of the dial.
-            let x = max(unit * 2, size.width * 0.035), y = max(unit * 2, size.height * 0.05)
+            let x = max(unit * 2, size.width * 0.035)
+            let y = max(unit * 2, size.height * 0.05, input.returnCorner == .topLeft ? ReturnCorner.strip : 0)
             if input.layer != .base {
                 gc.draw(Text(date.formatted(date: .omitted, time: .shortened)).font(sys(big * 1.7, weight: .ultraLight).monospacedDigit())
                             .foregroundColor(ink.color(0.72 * alpha)),
@@ -1111,6 +1114,9 @@ struct SceneRenderer {
                 g.fill(Path(ellipseIn: CGRect(x: p.x - 1.5, y: p.y - 1.5, width: 3, height: 3)), with: .color(ink.color(0.9)))
                 var l = Path(); l.move(to: CGPoint(x: p.x - r, y: p.y + r * 0.5)); l.addLine(to: p)
                 g.stroke(l, with: .color(ink.color(0.3)), lineWidth: 0.7) }))
+        }
+        if input.returnCorner == .bottomLeft {
+            y = min(y, size.height - ReturnCorner.strip - fs * (2 * Double(items.count) - 1))
         }
         for (text, glyph) in items {
             var g = gc

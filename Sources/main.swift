@@ -52,6 +52,7 @@ if args.contains("--quiet") {
 // `--agents "agentshade,invoice-service"` draws only those sample agents and `--done "agentshade"` shows those as finished.
 // `--time <seconds since 2001> --phase <degrees>` draw a chosen moment, `--layer base|twinkle0…3|icons` only part of it (the website's live picture).
 // `Agentshade --explore out.png --select session:…|harness:craftAgents|model:claude|core|group:1 [--focus <same kinds>]` draws the overlay with sample agents, that selection and, with --focus, the keyboard focus ring there.
+// `--select none` leaves the panel closed; `--return-corner top-left|top-right|bottom-left|bottom-right` places the "Return to work" button (top right unless given).
 // Bad arguments print one line to stderr and exit 2; a failed write exits 1. Neither reaches the app.
 if let parsed = parseRenderArguments(args) {
     let request: RenderRequest
@@ -90,11 +91,12 @@ if let parsed = parseRenderArguments(args) {
             state.settings.theme = value("--theme").flatMap(ThemeID.init(rawValue:)) ?? .space
             state.settings.textStyle = .readable
             state.settings.demo = false
+            state.settings.returnCorner = request.returnCorner
             let monitor = AgentMonitor()
             monitor.demo = true
             let vault = VaultMonitor()
             vault.sky = (value("--vault") ?? VaultMonitor.defaultPath).flatMap { VaultReader().read(URL(fileURLWithPath: $0)) }
-            let view = OverlayRoot(state: state, monitor: monitor, vault: vault, selection: sel, focus: focus, leave: {})
+            let view = OverlayRoot(state: state, monitor: monitor, vault: vault, selection: sel == "none" ? nil : sel, focus: focus, leave: {})
             writePNG(view.frame(width: request.width, height: request.height), to: request.path)
         }
         exit(0)
