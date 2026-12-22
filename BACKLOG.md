@@ -13,13 +13,8 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
 - Started: 2026-12-22
 - Sprint: lead 261222-grand-pearl · worker: 261222-deft-birch · attempt: 1 · model: claude-sonnet-5-6 · branch b-029 (repo description and cask desc: lead)
-
-### B-030 Move "Sign in" and "Start free" from the website header to the footer  `P2`
-- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-054
-- Done when: (1) the brand bar of website/index.html keeps the CoachSteff.live logo but no longer shows "Sign in" or "Start free"; (2) both links sit in the footer; (3) next to every "Download for Mac" the page says "No account needed"; (4) checked in a local preview at 1440 and 390 px wide, and live after `tools/deploy-website.sh`.
-- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
-- Started: 2026-12-22
-- Sprint: lead 261222-grand-pearl · worker: 261222-deft-birch · attempt: 1 · model: claude-sonnet-5-6 · branch b-029
+- Notes: (1) live: README, `<title>`, og/twitter description, hero line and About pane carry the tagline; (2) `gh repo view` shows it; (4) `tools/deploy-website.sh --check` passed after deploy. (3) not met as written: `brew style` rejects a platform name in a cask desc ("Description shouldn't contain the platform"), so the tap 1.8.0 (64d7cf1) says "Idle screen that shows your AI agents at work"; waiting on Steff whether that wording is acceptable.
+- Released: v1.8.0
 
 ## Ready
 ### B-038 Re-test the v1.8.0 release from DMG and Homebrew on a clean macOS 15 VM  `P2`
@@ -92,6 +87,14 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-030 Move "Sign in" and "Start free" from the website header to the footer  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-054
+- Done when: (1) the brand bar of website/index.html keeps the CoachSteff.live logo but no longer shows "Sign in" or "Start free"; (2) both links sit in the footer; (3) next to every "Download for Mac" the page says "No account needed"; (4) checked in a local preview at 1440 and 390 px wide, and live after `tools/deploy-website.sh`.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Started: 2026-12-22
+- Done: 2026-12-22 · evidence: (1) brand bar shows only the CoachSteff.live logo (live page: no Sign in in the brand bar); (2) Sign in and Start free in the footer; (3) "No account needed" twice, at both Download for Mac buttons (live HTML count 2); (4) lead rendered 1440 and 390 px (no horizontal overflow) and checked the live page after `tools/deploy-website.sh` (check passed). Merge ccdbe24.
+- Released: v1.8.0
+
 ### B-027 Point README, website and app at the shared feedback channel  `P1`
 - Added: 2026-12-22 · source: Steff, launch plan "Lanceerplan Agentshade en Dayshade (herzien)" (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-052
 - Done when: (1) README.md and CONTRIBUTING.md keep "no code contributions" but replace "do not open issues" with a link to https://github.com/CoachSteff/feedback for bug reports and ideas; (2) website/index.html has a Feedback link in the Open source section and in the footer; (3) the app has a "Send Feedback…" item in the menu and a Feedback link in Settings › About, both opening the bug-report URL of CoachSteff/feedback with App set to Agentshade, the Agentshade version and the macOS version prefilled, built by a non-view type with a unit test in Tests/; (4) `./test.sh` passes and a live click opens the right URL.
