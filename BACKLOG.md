@@ -6,14 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-038 Re-test the v1.8.0 release from DMG and Homebrew on a clean macOS 15 VM  `P2`
-- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-057
-- Done when: on a fresh Tart clone of the cached macOS Sequoia image (Gatekeeper enabled first): (1) the quarantined `releases/latest/download/Agentshade.dmg` passes spctl "Notarized Developer ID" and the app starts; (2) `brew install --cask coachsteff/tap/agentshade` installs the same version and `brew uninstall --cask agentshade` removes it; (3) both outcomes recorded with versions, and the clone deleted (the cached image stays).
-- Notes: after v1.8.0. Recipe in project memory (B-014, 21 Dec 2026).
-- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
-- Started: 2026-12-22
-- Sprint: lead 261222-grand-pearl · worker: 261222-prime-flow · attempt: 1 · model: claude-sonnet-5-6
-
 ### B-029 Use one tagline everywhere: "An idle screen for your Mac that shows your AI agents at work"  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-053
 - Done when: (1) README's subtitle and first sentence, the website `<title>`, og:description and twitter:description carry "An idle screen for your Mac that shows your AI agents at work"; (2) the GitHub repo description of CoachSteff/agentshade says the same (`gh repo view` shows it); (3) the Homebrew cask `desc` says the same without the leading article (brew style rejects "A"/"An") and `brew style` passes; (4) `tools/deploy-website.sh --check` passes after deploy.
@@ -89,6 +81,15 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-038 Re-test the v1.8.0 release from DMG and Homebrew on a clean macOS 15 VM  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-057
+- Done when: on a fresh Tart clone of the cached macOS Sequoia image (Gatekeeper enabled first): (1) the quarantined `releases/latest/download/Agentshade.dmg` passes spctl "Notarized Developer ID" and the app starts; (2) `brew install --cask coachsteff/tap/agentshade` installs the same version and `brew uninstall --cask agentshade` removes it; (3) both outcomes recorded with versions, and the clone deleted (the cached image stays).
+- Notes: after v1.8.0. Recipe in project memory (B-014, 21 Dec 2026).
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Started: 2026-12-22
+- Done: 2026-12-22 · evidence (worker 261222-prime-flow, lead checked `tart list` and the lock): fresh Tart clone, macOS 15.7.7 (24G720), Gatekeeper enabled; (1) quarantined latest/download Agentshade.dmg (sha256 31b41ec7…, equals the v1.8.0 asset): spctl "accepted, source=Notarized Developer ID", stapler OK, app 1.8.0 started after the standard first-launch prompt; (2) Homebrew 7.0.22: `brew install --cask coachsteff/tap/agentshade` gave agentshade 1.8.0, started; `brew uninstall --cask agentshade` removed it; (3) clone deleted, the cached image still listed.
+- Changelog: none, internal
+
 ### B-030 Move "Sign in" and "Start free" from the website header to the footer  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-054
 - Done when: (1) the brand bar of website/index.html keeps the CoachSteff.live logo but no longer shows "Sign in" or "Start free"; (2) both links sit in the footer; (3) next to every "Download for Mac" the page says "No account needed"; (4) checked in a local preview at 1440 and 390 px wide, and live after `tools/deploy-website.sh`.
