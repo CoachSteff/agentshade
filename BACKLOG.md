@@ -11,11 +11,6 @@ last_groomed: 2026-12-15
 - Done when: on macOS 15 (Tart VM) and on this Mac, the first panel opened after the shade appears, for a session, a harness and the core, shows every label and value (screenshots of each, light of the default theme); a reproduction recipe is in the item; `./test.sh` passes.
 - Sprint: lead 261222-jade-bamboo · worker: 261222-refined-eclipse · attempt: 1 · model: claude-opus-5-6 · branch b047 · for an unpublished v1.9.1 (orchestrator 261222-airy-grove, 23:54)
 
-### B-048 Open what you click on the first click after the shade appears by itself  `P2`
-- Added: 2026-12-22 · source: B-033 worker 261222-refined-eclipse, seen while recording the demo: after idle, the first click on a node only highlights it and opens nothing (seen once in v1.8.0, Tart); after a click on empty space, or when Agentshade was already in front, clicks work. Probably the overlay window does not accept the first mouse click.
-- Done when: with another app in front and the shade shown by the idle timer, one click on a session opens its panel (live check in a Tart VM, 5 of 5); keyboard behaviour unchanged; `./test.sh` passes.
-- Sprint: lead 261222-jade-bamboo · worker: 261222-wild-crow · attempt: 1 · model: claude-opus-5-6 · branch b048 · for an unpublished v1.9.1
-
 ### B-049 Keep the shade at full frame rate while the Settings window exists  `P3`
 - Added: 2026-12-22 · source: B-033 worker 261222-refined-eclipse, seen while recording the demo: while the Settings window exists, also after it was closed, the shade runs at about 20 fps instead of 30 to 50 fps in the same VM; the Settings preview seems to keep drawing.
 - Done when: the Settings preview stops drawing when the window is closed or hidden behind the shade; a measured frame rate of the shade with and without a closed Settings window (same machine, method recorded) differs by less than 10%; `./test.sh` passes.
@@ -80,6 +75,12 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-048 Open what you click on the first click after the shade appears by itself  `P2`
+- Added: 2026-12-22 · source: B-033 worker 261222-refined-eclipse, seen while recording the demo: after idle, the first click on a node only highlights it and opens nothing (seen once in v1.8.0, Tart); after a click on empty space, or when Agentshade was already in front, clicks work. Probably the overlay window does not accept the first mouse click.
+- Done when: with another app in front and the shade shown by the idle timer, one click on a session opens its panel (live check in a Tart VM, 5 of 5); keyboard behaviour unchanged; `./test.sh` passes.
+- Sprint: lead 261222-jade-bamboo · worker: 261222-wild-crow · attempt: 1 · model: claude-opus-5-6 · branch b048 · for an unpublished v1.9.1
+- Done: 2026-12-23 · evidence: cause: showOverlay's NSApp.activate() is refused by macOS when the shade comes up by itself, so the first click only brought Agentshade forward, and every key typed went to the app behind (Tab, a, s, Return, Esc reached it; Esc did not close the shade). Fix: OverlayWindow is a non-activating NSPanel that takes keys, its hosting view accepts the first mouse (Sources/App.swift:8, :20), and closing always gives the front back to the previous app (:366). Lead read the diff. Worker's live check on macOS 27, test copy with its own bundle id, real idle timer, probe app in front: first click opens the session panel 5/5 on the main and 5/5 on the second display (before 0/3, 0/1); keys stay on the shade, 0 leaked; Esc and Return to work behave; the front app gets keys back. Tests/OverlayWindowTests.swift; `./test.sh` passed on merged main. Commits d2e6d0e, 6f0f0d1. Not yet checked on macOS 15 or with an app in full screen.
+
 ### B-033 Make a 30–45 s demo video and a 10 s GIF of Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-055
 - Done when: (1) an MP4 (H.264, 1080p or more, 30–45 s, no voice, text on screen) recorded from the real app shows agents starting, the shade appearing, Explore, and agents finishing; (2) a 10 s GIF or looping WebM under 5 MB for README and social; (3) both use demo agents and a made-up vault, never Steff's own sessions or settings; (4) README shows the GIF near the top and the website links or embeds the video without third-party scripts.
