@@ -1,7 +1,7 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 22
+next_id: 23
 last_groomed: 2026-12-15
 ---
 
@@ -11,6 +11,12 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-022 Point the website's "Designed by CoachSteff" link at design.coachsteff.live  `P1`
+- Added: 2026-12-22 · source: Steff via coordinator 261221-silver-surge (11:45): "The 'Designed by CoachSteff' should link to: https://design.coachsteff.live"
+- Done when: the footer "Designed by CoachSteff" link opens https://design.coachsteff.live; nothing else in the footer changes; deployed with `tools/deploy-website.sh` (website-only grant, 22 Dec 2026).
+- Done: 2026-12-22 · evidence (lead): one-line diff in website/index.html (footer `a.designed-by` href only; it has no title or aria-label naming the URL); the header CoachSteff.live links and the maker section's "Visit coachsteff.live" button are not the "Designed by CoachSteff" link and stay; ./test.sh passes; live curl shows the new href
+- Changelog: none for the app; website only.
+
 ### B-021 Prepare the website for Windows and polish screenshots and Install  `P1`
 - Added: 2026-12-22 · source: Steff via coordinator 261221-silver-surge (11:21): greyed-out Windows button, cast shadows like coachsteff.live, separated install options, anticipate Windows, only macOS is open source
 - Done when:
