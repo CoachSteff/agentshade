@@ -6,14 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-023 Detect and show more harnesses and model families out of the box  `P2`
-- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "andere modellen en harnassen toevoegen, eventueel met een detectie"; scope chosen 11:18 (option c: built-ins with detection first, user-defined later as B-026)
-- Done when: Cursor, opencode, Mistral Vibe and Aider are built-in harnesses with a name, symbol and Agents-pane source line; each is detected by its own data folder on disk and offered in the Agents pane only when present; a running session in each shows in the rings with its title, activity and model (live check per harness on this Mac, or recorded transcripts where it is not installed); model names from these harnesses classify into a family (`ModelFamily.classify`), with a test per new pattern; each new parser has a fixture test in Tests/; ./test.sh passes. A harness whose sessions cannot be read locally (e.g. stored only in a database or the cloud) is recorded in Notes with why and left out, not faked.
-- Done when (added 2026-12-22, Steff): Settings › Agents has a “Check for Harnesses” action that rescans known local transcript locations, shows newly detected supported harnesses without a restart, and reports when none are found; rerunning does not duplicate entries or reset enable/disable choices.
-- Notes: today harnesses are a fixed enum in Sources/Agents.swift (`Harness`) and families come from `ModelFamily.classify`.
-- Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
-- Sprint: lead 261222-jade-bamboo · worker: 261222-coral-oak · attempt: 1 · model: claude-opus-5-6 · branch b023
-
 ### B-033 Make a 30–45 s demo video and a 10 s GIF of Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-055
 - Done when: (1) an MP4 (H.264, 1080p or more, 30–45 s, no voice, text on screen) recorded from the real app shows agents starting, the shade appearing, Explore, and agents finishing; (2) a 10 s GIF or looping WebM under 5 MB for README and social; (3) both use demo agents and a made-up vault, never Steff's own sessions or settings; (4) README shows the GIF near the top and the website links or embeds the video without third-party scripts.
@@ -86,6 +78,15 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-023 Detect and show more harnesses and model families out of the box  `P2`
+- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "andere modellen en harnassen toevoegen, eventueel met een detectie"; scope chosen 11:18 (option c: built-ins with detection first, user-defined later as B-026)
+- Done when: Cursor, opencode, Mistral Vibe and Aider are built-in harnesses with a name, symbol and Agents-pane source line; each is detected by its own data folder on disk and offered in the Agents pane only when present; a running session in each shows in the rings with its title, activity and model (live check per harness on this Mac, or recorded transcripts where it is not installed); model names from these harnesses classify into a family (`ModelFamily.classify`), with a test per new pattern; each new parser has a fixture test in Tests/; ./test.sh passes. A harness whose sessions cannot be read locally (e.g. stored only in a database or the cloud) is recorded in Notes with why and left out, not faked.
+- Done when (added 2026-12-22, Steff): Settings › Agents has a “Check for Harnesses” action that rescans known local transcript locations, shows newly detected supported harnesses without a restart, and reports when none are found; rerunning does not duplicate entries or reset enable/disable choices.
+- Notes: today harnesses are a fixed enum in Sources/Agents.swift (`Harness`) and families come from `ModelFamily.classify`.
+- Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
+- Sprint: lead 261222-jade-bamboo · worker: 261222-coral-oak · attempt: 1 · model: claude-opus-5-6 · branch b023
+- Done: 2026-12-22 · evidence: Sources/MoreHarnesses.swift readers for Cursor (chat store SQLite + app transcripts), opencode (1.x files and 2.x opencode.db), Mistral Vibe (~/.vibe/logs/session) and Aider (history files in folders of running Aider processes and of other harnesses' cwd, never folders macOS guards); SQLite read only through Sources/DatabaseCopy.swift (APFS clone of db and -wal, removed after); Sources/HarnessList.swift lists the four only when their data folder exists (a bare ~/.cursor does not count); Tests/MoreHarnessesTests.swift: fixture per parser, model-family patterns, a locked database still read, Check for Harnesses finds each by folder, says "No new harnesses found.", never duplicates and keeps disabled choices; lead viewed -snapshotSettings Agents pane light and dark (/tmp/b023/agents-*.png): source lines, Check for Harnesses right-aligned; worker's live check: opencode, Vibe and Aider run against a fake local model in their own HOME, then `CFFIXED_USER_HOME=… --scan`; Cursor from fixtures only (no sign-in). Lead's `--scan` on merged main 1.6 s; `./test.sh` 478 passed on merged main. Commits 47c70cf, 17854e0. Notes: the Cursor IDE's new chats under ~/.grok/agent-host-daemon are not read.
+
 ### B-025 Show each session's token use in Explore, as numbers and a chart  `P2`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "een grafische en numerieke token-consumptie tracking per sessie"; scope chosen 11:18 (Explore detail panel; total split into input, output, cache)
 - Done when: Explore's session detail panel shows the session's total tokens and its split into input, output and cache (read and write where the harness records both), plus a small chart of use over the session's lifetime; for Claude Code and Codex the numbers equal the sums of the transcript's own usage records (fixture tests in Tests/); harnesses that record no usage show "No token data" instead of zero; the panel stays readable with VoiceOver (values as text, B-009); ./test.sh passes and an `--explore` render with a selected demo session shows the panel.

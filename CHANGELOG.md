@@ -11,6 +11,8 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 - Settings › General has a Check Now button below "Check for updates automatically": the same check as Check for Updates… in the menu, whether the automatic check is on or off (B-040).
 - Choose which corner holds the Return to work button while you explore: Settings › Overlay › Screens and coming back. Top right stays the default (B-024).
 - Explore shows how many tokens a session has used: the total, a small chart over the session's lifetime, and the split into input, output, cache read and cache write. It counts Claude Code, Codex, and Craft Agents and Yab sessions that run on Claude; sessions that record no usage say "No token data" (B-025).
+- Cursor, opencode, Mistral Vibe and Aider are built in: their sessions show in the rings with title, activity and model, and Settings › Agents lists each once it has run on your Mac (B-023).
+- Settings › Agents has Check for Harnesses: it looks again for harnesses you installed since, without a restart, and keeps what you turned off (B-023).
 
 ## [1.8.0] - 2026-12-22
 
