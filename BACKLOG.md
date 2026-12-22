@@ -6,22 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-027 Point README, website and app at the shared feedback channel  `P1`
-- Added: 2026-12-22 · source: Steff, launch plan "Lanceerplan Agentshade en Dayshade (herzien)" (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-052
-- Done when: (1) README.md and CONTRIBUTING.md keep "no code contributions" but replace "do not open issues" with a link to https://github.com/CoachSteff/feedback for bug reports and ideas; (2) website/index.html has a Feedback link in the Open source section and in the footer; (3) the app has a "Send Feedback…" item in the menu and a Feedback link in Settings › About, both opening the bug-report URL of CoachSteff/feedback with App set to Agentshade, the Agentshade version and the macOS version prefilled, built by a non-view type with a unit test in Tests/; (4) `./test.sh` passes and a live click opens the right URL.
-- Notes: field ids `app`, `app-version`, `macos-version`, form `bug-report.yml` (Dayshade Sources/Feedback.swift). The App prefill depends on B-028.
-- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
-- Started: 2026-12-22
-- Sprint: lead 261222-grand-pearl · worker: 261222-vast-flood · attempt: 1 · model: claude-sonnet-5-6 · branch b-027
-
-### B-028 Make the App dropdown of the shared feedback forms prefillable from the URL  `P1`
-- Added: 2026-12-22 · source: Steff, via orchestrator 261222-fluid-bluff: the Dayshade lead found the App dropdown is not prefilled from the URL
-- Done when: (1) a new-issue URL for CoachSteff/feedback with App = Agentshade, opened signed in, shows the bug-report form with Agentshade chosen and both version fields filled (screenshot or DOM read recorded here); the same holds for Dayshade and for the Idea form; (2) Dayshade v1.11.0's shipped URL (`template=bug-report.yml&labels=bug,dayshade&app-version=…&macos-version=…`) still opens a working form; (3) the app-label workflow still labels a test issue with the right app, and the test issue is closed; (4) nothing else in CoachSteff/feedback changes.
-- Notes: GitHub documents URL prefill by field id; a dropdown's `default` is an index in the form file. Outward-facing: granted by Steff 22 Dec 2026 for this change only.
-- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
-- Started: 2026-12-22
-- Sprint: lead 261222-grand-pearl · worker: 261222-vast-flood · attempt: 1 · model: claude-sonnet-5-6 · repo CoachSteff/feedback
-
 ### B-029 Use one tagline everywhere: "An idle screen for your Mac that shows your AI agents at work"  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-053
 - Done when: (1) README's subtitle and first sentence, the website `<title>`, og:description and twitter:description carry "An idle screen for your Mac that shows your AI agents at work"; (2) the GitHub repo description of CoachSteff/agentshade says the same (`gh repo view` shows it); (3) the Homebrew cask `desc` says the same without the leading article (brew style rejects "A"/"An") and `brew style` passes; (4) `tools/deploy-website.sh --check` passes after deploy.
@@ -33,21 +17,6 @@ last_groomed: 2026-12-15
 ### B-030 Move "Sign in" and "Start free" from the website header to the footer  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-054
 - Done when: (1) the brand bar of website/index.html keeps the CoachSteff.live logo but no longer shows "Sign in" or "Start free"; (2) both links sit in the footer; (3) next to every "Download for Mac" the page says "No account needed"; (4) checked in a local preview at 1440 and 390 px wide, and live after `tools/deploy-website.sh`.
-- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
-- Started: 2026-12-22
-- Sprint: lead 261222-grand-pearl · worker: 261222-deft-birch · attempt: 1 · model: claude-sonnet-5-6 · branch b-029
-
-### B-031 Record the launch baseline: stars, downloads per release, site page views  `P2`
-- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-060
-- Done when: (1) `tools/launch-stats.sh` prints stars, forks and download counts per release asset (`gh api`, read only) and page views per day from the site's server log; (2) its first output is saved in `docs/launch/baseline-YYYY-MM-DD.md` before 2027-01-02; (3) rerunning it gives a comparable table; (4) agentshade.coachsteff.live logs visits without IP addresses (no client IP, no forwarded-for or other request headers; date, path, status, user agent and referrer at most; kept 90 days), the Caddy config validated before reload, and every other site on that Caddy answers the same before and after.
-- Notes: visitor log granted by Steff 22 Dec 2026, same recipe as Dayshade's (project memory of Dayshade, 22 Dec). Counting starts the day the log is enabled.
-- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
-- Started: 2026-12-22
-- Sprint: lead 261222-grand-pearl · worker: lead (too small for a worker; port of Dayshade tools/launch-stats.sh) · branch b-031
-
-### B-032 Neutralise logo copyright notes and credits  `P2`
-- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-050
-- Done when: (1) `command grep -rniI "house of coaching\|thoc\|CoachSteff logo\|logo"` over README.md, TRADEMARKS.md, CONTRIBUTING.md, website/ and Sources/ finds no copyright or licence statement about a CoachSteff or The House of Coaching logo and no THOC credit (CHANGELOG and BACKLOG history excepted; the brand bar markup and CSS may name its own logo files); (2) TRADEMARKS.md still reserves the name CoachSteff, the "Designed by CoachSteff" signature and the brand bar logo files (`website/img/coachsteff-ink.svg`, `coachsteff.svg`, `coachsteff-mark.svg`), and no longer claims the repo ships no logo; (3) `./test.sh` passes.
 - Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
 - Started: 2026-12-22
 - Sprint: lead 261222-grand-pearl · worker: 261222-deft-birch · attempt: 1 · model: claude-sonnet-5-6 · branch b-029
@@ -123,6 +92,42 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-027 Point README, website and app at the shared feedback channel  `P1`
+- Added: 2026-12-22 · source: Steff, launch plan "Lanceerplan Agentshade en Dayshade (herzien)" (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-052
+- Done when: (1) README.md and CONTRIBUTING.md keep "no code contributions" but replace "do not open issues" with a link to https://github.com/CoachSteff/feedback for bug reports and ideas; (2) website/index.html has a Feedback link in the Open source section and in the footer; (3) the app has a "Send Feedback…" item in the menu and a Feedback link in Settings › About, both opening the bug-report URL of CoachSteff/feedback with App set to Agentshade, the Agentshade version and the macOS version prefilled, built by a non-view type with a unit test in Tests/; (4) `./test.sh` passes and a live click opens the right URL.
+- Notes: field ids `app`, `app-version`, `macos-version`, form `bug-report.yml` (Dayshade Sources/Feedback.swift). The App prefill depends on B-028.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Started: 2026-12-22
+- Done: 2026-12-22 · evidence: (1) README.md:38 and CONTRIBUTING.md link CoachSteff/feedback, no pull requests kept (lead read the diff); (2) website Feedback link in Open source and the footer (merged with B-029, lead's 1440/390 px render); (3) `Sources/Feedback.swift` builds `…/issues/new?template=bug-report-agentshade.yml&labels=bug,agentshade&app=Agentshade&app-version=…&macos-version=…` (Tests/FeedbackTests.swift), menu "Send Feedback…" (App.swift) and Settings › About "Feedback · Report a bug"; (4) `./test.sh` 302 passed on merged main (lead); live menu click by the worker opened that URL with Agentshade, 1.7.0 and 27.0.1 filled, signed in. Merge on main after e50015d.
+- Released: v1.8.0
+
+### B-028 Make the App dropdown of the shared feedback forms prefillable from the URL  `P1`
+- Added: 2026-12-22 · source: Steff, via orchestrator 261222-fluid-bluff: the Dayshade lead found the App dropdown is not prefilled from the URL
+- Done when: (1) a new-issue URL for CoachSteff/feedback with App = Agentshade, opened signed in, shows the bug-report form with Agentshade chosen and both version fields filled (screenshot or DOM read recorded here); the same holds for Dayshade and for the Idea form; (2) Dayshade v1.11.0's shipped URL (`template=bug-report.yml&labels=bug,dayshade&app-version=…&macos-version=…`) still opens a working form; (3) the app-label workflow still labels a test issue with the right app, and the test issue is closed; (4) nothing else in CoachSteff/feedback changes.
+- Notes: GitHub documents URL prefill by field id; a dropdown's `default` is an index in the form file. Outward-facing: granted by Steff 22 Dec 2026 for this change only.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Started: 2026-12-22
+- Done: 2026-12-22 · evidence: GitHub fills neither a dropdown from the URL nor its `default:` on page load, so CoachSteff/feedback got per-app forms bug-report-{agentshade,dayshade}.yml and idea-{agentshade,dayshade}.yml with App as a prefilled text field (commits 1a945f8, 62bdf3d, lead read them); (1) signed-in DOM reads by the worker: each per-app form shows its app (and both versions on bug reports); (2) Dayshade's shipped bug-report.yml URL unchanged and still opens with both versions; (3) test issue CoachSteff/feedback#2 labelled agentshade by the workflow and closed (lead: `gh issue view 2`); (4) shared forms, config, workflow and README untouched.
+- Changelog: none, change lives in CoachSteff/feedback
+- Released: v1.8.0
+
+### B-031 Record the launch baseline: stars, downloads per release, site page views  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-060
+- Done when: (1) `tools/launch-stats.sh` prints stars, forks and download counts per release asset (`gh api`, read only) and page views per day from the site's server log; (2) its first output is saved in `docs/launch/baseline-YYYY-MM-DD.md` before 2027-01-02; (3) rerunning it gives a comparable table; (4) agentshade.coachsteff.live logs visits without IP addresses (no client IP, no forwarded-for or other request headers; date, path, status, user agent and referrer at most; kept 90 days), the Caddy config validated before reload, and every other site on that Caddy answers the same before and after.
+- Notes: visitor log granted by Steff 22 Dec 2026, same recipe as Dayshade's (project memory of Dayshade, 22 Dec). Counting starts the day the log is enabled.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Started: 2026-12-22
+- Done: 2026-12-22 · evidence: (1) `tools/launch-stats.sh` prints stars, forks, downloads per asset and page views per day (lead ran it); (2) docs/launch/baseline-2026-12-22.md; (3) rerun gives the same table columns (diffed); (4) agentshade.coachsteff.live Caddy site logs to /var/www/shared/logs/agentshade.coachsteff.live.access.log with IPs and all request headers filtered out, 90 days; `caddy validate` passed before reload; a test request logged only method, host, uri, status, size, referer, user agent; all 40 hostnames on that Caddy answered the same status and redirect before and after (diff empty). Backup agentshade.coachsteff.live.caddy.bak-20261222-log. Commit 074c202.
+- Released: v1.8.0
+
+### B-032 Neutralise logo copyright notes and credits  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22), via orchestrator 261222-fluid-bluff; mirrors Dayshade B-050
+- Done when: (1) `command grep -rniI "house of coaching\|thoc\|CoachSteff logo\|logo"` over README.md, TRADEMARKS.md, CONTRIBUTING.md, website/ and Sources/ finds no copyright or licence statement about a CoachSteff or The House of Coaching logo and no THOC credit (CHANGELOG and BACKLOG history excepted; the brand bar markup and CSS may name its own logo files); (2) TRADEMARKS.md still reserves the name CoachSteff, the "Designed by CoachSteff" signature and the brand bar logo files (`website/img/coachsteff-ink.svg`, `coachsteff.svg`, `coachsteff-mark.svg`), and no longer claims the repo ships no logo; (3) `./test.sh` passes.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Started: 2026-12-22
+- Done: 2026-12-22 · evidence: (1) the grep finds only shields.io `logo=` parameters, the TRADEMARKS reservation and the brand bar markup/CSS; no logo copyright note and no THOC credit (lead ran it); (2) TRADEMARKS reserves the name, the signature and website/img/coachsteff-ink.svg, coachsteff.svg, coachsteff-mark.svg, and no longer says the repo ships no logo; (3) `./test.sh` 302 passed. Merge ccdbe24.
+- Released: v1.8.0
+
 ### B-022 Point the website's "Designed by CoachSteff" link at design.coachsteff.live  `P1`
 - Added: 2026-12-22 · source: Steff via coordinator 261221-silver-surge (11:45): "The 'Designed by CoachSteff' should link to: https://design.coachsteff.live"
 - Done when: the footer "Designed by CoachSteff" link opens https://design.coachsteff.live; nothing else in the footer changes; deployed with `tools/deploy-website.sh` (website-only grant, 22 Dec 2026).

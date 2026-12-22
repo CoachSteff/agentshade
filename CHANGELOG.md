@@ -6,6 +6,20 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-22
+
+### Added
+
+- "Send Feedback…" in the menu and a Feedback link in Settings › About open a new bug report in the public feedback repository, with Agentshade, its version and the macOS version filled in (B-027).
+- The README, CONTRIBUTING and the website point to [CoachSteff/feedback](https://github.com/CoachSteff/feedback) for bug reports and ideas; code contributions are still not taken (B-027).
+- `tools/launch-stats.sh` prints stars, downloads per release and the website's page views per day; the website's visitor log holds no IP addresses and is kept 90 days (B-031).
+
+### Changed
+
+- One tagline everywhere: "An idle screen for your Mac that shows your AI agents at work", in the README, the website, the About pane, the GitHub description and the Homebrew cask (B-029).
+- The website's header shows only the CoachSteff.live logo; "Sign in" and "Start free" moved to the footer, and every "Download for Mac" says "No account needed" (B-030).
+- TRADEMARKS.md names the brand bar logo files it reserves, instead of saying the repository ships no logo (B-032).
+
 ## [1.7.0] - 2026-12-21
 
 ### Added
@@ -124,7 +138,8 @@ The first release.
 - Settings window with a live preview: Overlay, Quiet Times, Notifications, Look, Agents and General.
 - Released under the GNU GPL v3 or later.
 
-[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/CoachSteff/agentshade/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/CoachSteff/agentshade/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/CoachSteff/agentshade/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/CoachSteff/agentshade/compare/v1.5.1...v1.6.0
