@@ -28,6 +28,7 @@ MainActor.assumeIsolated { moreHarnessesTests() }
 tokenTests()
 MainActor.assumeIsolated { customHarnessTests() }
 returnCornerTests()
+MainActor.assumeIsolated { overlayWindowTests() }
 
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)

@@ -6,19 +6,17 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-## Ready
 ### B-047 Draw every row of the first Explore panel completely  `P2`
 - Added: 2026-12-22 · source: B-033 worker 261222-refined-eclipse, seen while recording the demo: the first panel opened after the shade appears misses text: a session panel without its "Model" label, or a core panel without the value of its "Models" row (seen 3 of 3 and 1 of 1 in v1.8.0 on macOS 15.7.7, Tart, Retina); the second panel is complete. Suspect `.textSelection(.enabled)` on DetailPanel with the opening transition.
 - Done when: on macOS 15 (Tart VM) and on this Mac, the first panel opened after the shade appears, for a session, a harness and the core, shows every label and value (screenshots of each, light of the default theme); a reproduction recipe is in the item; `./test.sh` passes.
-
-### B-048 Open what you click on the first click after the shade appears by itself  `P2`
-- Added: 2026-12-22 · source: B-033 worker 261222-refined-eclipse, seen while recording the demo: after idle, the first click on a node only highlights it and opens nothing (seen once in v1.8.0, Tart); after a click on empty space, or when Agentshade was already in front, clicks work. Probably the overlay window does not accept the first mouse click.
-- Done when: with another app in front and the shade shown by the idle timer, one click on a session opens its panel (live check in a Tart VM, 5 of 5); keyboard behaviour unchanged; `./test.sh` passes.
+- Sprint: lead 261222-jade-bamboo · worker: 261222-refined-eclipse · attempt: 1 · model: claude-opus-5-6 · branch b047 · for an unpublished v1.9.1 (orchestrator 261222-airy-grove, 23:54)
 
 ### B-049 Keep the shade at full frame rate while the Settings window exists  `P3`
 - Added: 2026-12-22 · source: B-033 worker 261222-refined-eclipse, seen while recording the demo: while the Settings window exists, also after it was closed, the shade runs at about 20 fps instead of 30 to 50 fps in the same VM; the Settings preview seems to keep drawing.
 - Done when: the Settings preview stops drawing when the window is closed or hidden behind the shade; a measured frame rate of the shade with and without a closed Settings window (same machine, method recorded) differs by less than 10%; `./test.sh` passes.
+- Sprint: lead 261222-jade-bamboo · worker: 261222-wild-crow (after B-048) · attempt: 1 · model: claude-opus-5-6 · branch b048 · for an unpublished v1.9.1
 
+## Ready
 ### B-034 Add a "How it was built" section to the website  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-056
 - Done when: (1) the site tells the full story of how Agentshade was built: AI coding agents, backlog and sprints (links to BACKLOG.md, CHANGELOG.md, docs/ARCHITECTURE.md), the release history, the recounted test count, Developer ID signing and notarization, no telemetry, and that the content, the launch campaign and the social media planning are made with AI in the CoachSteff.live Studio, with a link to it; (2) every number in it checked against the repo on the day of publishing; (3) the text goes through the CoachSteff.live Studio.
@@ -77,6 +75,12 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-048 Open what you click on the first click after the shade appears by itself  `P2`
+- Added: 2026-12-22 · source: B-033 worker 261222-refined-eclipse, seen while recording the demo: after idle, the first click on a node only highlights it and opens nothing (seen once in v1.8.0, Tart); after a click on empty space, or when Agentshade was already in front, clicks work. Probably the overlay window does not accept the first mouse click.
+- Done when: with another app in front and the shade shown by the idle timer, one click on a session opens its panel (live check in a Tart VM, 5 of 5); keyboard behaviour unchanged; `./test.sh` passes.
+- Sprint: lead 261222-jade-bamboo · worker: 261222-wild-crow · attempt: 1 · model: claude-opus-5-6 · branch b048 · for an unpublished v1.9.1
+- Done: 2026-12-23 · evidence: cause: showOverlay's NSApp.activate() is refused by macOS when the shade comes up by itself, so the first click only brought Agentshade forward, and every key typed went to the app behind (Tab, a, s, Return, Esc reached it; Esc did not close the shade). Fix: OverlayWindow is a non-activating NSPanel that takes keys, its hosting view accepts the first mouse (Sources/App.swift:8, :20), and closing always gives the front back to the previous app (:366). Lead read the diff. Worker's live check on macOS 27, test copy with its own bundle id, real idle timer, probe app in front: first click opens the session panel 5/5 on the main and 5/5 on the second display (before 0/3, 0/1); keys stay on the shade, 0 leaked; Esc and Return to work behave; the front app gets keys back. Tests/OverlayWindowTests.swift; `./test.sh` passed on merged main. Commits d2e6d0e, 6f0f0d1. Not yet checked on macOS 15 or with an app in full screen.
+
 ### B-033 Make a 30–45 s demo video and a 10 s GIF of Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-055
 - Done when: (1) an MP4 (H.264, 1080p or more, 30–45 s, no voice, text on screen) recorded from the real app shows agents starting, the shade appearing, Explore, and agents finishing; (2) a 10 s GIF or looping WebM under 5 MB for README and social; (3) both use demo agents and a made-up vault, never Steff's own sessions or settings; (4) README shows the GIF near the top and the website links or embeds the video without third-party scripts.
@@ -103,6 +107,7 @@ last_groomed: 2026-12-15
 - Sprint: lead 261222-jade-bamboo · worker: 261222-coral-oak · attempt: 1 · model: claude-opus-5-6 · branch b023
 - Done: 2026-12-22 · evidence: Sources/MoreHarnesses.swift readers for Cursor (chat store SQLite + app transcripts), opencode (1.x files and 2.x opencode.db), Mistral Vibe (~/.vibe/logs/session) and Aider (history files in folders of running Aider processes and of other harnesses' cwd, never folders macOS guards); SQLite read only through Sources/DatabaseCopy.swift (APFS clone of db and -wal, removed after); Sources/HarnessList.swift lists the four only when their data folder exists (a bare ~/.cursor does not count); Tests/MoreHarnessesTests.swift: fixture per parser, model-family patterns, a locked database still read, Check for Harnesses finds each by folder, says "No new harnesses found.", never duplicates and keeps disabled choices; lead viewed -snapshotSettings Agents pane light and dark (/tmp/b023/agents-*.png): source lines, Check for Harnesses right-aligned; worker's live check: opencode, Vibe and Aider run against a fake local model in their own HOME, then `CFFIXED_USER_HOME=… --scan`; Cursor from fixtures only (no sign-in). Lead's `--scan` on merged main 1.6 s; `./test.sh` 478 passed on merged main. Commits 47c70cf, 17854e0. Notes: the Cursor IDE's new chats under ~/.grok/agent-host-daemon are not read.
 - Released: v1.9.0
+- Mistral key check (worker 261222-coral-oak, 22 Dec 23:56): the first Vibe test (22:21:36 to 22:22:08) ran with `env -i`, an isolated HOME (no login keychain reachable) and no Mistral variable; three Keychain lookups at start found nothing; Steff's keychain has no item under Vibe's service names (ai.mistral.vibe, vibe, ai.mistral.vibe.oidc), attributes checked only; Vibe logged no Mistral request or error in that run, while later runs with a dummy key logged Mistral's 401 answers; model calls went to the fake server on 127.0.0.1:8765; Steff's real ~/.vibe unchanged. Network traffic was not captured, so keyless requests to Mistral cannot be excluded, but no key was read or sent: no reason to rotate.
 
 ### B-025 Show each session's token use in Explore, as numbers and a chart  `P2`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "een grafische en numerieke token-consumptie tracking per sessie"; scope chosen 11:18 (Explore detail panel; total split into input, output, cache)

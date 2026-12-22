@@ -3,10 +3,22 @@ import SwiftUI
 import UserNotifications
 
 /// A borderless window that can still take key presses, so typing on the overlay goes nowhere else.
-final class OverlayWindow: NSWindow {
+/// A non-activating panel, because macOS refuses to bring an app to the front that comes up by itself, without a click
+/// or key press from you: an ordinary window then leaves every key you type with the app behind the overlay.
+final class OverlayWindow: NSPanel {
+    convenience init(frame: CGRect, defer flag: Bool = false) {
+        self.init(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: flag)
+        hidesOnDeactivate = false
+    }
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
     override func keyDown(with event: NSEvent) {}
+}
+
+/// Takes the click that also brings its window forward: the first click on the shade opens what is under it,
+/// also when another app is in front or the window on another display is the key one.
+final class OverlayHostingView<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
 @MainActor
@@ -240,6 +252,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         previousApp = NSWorkspace.shared.frontmostApplication
         state.shownAt = Date()
         applyPlan(plan, screens: screens)
+        // Works after the shortcut or a menu click; shown by itself, the other app stays in front and the panel still gets the keys.
         NSApp.activate()
         overlays.first?.window.makeKey()
         NSCursor.setHiddenUntilMouseMoves(true)
@@ -307,7 +320,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func makeOverlayWindow(on screen: NSScreen) -> NSWindow {
-        let win = OverlayWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        let win = OverlayWindow(frame: screen.frame)
         win.setFrame(screen.frame, display: false)
         win.level = .screenSaver
         win.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
@@ -317,8 +330,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         win.isReleasedWhenClosed = false
         win.alphaValue = 0
         win.acceptsMouseMovedEvents = true
-        let host = NSHostingView(rootView: OverlayRoot(state: state, monitor: monitor, vault: vault, model: exploreModel,
-                                                       leave: { [weak self] in self?.hideOverlay(byYou: true) }))
+        let host = OverlayHostingView(rootView: OverlayRoot(state: state, monitor: monitor, vault: vault, model: exploreModel,
+                                                            leave: { [weak self] in self?.hideOverlay(byYou: true) }))
         if state.settings.backdrop == .frosted {
             let blur = NSVisualEffectView(frame: CGRect(origin: .zero, size: screen.frame.size))
             blur.material = .hudWindow
@@ -349,7 +362,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }, completionHandler: {
             Task { @MainActor in closing.forEach { $0.orderOut(nil); $0.contentView = nil } }
         })
-        if settingsWindow?.isVisible != true { previousApp?.activate() }
+        // Also with Settings open behind your app; coming from Settings itself, `previousApp` is Agentshade.
+        previousApp?.activate()
         schedulePoll(fast: false)
     }
 
