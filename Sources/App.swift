@@ -376,7 +376,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             let host = NSHostingController(rootView: SettingsView(state: state, monitor: monitor, vault: vault, quiet: quiet, updates: updates,
                                                                   navigation: settingsNavigation,
                                                                   askNotifications: { [weak self] in self?.requestNotifications() },
-                                                                  preview: { [weak self] in self?.showOverlay(automatic: false) }))
+                                                                  preview: { [weak self] in self?.showOverlay(automatic: false) },
+                                                                  checkForUpdates: { [weak self] in self?.checkForUpdates() }))
             let win = NSWindow(contentViewController: host)
             win.title = "Agentshade"
             win.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
@@ -396,7 +397,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// The menu's About item shows the About pane of Settings, which holds everything the standard panel did.
     @objc private func showAbout() { openSettings(on: .about) }
 
-    /// The menu item: always asks, whatever the automatic setting, and says what it found.
+    /// The menu item and Check Now in Settings: always asks, whatever the automatic setting, and says what it found.
     @objc private func checkForUpdates() {
         updates.checkNow { outcome in
             let alert = NSAlert()
