@@ -14,6 +14,7 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 - Cursor, opencode, Mistral Vibe and Aider are built in: their sessions show in the rings with title, activity and model, and Settings › Agents lists each once it has run on your Mac (B-023).
 - Settings › Agents has Check for Harnesses: it looks again for harnesses you installed since, without a restart, and keeps what you turned off (B-023).
 - Model names written as "provider/model", such as openrouter/anthropic/claude-sonnet-4.5, land in the right model family (B-023).
+- Add your own harness in Settings › Agents: give it a name, a symbol and the folder it writes its transcripts in (Claude Code, Codex, Mistral Vibe or opencode format), and it gets its own place on the harness ring (B-026).
 
 ## [1.8.0] - 2026-12-22
 

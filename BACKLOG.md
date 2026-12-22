@@ -13,13 +13,6 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
 - Sprint: lead 261222-jade-bamboo · worker: 261222-refined-eclipse · attempt: 1 · model: claude-opus-5-6 · branch b033 · phase 1 (prepare, dry run on v1.8.0) now, recording after v1.9.0 is public
 
-### B-026 Let users add their own harness in Settings  `P3`
-- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus, split off B-023; requested again in 261220-tall-pearl
-- Done when: Settings › Agents can add a named custom harness by choosing a local transcript folder and a supported log format; a matching fixture appears under that harness without duplicating a session already detected by a built-in. The entry persists across relaunch, can be edited or removed, and an unreadable folder or unsupported format is reported without adding a non-working entry. `./test.sh` passes.
-- Notes: offer a symbol choice and use the known log parsers; arbitrary new formats are not in scope. Coordinate with B-023's discovery and parsers.
-- Promoted: 2026-12-22 · by: 261220-tall-pearl · confirmed: 2026-12-22 (Steff, in session)
-- Sprint: lead 261222-jade-bamboo · worker: 261222-coral-oak · attempt: 1 · model: claude-opus-5-6 · branch b026
-
 ## Ready
 ### B-034 Add a "How it was built" section to the website  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-056
@@ -79,6 +72,14 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-026 Let users add their own harness in Settings  `P3`
+- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus, split off B-023; requested again in 261220-tall-pearl
+- Done when: Settings › Agents can add a named custom harness by choosing a local transcript folder and a supported log format; a matching fixture appears under that harness without duplicating a session already detected by a built-in. The entry persists across relaunch, can be edited or removed, and an unreadable folder or unsupported format is reported without adding a non-working entry. `./test.sh` passes.
+- Notes: offer a symbol choice and use the known log parsers; arbitrary new formats are not in scope. Coordinate with B-023's discovery and parsers.
+- Promoted: 2026-12-22 · by: 261220-tall-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Sprint: lead 261222-jade-bamboo · worker: 261222-coral-oak · attempt: 1 · model: claude-opus-5-6 · branch b026
+- Done: 2026-12-22 · evidence: Settings › Agents card "Your own harnesses" with Add Harness… and Edit… sheets (name, 8 symbols, folder via NSOpenPanel, format Claude Code, Codex, Mistral Vibe or opencode), all SettingRow; sessions carry AnyHarness (.builtIn or .custom); Tests/CustomHarnessTests.swift: no duplicate when the folder overlaps ~/.claude/projects (folder, one project, ~/.claude, a symlink), decode default for existing users, validation (missing, unreadable, no transcripts, wrong format, same folder twice), turning off, token counts for Claude and Codex formats; lead viewed /private/tmp/b026/pics agents-light.png, sheet-edit-dark.png and ring.png (Otter on the harness ring with its own symbol); worker's live relaunch checks on a test bundle id (rename, off, remove persisted), problems shown live; the folder panel itself was not clicked through live (standard NSOpenPanel, add path covered by tests). `./test.sh` 538 passed on merged main. Commit bd8a994. Overlapping folders: the own harness takes those sessions' name; removing it gives them back.
+
 ### B-023 Detect and show more harnesses and model families out of the box  `P2`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "andere modellen en harnassen toevoegen, eventueel met een detectie"; scope chosen 11:18 (option c: built-ins with detection first, user-defined later as B-026)
 - Done when: Cursor, opencode, Mistral Vibe and Aider are built-in harnesses with a name, symbol and Agents-pane source line; each is detected by its own data folder on disk and offered in the Agents pane only when present; a running session in each shows in the rings with its title, activity and model (live check per harness on this Mac, or recorded transcripts where it is not installed); model names from these harnesses classify into a family (`ModelFamily.classify`), with a test per new pattern; each new parser has a fixture test in Tests/; ./test.sh passes. A harness whose sessions cannot be read locally (e.g. stored only in a database or the cloud) is recorded in Notes with why and left out, not faked.
