@@ -13,6 +13,7 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 - Explore panels show every label and value on Retina displays with macOS 15; one or two could stay empty (B-047).
 - The live preview in Settings stops drawing when the window is closed, minimised or covered, so the shade keeps its full frame rate and Agentshade uses less power (B-049).
 - ⌘C copies the text you selected in an Explore panel (B-050).
+- Cut, copy, paste, select all and undo work in the text fields in Settings, and ⌘W closes the window and ⌘Q quits Agentshade from there (B-051).
 
 ### Added
 

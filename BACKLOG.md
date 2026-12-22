@@ -6,11 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-051 Make cut, copy, paste and select all work in Settings text fields  `P2`
-- Added: 2026-12-23 · source: B-050 worker 261222-refined-eclipse: Agentshade has no Edit menu (menu bar app), so ⌘C, ⌘V, ⌘X and ⌘A probably do nothing in Settings text fields, such as the name of your own harness (B-026), the vault path or the font name. Not tested yet.
-- Done when: in Settings, the custom harness name field and one other text field accept ⌘V (pasting a known string), ⌘C and ⌘X (pbpaste shows the text) and ⌘A, checked live 3 of 3 on this Mac with a test copy (own bundle id), saving and restoring the clipboard first; ⌘Q and ⌘W keep working; the overlay's key-leak protection (B-048) and ⌘C (B-050) unchanged; `./test.sh` passes.
-- Sprint: lead 261222-jade-bamboo · worker: 261222-wild-crow · attempt: 1 · model: claude-opus-5-6 · branch b051 · for an unpublished v1.9.1
-
 ## Ready
 ### B-034 Add a "How it was built" section to the website  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-056
@@ -70,6 +65,12 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-051 Make cut, copy, paste and select all work in Settings text fields  `P2`
+- Added: 2026-12-23 · source: B-050 worker 261222-refined-eclipse: Agentshade has no Edit menu (menu bar app), so ⌘C, ⌘V, ⌘X and ⌘A probably do nothing in Settings text fields, such as the name of your own harness (B-026), the vault path or the font name. Not tested yet.
+- Done when: in Settings, the custom harness name field and one other text field accept ⌘V (pasting a known string), ⌘C and ⌘X (pbpaste shows the text) and ⌘A, checked live 3 of 3 on this Mac with a test copy (own bundle id), saving and restoring the clipboard first; ⌘Q and ⌘W keep working; the overlay's key-leak protection (B-048) and ⌘C (B-050) unchanged; `./test.sh` passes.
+- Sprint: lead 261222-jade-bamboo · worker: 261222-wild-crow · attempt: 1 · model: claude-opus-5-6 · branch b051 · for an unpublished v1.9.1
+- Done: 2026-12-23 · evidence: bug confirmed first: ⌘V, ⌘A, ⌘C, ⌘X, ⌘Z did nothing in the harness name field, and ⌘W and ⌘Q did nothing in Settings either. Fix: a standard, never shown main menu (Sources/MainMenu.swift: Quit, Close Window, Undo, Redo, Cut, Copy, Paste, Select All, no targets) set at launch (Sources/App.swift:56); it ignores every key while the overlay has the keys; lead read the diff. Worker's live check on this Mac, test copy, real key events, 3/3 each: ⌘V, ⌘A, ⌘C, ⌘X in the harness name field (plus ⌘Z, ⇧⌘Z) and in the folder panel's Go to folder field; ⌘W closes Settings, ⌘Q quits; on the shade over a probe app, also with Settings open behind, a, s, ⌘V, ⌘X, ⌘A, ⌘Z, ⌘W, ⌘Q sent 0 keys to the front app and changed nothing, ⌘C still copied (B-050). Clipboard saved at 00:49:46 (already empty text) and restored identical after every run. Tests/MainMenuTests.swift; `./test.sh` passed on merged main. Commit f44b5fb. Not tested on macOS 15.
+
 ### B-050 Make ⌘C copy selected text in an Explore panel  `P3`
 - Added: 2026-12-23 · source: B-047 worker 261222-refined-eclipse: in a macOS 15 VM, ⌘C does not copy text selected in an Explore panel (before and after B-047, one try each), although Sources/App.swift says "⌘C still copies"; right-click Copy works; ⌘C works in TextEdit in the same VM.
 - Done when: on macOS 15 and on this Mac, text selected in a session panel is on the clipboard after ⌘C (pbpaste shows it, 3 of 3 each); other key presses still go nowhere; `./test.sh` passes.
