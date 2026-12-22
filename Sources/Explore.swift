@@ -137,6 +137,8 @@ struct DetailPanel: View {
         .textSelection(.enabled)
         .foregroundStyle(.white)
         .padding(20)
+        // Flattens the texts before the shadow below. Without it, macOS 15 leaves one or two of them undrawn at Retina (B-047).
+        .compositingGroup()
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .background(Color(hex: "0A0D18").opacity(0.55), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.14)))
