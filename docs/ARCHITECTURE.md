@@ -7,6 +7,9 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 | `main.swift` | Command line test aids (`--scan`, `--render`, `--explore`, …), the app icon, and the app start |
 | `App.swift` | `AppDelegate`: menu bar item, when to show and hide the overlay, overlay windows, notifications |
 | `Agents.swift` | `TranscriptScanner` and `AgentMonitor`: which agents work, with which model, where |
+| `MoreHarnesses.swift` | The scanner's readers for Cursor, opencode, Mistral Vibe and Aider, and `AiderProcesses`: the folders running Aiders work in |
+| `DatabaseCopy.swift` | Reads another app's SQLite database through a clone, never the original |
+| `HarnessList.swift` | Which harnesses Settings › Agents lists, and *Check for Harnesses* |
 | `Tokens.swift` | `TokenCounter` and `TokenLedger`: each session's token use, counted from its transcript; `TokenReadout` and `TokenSection`: the same in words and in Explore's panel |
 | `Vault.swift` | `VaultReader` and `VaultMonitor`: a Markdown vault turned into a star map |
 | `Scene.swift` | `SceneView` and `SceneRenderer`: everything drawn on the overlay |
@@ -31,7 +34,13 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 
 - **A session is working** when its transcript is still being written and its turn has not ended. Claude Code marks the end of a turn (`stop_reason: end_turn`, a `stop_hook_summary` line), Codex writes `task_complete`, Craft Agents ends on an assistant message without a tool, and so does Antigravity (a `PLANNER_RESPONSE` step without `tool_calls` in its brain transcript; its title comes from `annotations/<id>.pbtxt`). A mid-turn agent that falls silent still counts as working for a while (*Settings › Agents*); when its last step called a tool that has not answered yet, for up to 15 minutes, because long builds and tests write nothing. Claude Code subagents write to `<session>/subagents/`, and their writes count for the session that started them.
 - **Harness.** Claude Code, Craft Agents and Yab all write to `~/.claude/projects`; the `entrypoint` field (`cli` and `claude-desktop` against `sdk-ts`) and the folder name tell them apart. Craft Agents also keeps its own `session.jsonl`, whose first line holds the model, the connection and `sdkSessionId`; the two are merged on that id, so a Craft session shows once with Craft's name and the SDK transcript's live activity.
-- **Model family** comes from the model name (`ModelFamily.classify`), with an Ollama or LM Studio connection counting as local.
+- **Databases.** `cursor-agent` (one `store.db` per chat) and opencode (one `opencode.db`) write to SQLite in write-ahead-log mode. An immutable open would miss the log, where the newest writes are, and a normal one takes locks. `DatabaseCopy` clones the database and its log (`clonefile`, free on APFS), reads the clone and removes it, only when either file has changed.
+- **opencode** 2 keeps sessions in `session_v2`, whose `time_busy` and `time_idle` say whether one works; version 1 uses `session`, `message` and `part`, where a reply that completed without calling a tool ends the turn. Versions before 1.2 (loose JSON files) are not read.
+- **Cursor.** The `cursor-agent` database holds the chat's name and model as hex-encoded JSON and its messages as JSON. The app's transcripts name no model; that comes from `~/.cursor/ai-tracking` when it is there.
+- **Mistral Vibe** rewrites `listing-summary.json` at every step, with the status, title and folder; the tool comes from the journal beside it.
+- **Aider** has only a Markdown history per project. A `####` line starts a turn, the `> Tokens:` report ends it. Folders come from the process list and from other sessions' `cwd`; folders macOS guards are skipped.
+- Sessions of helpers (subagents) of these harnesses are not shown on their own.
+- **Model family** comes from the model name (`ModelFamily.classify`), also from "provider/model" names, with an Ollama or LM Studio connection counting as local.
 - `AgentMonitor` publishes the list on the main actor, keeps when each session started its current stretch (`workingSince`), and reports sessions that stop (`onFinished`) for notifications.
 
 ## Counting tokens

@@ -699,7 +699,7 @@ struct AgentsPane: View {
 
     var body: some View {
         Card(title: "Harnesses", caption: "Agentshade reads the transcripts each harness writes while it works. A transcript that is still growing, and whose turn has not ended, means an agent at work.") {
-            ForEach(Harness.allCases) { h in
+            ForEach(monitor.harnesses.listed) { h in
                 let count = monitor.sessions.filter { $0.harness == h && $0.working }.count
                 SettingRow {
                     HStack(spacing: 12) {
@@ -724,6 +724,13 @@ struct AgentsPane: View {
                     EmptyView()
                 }
                 .padding(.vertical, 2)
+            }
+        }
+
+        Card(title: "New harnesses") {
+            SettingRow("Installed another harness?", footnote: monitor.harnesses.result
+                       ?? "Cursor, opencode, Mistral Vibe and Aider join the list once they have run on this Mac.") {
+                Button("Check for Harnesses") { monitor.harnesses.check() }
             }
         }
 

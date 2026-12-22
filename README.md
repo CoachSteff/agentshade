@@ -126,7 +126,8 @@ The live preview at the top shows every change as you make it, with your real ag
 - *Details*: names on the rings, what each session is doing, clock and date, the legend, the text style (Readable, Braille, Runes, Ogham or an installed font) and the frame rate.
 
 **Agents**
-- Turn harnesses on or off, see every session from the last ten minutes, and set how long a quiet agent still counts as working (long builds can keep an agent silent mid-turn).
+- Turn harnesses on or off. Cursor, opencode, Mistral Vibe and Aider are listed once they have run on your Mac; *Check for Harnesses* looks again without a restart and leaves your choices as they are.
+- See every session from the last ten minutes, and set how long a quiet agent still counts as working (long builds can keep an agent silent mid-turn).
 
 **General**
 - Open at login, menu bar icon, reset.
@@ -141,14 +142,22 @@ The live preview at the top shows every change as you make it, with your real ag
 | Antigravity | `~/.gemini/antigravity/brain/*/.system_generated/logs` |
 | Gemini CLI | `~/.gemini/tmp` |
 | Yab, other Claude Agent SDK apps | `~/.claude/projects` |
+| Cursor | `~/.cursor/chats` (the `cursor-agent` command), `~/.cursor/projects/*/agent-transcripts` (the app) |
+| opencode | `~/.local/share/opencode/opencode.db` (version 1.2 or later) |
+| Mistral Vibe | `~/.vibe/logs/session/unified` |
+| Aider | `.aider.chat.history.md` in each project |
 
 Gemini CLI rewrites one whole file per chat, which only shows *that* it is busy, not the model or the tool.
+
+Aider keeps no central list of its sessions, so Agentshade looks in the folders running Aiders work in (from the list of your own processes) and in those where another harness has worked. It skips projects in Desktop, Documents, Downloads, Library and on other disks, because macOS would ask you for permission.
+
+Cursor's command and opencode keep their sessions in a database. Agentshade reads a temporary copy, so it never locks theirs, and deletes the copy at once.
 
 The night sky reads `~/Developer/LeftBrain` when it exists; choose any other folder of Markdown notes under Look › Night sky.
 
 ## Privacy
 
-Everything stays on your Mac. Agentshade only reads: transcripts, your notes vault (names, dates and links, never shown as text), and, if you turn them on, your calendar and whether the microphone or camera is in use. None of that ever leaves your Mac.
+Everything stays on your Mac. Agentshade only reads: transcripts, the folders running Aiders work in, your notes vault (names, dates and links, never shown as text), and, if you turn them on, your calendar and whether the microphone or camera is in use. None of that ever leaves your Mac.
 
 Agentshade tells you when a newer release is out; it never downloads or installs anything. Once a day at most, only if you turn on *Check for updates automatically* (Settings › General; off by default), and whenever you choose *Check for Updates…* in the menu or *Check Now* in Settings › General, it sends one request: `GET https://api.github.com/repos/CoachSteff/agentshade/releases/latest`, with the header `User-Agent: Agentshade/<version>` because GitHub refuses API requests without one. Nothing else is sent: no cookies, no account, no settings, no transcripts, vault or calendar data. From the answer it reads only the release number (`tag_name`) and the release page (`html_url`). When the release is newer than the one you run, the menu shows *Update to x.y.z available…* and Settings › About shows the same line with a *View Release* button; both open the release page, where you download it yourself. When you are offline or GitHub answers with an error, nothing changes. The time of the last check is kept in the app's user defaults (`updateLastCheck`), so a restart does not ask again. Turn the option off and Agentshade only asks when you choose one of those two. That request is the app's only network use.
 
