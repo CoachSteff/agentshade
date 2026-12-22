@@ -1,29 +1,35 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 26
+next_id: 27
 last_groomed: 2026-12-15
 ---
 
 ## Doing
 ## Ready
+### B-023 Detect and show more harnesses and model families out of the box  `P2`
+- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "andere modellen en harnassen toevoegen, eventueel met een detectie"; scope chosen 11:18 (option c: built-ins with detection first, user-defined later as B-026)
+- Done when: Cursor, opencode, Mistral Vibe and Aider are built-in harnesses with a name, symbol and Agents-pane source line; each is detected by its own data folder on disk and offered in the Agents pane only when present; a running session in each shows in the rings with its title, activity and model (live check per harness on this Mac, or recorded transcripts where it is not installed); model names from these harnesses classify into a family (`ModelFamily.classify`), with a test per new pattern; each new parser has a fixture test in Tests/; ./test.sh passes. A harness whose sessions cannot be read locally (e.g. stored only in a database or the cloud) is recorded in Notes with why and left out, not faked.
+- Notes: today harnesses are a fixed enum in Sources/Agents.swift (`Harness`) and families come from `ModelFamily.classify`.
+- Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
+
 ### B-024 Let the user choose the corner for the Explore "Return to work" button  `P2`
 - Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "de 'escape' button locatie kiezen (nu standaard rechtsboven), eender welke hoek"
 - Done when: Settings offers the four corners (top left, top right default, bottom left, bottom right) as a `SettingRow` with the control right-aligned (B-020); the choice persists across relaunch; in Explore the button sits in the chosen corner with the same margins mirrored, and overlaps neither the detail panel nor the hint line; `--explore` renders of all four corners show it; existing users keep top right; ./test.sh passes with a test for the setting's default and decoding.
 - Notes: today hard-coded in Sources/Explore.swift (`ZStack(alignment: .topTrailing)`, `.padding(.top, 34).padding(.trailing, 40)`); the DetailPanel also docks right, so a right-hand corner must avoid it.
 - Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
 
-## Open
-### B-023 Let users add other models and harnesses, with detection where possible  `P2`
-- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "andere modellen en harnassen toevoegen, eventueel met een detectie"
-- Done when: (not yet defined)
-- Notes: harnesses are a fixed enum (Sources/Agents.swift `Harness`: claudeCode, codex, craftAgents, antigravity, geminiCLI, yab, agentSDK) and model families are classified by name (`ModelFamily.classify`). Open questions: user-defined entries in Settings (name, icon, transcript folder, format) or only more built-ins; detection = scan known install/transcript paths (e.g. Cursor, opencode, Mistral Vibe, Aider) and offer to enable them. Draft criterion: a harness not built in shows up in the rings once added or detected, with its sessions and model.
-- Checked: 2026-12-22, new.
+### B-025 Show each session's token use in Explore, as numbers and a chart  `P2`
+- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "een grafische en numerieke token-consumptie tracking per sessie"; scope chosen 11:18 (Explore detail panel; total split into input, output, cache)
+- Done when: Explore's session detail panel shows the session's total tokens and its split into input, output and cache (read and write where the harness records both), plus a small chart of use over the session's lifetime; for Claude Code and Codex the numbers equal the sums of the transcript's own usage records (fixture tests in Tests/); harnesses that record no usage show "No token data" instead of zero; the panel stays readable with VoiceOver (values as text, B-009); ./test.sh passes and an `--explore` render with a selected demo session shows the panel.
+- Notes: the Codex parser skips `token_count`/`token_usage_record` today (Sources/Agents.swift ~364); Claude Code messages carry `usage`. No cost in euros (option c not chosen).
+- Promoted: 2026-12-22 · by: 261222-sleek-lotus · confirmed: 2026-12-22 (Steff, in session)
 
-### B-025 Track token consumption per session, as a graph and as numbers  `P2`
-- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus: "een grafische en numerieke token-consumptie tracking per sessie"
+## Open
+### B-026 Let users add their own harness in Settings  `P3`
+- Added: 2026-12-22 · source: Steff, session 261222-sleek-lotus, split off B-023 (option c: user-defined harnesses come later)
 - Done when: (not yet defined)
-- Notes: the transcript parsers skip token records today (Sources/Agents.swift ~364 skips Codex `token_count`/`token_usage_record`); Claude Code transcripts carry `usage` per message. Open questions: where it shows (Explore detail panel per session, Settings, or both), which harnesses expose usage, input/output/cache split, time window. Draft criterion: Explore's session panel shows total tokens and a small over-time chart that match the transcript's own usage sums for Claude Code and Codex sessions.
+- Notes: name, symbol, transcript folder and a choice from the known log formats; depends on B-023's parsers.
 - Checked: 2026-12-22, new.
 
 ## Blocked
