@@ -1,7 +1,7 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 59
+next_id: 60
 last_groomed: 2026-12-15
 ---
 
@@ -30,8 +30,14 @@ last_groomed: 2026-12-15
 - Done when: (1) `docs/launch/listings.md` holds per place (AlternativeTo, MacUpdate, MacBase, Mac App Supply, MacNative, Mac Menu Bar, MacAIApps, open-source-mac-os-apps, awesome-mac, awesome-claude-code) its rules, the listing text and the screenshots it needs; (2) the awesome-list pull requests are drafted against each list's contributing rules, and awesome-claude-code gets its submission as an issue, as that list asks; (3) the pull requests and the issue opened under Steff's GitHub account and the directory listings submitted, each with its link recorded here; (4) the listing texts go through the CoachSteff.live Studio.
 - Notes: Steff (2026-12-22) allows agents to open pull requests under her GitHub account. A sign-up that needs a new account or a captcha: hand that one step to Steff, then continue.
 - Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Notes (Steff, 23 Dec 2026 10:32, via orchestrator 261222-airy-grove): Steff accepted the MacNative free plan's badge requirement. Upvote gates are met only by upvoting apps Steff really uses, from a local inventory of her Mac that is never published. Each accepted listing triggers B-059 (the website's "Listed on" row).
 
 ## Open
+### B-059 Add a "Listed on" row to the website footer  `P2`
+- Added: 2026-12-23 · source: Steff, 10:32 via orchestrator 261222-airy-grove (worded for all apps): "let's mention all platforms that list the apps".
+- Done when: a small "Listed on" row in the website footer names and links every directory or list that has actually accepted Agentshade, using the official badge where the directory offers one and a plain link otherwise; an entry is added only once its listing is live. The row shows only live listings, each link opens the listing, checked at 1440 and 390 px, light and dark, then deployed.
+- Notes: triggered by each accepted listing from B-037 and B-046. No build until the first listing is live.
+
 ### B-043 Give each launch channel its own tagged link to the website  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan "Lanceerplan Agentshade en Dayshade (herzien)" (2026-12-22), section Meten: UTM links per channel following the existing convention
 - Done when: (1) `docs/launch/links.md` lists one link to https://agentshade.coachsteff.live per channel (Product Hunt, LinkedIn, X, Bluesky, r/ClaudeAI, r/ClaudeCode, the directories and awesome lists of B-037, the press kit), tagged per Steff's existing UTM convention (found in LeftBrain or asked once, never invented); (2) `tools/launch-stats.sh` counts page views per `utm_source` from the site log; (3) the links open the site with no redirect and no third-party script.
@@ -55,6 +61,7 @@ last_groomed: 2026-12-15
 - Done when: (1) each board's rules checked and recorded in `docs/launch/listings.md`, skipping any board that forbids AI-written submissions; (2) listings submitted between 2027-01-04 and 2027-01-08 under Steff's account, each link recorded here; (3) the listing texts go through the CoachSteff.live Studio.
 - Notes: optional. A sign-up that needs a new account or a captcha: hand that one step to Steff, then continue.
 - Checked: 2026-12-22, new.
+- Notes (Steff, 23 Dec 2026 10:32, via orchestrator 261222-airy-grove): Steff accepted the MacNative free plan's badge requirement. Upvote gates are met only by upvoting apps Steff really uses, from a local inventory of her Mac that is never published. Each accepted listing triggers B-059 (the website's "Listed on" row).
 
 ### B-039 Submit Agentshade to the official Homebrew cask  `P3`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-061
