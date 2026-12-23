@@ -28,6 +28,7 @@ MainActor.assumeIsolated { moreHarnessesTests() }
 tokenTests()
 MainActor.assumeIsolated { customHarnessTests() }
 returnCornerTests()
+quietCallsTests()
 MainActor.assumeIsolated { overlayWindowTests() }
 MainActor.assumeIsolated { mainMenuTests() }
 

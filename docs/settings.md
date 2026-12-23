@@ -74,7 +74,7 @@ Keep showing the overlay, marked done with the time, or let it fade out.
 
 The overlay never appears by itself:
 
-- while you are on a call (microphone or camera in use);
+- while you are on a call (microphone or camera in use), if you turn it on: it is off by default;
 - while an app plays video or presents, which means an app that keeps the display awake, apart from agent apps and background tools;
 - during calendar meetings, which asks for calendar access once;
 - between set hours.

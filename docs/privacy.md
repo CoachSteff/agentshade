@@ -7,8 +7,8 @@ Everything Agentshade reads stays on your Mac. It has one network use, a check f
 - **Transcripts** that your agents write, also in folders you add yourself. [Where it looks](where-it-looks.md) lists them all.
 - **The folders running Aiders work in**, from the list of your own processes.
 - **Your notes folder**: names, dates and links. They are never shown as text; the night sky shows folder names only.
-- **Whether the microphone or camera is in use**, to stay away during calls. It never listens or looks. This is on by default; turn it off under Settings › Quiet Times.
-- **Which apps keep the display awake**, to stay away during a video or a presentation. This is on by default too, in the same place.
+- **Whether the microphone or camera is in use**, to stay away during calls, only if you turn on *While I'm on a call* in Settings › Quiet Times. It is off by default, and it never listens or looks.
+- **Which apps keep the display awake**, to stay away during a video or a presentation. This is on by default; turn it off under Settings › Quiet Times.
 - **Your calendar**, only if you turn on *During calendar meetings*. macOS then asks for your permission.
 
 Agentshade only reads these things, and none of them ever leaves your Mac.

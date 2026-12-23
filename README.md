@@ -41,7 +41,7 @@ Step away while your agents are busy, and Agentshade covers your displays with a
 - **Lets you explore.** Click anything on the map to see its details, such as the project, the current tool and, for many sessions, the tokens used.
 - **Draws your notes as the night sky.** Every note in a Markdown folder, such as an Obsidian vault, becomes a star, and every folder a constellation.
 - **Keeps your work unreadable to passers-by, if you like.** Names can appear in Braille, runes, Ogham or a font you installed.
-- **Stays out of the way.** It does not appear by itself during a call, a video or a presentation, and a notification tells you when your agents finish.
+- **Stays out of the way.** It does not appear by itself during a video or a presentation, nor during a call if you turn that on, and a notification tells you when your agents finish.
 
 ![Agentshade in the Deep Space theme](docs/images/space.jpg)
 
@@ -108,7 +108,7 @@ A live preview shows each change as you make it.
 
 - Your transcripts, notes and calendar never leave your Mac. Agentshade only reads them.
 - The night sky shows folder names, never the titles or text of your notes.
-- It checks whether the microphone or camera is in use, never what they pick up. You can turn that off.
+- It checks whether the microphone or camera is in use only if you turn that on, and never what they pick up.
 - It reads your calendar only if you turn that on.
 - Its only network request asks GitHub for the latest release number. The daily check is off until you turn it on, and nothing is ever downloaded or installed for you.
 
