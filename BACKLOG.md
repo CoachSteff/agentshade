@@ -61,6 +61,12 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-068 Serve the demo film without its embedded subtitle stream  `P2`
+- Added: 2026-12-23 · source: Studio orchestrator 261223-steady-tulip 15:19: the mp4 muxer flags an embedded subtitle stream as default, so Safari could show captions although the site (B-065) has them off.
+- Done when: website/media/agentshade-demo.mp4 and the press kit copy are the Studio's file without the mov_text stream (sha1 b8f764b9); the page keeps Steff's settings (sound on, captions off, the vtt track without default); ./test.sh passes.
+- Done: 2026-12-23 · evidence: ffprobe: h264 + aac only, 43.0 s; streamhash of video and audio identical to the privacy-checked a58455dc (so no new privacy pass needed); press kit rebuilt. captions.js left in place: without a track[default] it does nothing.
+- Changelog: none, website only
+
 ### B-067 Bring Agentshade and the feedback repo onto the community model  `P1`
 - Added: 2026-12-23 · source: Steff's briefing "Community model for Agentshade and Dayshade" (23 Dec 2026), via Studio orchestrator 261223-steady-tulip 15:19; skill `product-launch` (community-model.md). Before Product Hunt on 2 January 2027.
 - Done when: the briefing's checks for Agentshade: the grep for "not accepted|closed without review|educational example|working example" hits only the history in CHANGELOG.md and BACKLOG.md; badges `feedback` and `authorship`; CONTRIBUTING.md "Taking part", README "Take part", docs/faq.md and the website say the same; `.github/PULL_REQUEST_TEMPLATE.md`; one Unreleased line in CHANGELOG.md; docs/settings.md and docs/where-it-looks.md link the harness recipe template; docs/launch/site-structure.md aligned; feedback repo: harness-agentshade.yml and scheme-dayshade.yml with the CC0 grant checkbox (confirmed by Steff 23 Dec 2026), README "Ways to take part", labels `harness`, `scheme`, `shipped`; press kit rebuilt; ./test.sh passes. Push, deploy and the labels wait for Steff's grant.
