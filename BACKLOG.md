@@ -1,7 +1,7 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 62
+next_id: 63
 last_groomed: 2026-12-15
 ---
 
@@ -53,6 +53,11 @@ last_groomed: 2026-12-15
 - Notes (Steff, 23 Dec 2026 10:32, via orchestrator 261222-airy-grove): Steff accepted the MacNative free plan's badge requirement. Upvote gates are met only by upvoting apps Steff really uses, from a local inventory of her Mac that is never published. Each accepted listing triggers B-059 (the website's "Listed on" row).
 
 ## Open
+### B-062 Measure Agentshade's CPU use with the shade up on a quiet Mac  `P2`
+- Added: 2026-12-23 · source: B-035 review by lead 261223-bold-nova: the only shade-up run (v1.9.2, ~86% of one core) was made at load average ~50 and contradicts docs/ARCHITECTURE.md ("about a quarter of one core at 30 fps")
+- Done when: (1) the v1.9.2 (or current) release build measured with the shade up and down, three runs each of 120 s process CPU time after a 40 s warm-up, at load average below 5, on the M2 Max with two displays, method as in docs/faq.md; (2) frame rate during the shade-up runs checked (no dropped frames) or the limit stated; (3) docs/faq.md, the website #faq answer and docs/ARCHITECTURE.md "Performance" give the same figure; (4) the run takes Steff's go-ahead first, since the shade covers her screens, and /tmp/agentshade-app.lock.
+- Notes: B-035 worker's measurement and recipe: session 261223-ruby-sparrow hand-back (bundle id ...b035test, CFFIXED_USER_HOME, ps -o cputime). Shade down measured 0.46% and 0.43%.
+
 
 ### B-059 Add a "Listed on" row to the website footer  `P2`
 - Added: 2026-12-23 · source: Steff, 10:32 via orchestrator 261222-airy-grove (worded for all apps): "let's mention all platforms that list the apps".
