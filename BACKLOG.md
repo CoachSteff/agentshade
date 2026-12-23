@@ -35,11 +35,6 @@ last_groomed: 2026-12-15
 - Sprint: 261223-vivid-breeze · worker: 261223-silver-finch (film opening recheck) · attempt: 1 · model: claude-opus-5-6 · branch b044-film
 - Progress (lead, 21:25): recheck found no name, client, e-mail, title, path or key readable, but real work content is readable in the live film's first 7 s (a chat about building a publishing part with Steff's answer; four sprint questions naming unreleased views; prompts for her hobby projects; a cut-off "coachsteff-li" folder); last trace at 6.98 s. Lead viewed a crop at 4.5 s: the publishing chat and her answer are plainly readable. No-intro cut on branch b044-film (43073a3, NOT merged, because deploy-website.sh copies all of website/): agentshade-demo-nointro.mp4 36.6 s, sha1 83c2d068, opens on "Step away from your Mac" with a 0.65 s fade from black, captions shifted -6.4 s; lead viewed its frame at 1.0 s: map only. The live film and the press kit zip are unchanged; replacing them needs a deploy grant. Note: the demo agent "invoice-service" shares its name with a real local repo of Steff's (in both films and the poster).
 
-### B-072 Follow linked folders when looking for sessions  `P3`
-- Added: 2026-12-23 · source: B-062 review (lead 261223-vivid-breeze): 1.9.2 and the B-062 walk both skip a harness root that is a symbolic link (e.g. ~/.claude/projects) and linked project folders inside it; only a linked ~/.claude itself works
-- Done when: (1) a linked root and linked project folders are followed; (2) a folder reached twice (link and real path) lists its sessions once; (3) loops of links end; (4) tests in Tests/FolderWalkTests.swift for each case; (5) scan time with 14,500 sessions stays within 10% of B-062's 49-52 ms.
-- Notes: test folders from B-062: /private/tmp/b062-links (old and new walk binaries).
-
 ## Ready
 
 ### B-037 Prepare directory and list submissions for Agentshade  `P2`
@@ -51,6 +46,11 @@ last_groomed: 2026-12-15
 - Progress (23 Dec 2026, session 261223-pearl-crystal, skill product-listings): pack and status in docs/launch/listings.md; 6 list pull requests and 1 issue opened; AlternativeTo, MacUpdate, MacBase and Mac App Supply submitted (free); MacNative parked (no launch Steff uses). Open: (3) until the lists answer; the weekly listings watch follows up. Not in places.md, so not done: Mac Menu Bar, MacAIApps, awesome-claude-code.
 
 ## Open
+### B-072 Follow linked folders when looking for sessions  `P3`
+- Added: 2026-12-23 · source: B-062 review (lead 261223-vivid-breeze): 1.9.2 and the B-062 walk both skip a harness root that is a symbolic link (e.g. ~/.claude/projects) and linked project folders inside it; only a linked ~/.claude itself works
+- Done when: (1) a linked root and linked project folders are followed; (2) a folder reached twice (link and real path) lists its sessions once; (3) loops of links end; (4) tests in Tests/FolderWalkTests.swift for each case; (5) scan time with 14,500 sessions stays within 10% of B-062's 49-52 ms.
+- Notes: test folders from B-062: /private/tmp/b062-links (old and new walk binaries).
+
 ### B-069 Align the About window's one-liner with the site  `P3`
 - Added: 2026-12-23 · source: Steff, 23 Dec 2026 15:34 (answer 2b, via orchestrator 261223-steady-tulip): the one-liner is now "An idle screen that shows your AI agents at work."; the site, README, PRODUCT.md and press page carry it since 927942b
 - Done when: (1) `AboutInfo.tagline` in Sources/AboutInfo.swift reads "An idle screen that shows your AI agents at work."; (2) any test or doc that quotes the old About line updated; (3) shipped in the next regular release, no release made for this alone; (4) ./test.sh passes.
