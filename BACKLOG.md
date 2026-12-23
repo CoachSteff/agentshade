@@ -14,7 +14,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-23 · by: 261223-vivid-breeze (orchestrator 261223-brisk-oasis, 21:14: measure 1.9.2 with the shade up for at least an hour with demo agents, fix on a branch if the glyph cache or scan loop is confirmed, no release)
 - Notes (lead, 21:30): criterion (4) is met as the orchestrator decided inside Steff's grant: the test copy shows its shade only after 150 s without input and quits at the first key press or mouse move, as in the B-035 recipe; Steff's running 1.8.0 is not touched.
 - Started: 2026-12-23
-- Sprint: 261223-vivid-breeze · worker: pending · attempt: 1 · model: claude-opus-5-6 · branch b062
+- Sprint: 261223-vivid-breeze · worker: 261223-bright-current · attempt: 1 · model: claude-opus-5-6 (strong: profiling a rendering leak with no tests to lean on; B-035 run inconclusive) · branch b062
 
 ### B-044 Prepare the Product Hunt gallery and thumbnail for Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22): Product Hunt launch Saturday 2027-01-02 09:01, scheduled up to 30 days ahead
