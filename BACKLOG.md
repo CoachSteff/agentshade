@@ -1,7 +1,7 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 66
+next_id: 69
 last_groomed: 2026-12-15
 ---
 
@@ -61,6 +61,12 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-066 Write PRODUCT.md for Agentshade  `P1`
+- Added: 2026-12-23 · source: Steff 15:19 via Studio orchestrator 261223-steady-tulip: bring Agentshade into the product line (skills `product`, `product-launch`) before Product Hunt on 2 January 2027.
+- Done when: PRODUCT.md in the repo root from `product/PRODUCT.template.md`, drafted from the README, website and docs/launch; open fields marked "<Steff>"; accent colour 7C6CFF; demo film = the one live now; linked from AGENTS.md. Steff reviews the draft.
+- Done: 2026-12-23 · evidence: PRODUCT.md (62 lines) with one-liner = website tagline, audience, problem (the film's first line), three proof points from the film, facts, community (harness recipes, CC0 grant confirmed 23 Dec), metrics with sources, media, planned launch. Open for Steff: audience wording, metric targets, launch channels. Note: the tagline has 13 words, the skill asks for under 12.
+- Changelog: none, documentation only
+
 ### B-065 Demo video sound on and captions off by default  `P2`
 - Added: 2026-12-23 · source: Steff, 14:26 via orchestrator 261223-zesty-frost (website grant of 11:12); Dayshade lead makes the identical change
 - Done when: (1) no `muted` and no `autoplay` on any <video> in website/index.html and website/press/index.html, preload="metadata" kept; (2) the captions <track> kept without `default`; (3) the demo figcaption reads exactly "With a voice-over by Steff. English captions are available in the player."; (4) in WebKit and Chromium the video plays with sound on the first press and shows no captions until chosen; (5) ./test.sh passes (press kit rebuilt if needed), deployed, deploy --check passes.

@@ -2,6 +2,7 @@
 
 Pointers only; the substance lives in the documents below.
 
+- What the product is, for whom, and how it is doing: [PRODUCT.md](PRODUCT.md)
 - What the app is, how to install and use it: [README.md](README.md)
 - All documentation: [docs/README.md](docs/README.md)
 - How the code fits together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
