@@ -31,6 +31,7 @@ last_groomed: 2026-12-15
 - Added: 2026-12-23 · source: Steff, 10:32 via orchestrator 261222-airy-grove (worded for all apps): "let's mention all platforms that list the apps".
 - Done when: a small "Listed on" row in the website footer names and links every directory or list that has actually accepted Agentshade, using the official badge where the directory offers one and a plain link otherwise; an entry is added only once its listing is live. The row shows only live listings, each link opens the listing, checked at 1440 and 390 px, light and dark, then deployed.
 - Notes: triggered by each accepted listing from B-037 and B-046. No build until the first listing is live.
+- Progress (23 Dec 2026, Steff "ASAP"): MacBase is live (https://macbase.app/apps/agentshade); its official badge, self-hosted in website/img/ (light and dark SVG, no request to macbase.app), links there with ?ref=badge in a "Listed on" footer row. Checked at 1440 and 390 px, light and dark. Press "Check my site" on the MacBase listing to verify. Add further listings to the same row.
 
 ### B-043 Give each launch channel its own tagged link to the website  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan "Lanceerplan Agentshade en Dayshade (herzien)" (2026-12-22), section Meten: UTM links per channel following the existing convention

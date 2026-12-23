@@ -458,6 +458,10 @@ hr.part { border: 0; border-top: 1px solid var(--line); margin: 56px 0; }
 .designed-by:hover { color: var(--text); }
 .designed-by svg { width: 16px; height: 16px; flex-shrink: 0; }
 .footer .designed-by { flex-basis: 100%; }
+/* Listed on: directories that accepted Agentshade (B-059); the official badge where one is offered */
+.footer .listed-on { flex-basis: 100%; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.footer .listed-on .badge-link { display: inline-flex; }
+.footer .listed-on img { display: block; height: 60px; width: auto; }
 
 /* ---------- Tip ---------- */
 
