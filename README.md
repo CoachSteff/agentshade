@@ -11,9 +11,9 @@
 <p align="center">
   <!-- badges:start -->
   <a href="https://github.com/CoachSteff/agentshade/releases"><img alt="Release" src="https://img.shields.io/github/v/release/CoachSteff/agentshade?label=release"></a>
-  <a href="LICENSE"><img alt="Licence of the code: GPL-3.0-or-later" src="https://img.shields.io/badge/macOS%20code-GPL--3.0--or--later-blue"></a>
+  <a href="LICENSE"><img alt="Code licence: GPL-3.0-or-later" src="https://img.shields.io/badge/code-GPL--3.0--or--later-blue"></a>
   <a href="TRADEMARKS.md"><img alt="Brand: all rights reserved" src="https://img.shields.io/badge/brand-all%20rights%20reserved-393939"></a>
-  <a href="CONTRIBUTING.md"><img alt="Purpose of the macOS code: educational example" src="https://img.shields.io/badge/purpose-educational%20example%20%28macOS%29-393939"></a>
+  <a href="CONTRIBUTING.md"><img alt="Purpose: educational example" src="https://img.shields.io/badge/purpose-educational%20example-393939"></a>
   <a href="CONTRIBUTING.md"><img alt="Contributions: not accepted" src="https://img.shields.io/badge/contributions-not%20accepted-393939"></a>
   <br>
   <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-000000?logo=apple&logoColor=white">
