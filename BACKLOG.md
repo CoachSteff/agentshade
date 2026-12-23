@@ -1,29 +1,48 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 60
+next_id: 61
 last_groomed: 2026-12-15
 ---
 
 ## Doing
-## Ready
 ### B-034 Add a "How it was built" section to the website  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-056
 - Done when: (1) the site tells the full story of how Agentshade was built: AI coding agents, backlog and sprints (links to BACKLOG.md, CHANGELOG.md, docs/ARCHITECTURE.md), the release history, the recounted test count, Developer ID signing and notarization, no telemetry, and that the content, the launch campaign and the social media planning are made with AI in the CoachSteff.live Studio, with a link to it; (2) every number in it checked against the repo on the day of publishing; (3) the text goes through the CoachSteff.live Studio.
 - Notes: Steff (2026-12-22): tell it fully, with agents and real numbers. Base it on the repo history and LeftBrain.
 - Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Sharpened: 2026-12-23 · by: 261223-bold-nova (kickoff via orchestrator 261223-zesty-frost, Steff 11:12) · replaces the Done when above:
+- Done when: (1) website/index.html has a section `id="how-it-was-built"` titled "How it was built", placed and styled like Dayshade's (website/index.html of Dayshade, same subheadings: the start, release by release, AI coding agents backlog and sprints, checks before it reaches you, content and launch), linked from the FAQ's "How was it built?" answer; (2) public line only: built with AI coding agents from a written backlog; content and the launch campaign made with AI in the CoachSteff.live Studio, with a link to it; never that launch conversations, replies or feedback are handled by AI agents; (3) every number (commits, co-authored commits, backlog item count, versions in CHANGELOG.md, GitHub releases, test count from `./test.sh`, signing since which version) recounted on 23 Dec 2026 with the command recorded in the hand-back; (4) passes the launch-text route: steff-writer voice_check.py clean, then the brand-voice and quality-control skills, then the orchestrator's pass before deploy; (5) no em dashes, no emoji, English, short paragraphs.
+- Started: 2026-12-23
+- Sprint: 261223-bold-nova · worker: 261223-prime-halo · attempt: 1 · model: claude-sonnet-5-6 · branch b034
 
 ### B-035 Write the launch FAQ on the website and in the README  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-058
 - Done when: (1) a FAQ answers: why no code contributions (feedback goes to CoachSteff/feedback), why only the macOS version is open source, what Agentshade reads on the Mac and what it sends over the network (nothing unless the update check is on), what it costs in CPU and battery, how it was built, and points privacy questions to docs/ARCHITECTURE.md; (2) the CPU figure is measured on the release build (method and number recorded in the item) and the test count recounted from `./test.sh`; (3) the text goes through the CoachSteff.live Studio.
 - Notes: Windows: planned, no dates or requirements; never state any.
 - Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Sharpened: 2026-12-23 · by: 261223-bold-nova (kickoff via orchestrator 261223-zesty-frost, Steff 11:12) · replaces the Done when above, the README FAQ and the "only macOS is open source" question are dropped (B-055):
+- Done when: (1) website/index.html has a "Questions and answers" section `id="faq"`, like Dayshade's, with only first-time visitor questions: why contributions are not accepted (feedback via the GitHub forms bug-report-agentshade.yml and idea-agentshade.yml), what it costs in CPU and battery, what it sends over the network, what it reads on the Mac, how it was built (pointing to #how-it-was-built), and where privacy details live (docs/privacy.md); (2) the full FAQ in docs/faq.md, linked from docs/README.md and from the README's Documentation list; no FAQ section in the README; (3) every answer checked against the code with file:line in the hand-back, in particular: update check and call check (`quietCalls`) both off by default since 1.9.2, and every network call the app can make; (4) the CPU figure measured on the v1.9.2 release build (method, Mac, duration and number recorded in this item), never estimated; (5) no question or sentence about which version is open source or about Windows (beyond the existing coming-soon button), never "No account needed"; licence stated only as GPL-3.0-or-later; (6) passes the launch-text route as in B-034; (7) no em dashes, no emoji.
+- Started: 2026-12-23
+- Sprint: 261223-bold-nova · worker: 261223-ruby-sparrow · attempt: 1 · model: claude-sonnet-5-6 · branch b035
 
 ### B-036 Build a press kit page for Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-059
 - Done when: (1) `website/press/` (linked from the footer) offers the app icon (1024 px PNG), five screenshots made with demo agents and a made-up vault, the demo video, one paragraph about Agentshade, the facts line (version, macOS 15 or newer on Apple silicon, free, site, download, uninstall via Trash or `brew uninstall --cask agentshade`), Steff's photo and bio; (2) a single zip of all of it; (3) bio and photo taken from coachsteff.live and the text goes through the CoachSteff.live Studio; (4) live after `tools/deploy-website.sh`.
 - Notes: after B-033.
 - Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Sharpened: 2026-12-23 · by: 261223-bold-nova (kickoff via orchestrator 261223-zesty-frost, Steff 11:12) · replaces the Done when above; no photo or bio of Steff in this repo:
+- Done when: (1) website/press/index.html, following Dayshade's website/press/, offers the app icon (1024 px PNG), five screenshots made with made-up agents and a made-up vault (`--render`/`--explore` with `--vault /private/tmp/...`, never Steff's sessions, vault or settings), the existing demo video and GIF by their current paths (not re-recorded, not renamed: the Creator agent is making new recordings that drop in later), one paragraph about Agentshade, and a facts line (version, requirements as in #requirements, free, GPL-3.0-or-later, site, download, uninstall) whose version is generated and checked like the badges; (2) "Photo and full bio" links to https://coachsteff.live/en/press and contact to https://coachsteff.live/en/contact, no photo, town or personal bio in the repo; (3) one zip built by tools/press-kit.sh from the page, deterministic, and `tools/press-kit.sh --check` run by ./test.sh fails when zip or version is stale; (4) a "Press kit" link in the footer; (5) the page's texts pass the launch-text route as in B-034; (6) live at https://agentshade.coachsteff.live/press/ after deploy, URL reported to the orchestrator.
+- Started: 2026-12-23
+- Sprint: 261223-bold-nova · worker: 261223-neat-fern · attempt: 1 · model: claude-opus-5-6 · branch b036
+
+### B-060 Align Agentshade's website and docs structure with Dayshade's  `P2`
+- Added: 2026-12-23 · source: Steff, 11:12 via orchestrator 261223-zesty-frost: "let a lead add those sections to Agentshade's website and docs today, with no new app version"
+- Done when: (1) a written comparison (in the hand-back and docs/launch/site-structure.md) of Agentshade's and Dayshade's live sites and docs on: brand-bar buttons (Documentation, Report a bug, Suggest an idea), Open source section and footer links, "Listed on" row, scroll-padding, requirements block, privacy section, badges and pills, FAQ, How it was built, press kit, docs index; (2) every difference that is website or docs only fixed on the Agentshade side, or recorded with the reason it stays (e.g. no "Listed on" row until a listing is live, B-059); (3) differences that should change on Dayshade listed for the orchestrator, Dayshade not edited; (4) checked at 1440, 768, 600, 390 and 320 px, light and dark, no horizontal overflow; (5) ./test.sh passes.
+- Started: 2026-12-23
+- Sprint: 261223-bold-nova · worker: 261223-warm-salmon · attempt: 1 · model: claude-sonnet-5-6 · branch b060
+
+## Ready
 
 ### B-037 Prepare directory and list submissions for Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-062
@@ -33,6 +52,7 @@ last_groomed: 2026-12-15
 - Notes (Steff, 23 Dec 2026 10:32, via orchestrator 261222-airy-grove): Steff accepted the MacNative free plan's badge requirement. Upvote gates are met only by upvoting apps Steff really uses, from a local inventory of her Mac that is never published. Each accepted listing triggers B-059 (the website's "Listed on" row).
 
 ## Open
+
 ### B-059 Add a "Listed on" row to the website footer  `P2`
 - Added: 2026-12-23 · source: Steff, 10:32 via orchestrator 261222-airy-grove (worded for all apps): "let's mention all platforms that list the apps".
 - Done when: a small "Listed on" row in the website footer names and links every directory or list that has actually accepted Agentshade, using the official badge where the directory offers one and a plain link otherwise; an entry is added only once its listing is live. The row shows only live listings, each link opens the listing, checked at 1440 and 390 px, light and dark, then deployed.
