@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""edit.py <take A> <take B> <take C> <out.mp4> [--draft]: cuts the three takes into the demo, 1920x1080, 60 fps, no audio, nothing sped up.
+"""edit.py <take A> <take B> <take C> <out.mp4> [--draft] [--clean]: cuts the three takes into the demo, 1920x1080, 60 fps, no audio, nothing sped up.
+--clean leaves out the titles, the end card, its blur and the zooms (the whole desktop all the time), for an edit that adds its own overlays,
+and writes the cut points beside the film as <out>.cuts.json.
 Cut points come from the takes' own logs (first frame, mouse clicks, agents finishing) and from the moment the picture turns dark,
 so a new recording needs no new numbers."""
 import os, re, subprocess, sys
-W = os.environ["WORK"]; A, B, C, OUT = sys.argv[1:5]; DRAFT = "--draft" in sys.argv
+W = os.environ["WORK"]; A, B, C, OUT = sys.argv[1:5]; DRAFT = "--draft" in sys.argv; CLEAN = "--clean" in sys.argv
 FPS, X = 60, 0.5                                          # frames per second, crossfade seconds
 PT_W, PT_H, BAR = 1440, 810, 25                           # the desktop in points; the menu bar is always cropped off
 
@@ -37,6 +39,8 @@ shots = [
     (B, ends[-1] + 3.5, 4.6, [(0, *full)], []),
 ]
 
+if CLEAN: shots = [(take, start, length, [(0, *full)], []) for take, start, length, keys, caps in shots]
+
 def camera(keys, i, unit):
     """An ffmpeg expression for x, y or width that eases between the camera keys."""
     e = f"{keys[0][i] * unit:.3f}"
@@ -54,9 +58,9 @@ for n, (take, start, length, keys, caps) in enumerate(shots):
     px = WIDTH[take] // PT_W; UP = (2 if DRAFT else 4) // px; w = camera(keys, 3, 1); unit = px * UP
     up = f"scale=iw*{UP}:-1:flags=lanczos," if UP > 1 else ""
     graph.append(f"[{i}]settb=1/{FPS},fps={FPS}:start_time=0,{up}zoompan=z='{PT_W}/({w})':x='{camera(keys, 1, unit)}':y='{camera(keys, 2, unit)}':d=1:s=1920x1080:fps={FPS},"
-                 f"trim=0:{length:.3f},setpts=PTS-STARTPTS,setsar=1,format=yuv444p{',gblur=sigma=14' if n == len(shots) - 1 else ''}[s{n}]")
+                 f"trim=0:{length:.3f},setpts=PTS-STARTPTS,setsar=1,format=yuv444p{',gblur=sigma=14' if n == len(shots) - 1 and not CLEAN else ''}[s{n}]")
     v = f"s{n}"
-    if n == len(shots) - 1: caps = [("end", .35, 99)]
+    if n == len(shots) - 1 and not CLEAN: caps = [("end", .35, 99)]
     for name, t0, t1 in caps:
         t1 = min(t1, length + 1); c = add("-loop", "1", "-framerate", str(FPS), "-t", f"{length + 1:.3f}", "-i", f"{W}/titles/{name}.png")
         graph.append(f"[{c}]format=rgba,fade=in:st={t0:.3f}:d=0.35:alpha=1,fade=out:st={t1 - .35:.3f}:d=0.35:alpha=1[t{c}];[{v}][t{c}]overlay=eof_action=pass,trim=0:{length:.3f}[v{c}]"); v = f"v{c}"
@@ -76,4 +80,13 @@ cmd = ["ffmpeg", "-v", "error", "-y", *[a for i in inputs for a in i], "-filter_
        "-c:v", "libx264", "-preset", "veryfast" if DRAFT else "slow", "-crf", os.environ.get("CRF", "19"), "-aq-mode", "3", "-profile:v", "high", "-level", "4.2",
        "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", OUT]
 if subprocess.run(cmd).returncode: sys.exit("ffmpeg failed")
+if CLEAN:
+    import json
+    cuts = [{"shot": n + 1, "film": round(f, 3), "filmEnd": round(f + s[2], 3), "take": s[0], "takeSecond": round(s[1], 3), "length": round(s[2], 3)} for n, (f, s) in enumerate(zip(film, shots))]
+    events = {"shadeBegins": (1, S), "sessionClick": (2, SESSION), "coreClick": (2, CORE)}
+    ev = {k: round(film[n] + t - shots[n][1], 3) for k, (n, t) in events.items()}
+    ev["finishes"] = [round(film[3] + e - shots[3][1], 3) for e in ends[1:]]
+    json.dump({"film": OUT.rsplit("/", 1)[-1], "seconds": round(at, 3), "crossfade": X, "fps": FPS,
+               "note": "film and filmEnd are seconds in the film; takeSecond is where the shot starts in its take (seconds after the take's first frame); shots overlap by the crossfade",
+               "shots": cuts, "events": ev}, open(OUT.rsplit(".", 1)[0] + ".cuts.json", "w"), indent=1)
 print(f"{OUT}: {at:.2f} s, {os.path.getsize(OUT) / 1e6:.1f} MB")
