@@ -1,7 +1,7 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 69
+next_id: 70
 last_groomed: 2026-12-15
 ---
 
@@ -17,6 +17,10 @@ last_groomed: 2026-12-15
 - Notes (Steff, 23 Dec 2026 10:32, via orchestrator 261222-airy-grove): Steff accepted the MacNative free plan's badge requirement. Upvote gates are met only by upvoting apps Steff really uses, from a local inventory of her Mac that is never published. Each accepted listing triggers B-059 (the website's "Listed on" row).
 
 ## Open
+### B-069 Align the About window's one-liner with the site  `P3`
+- Added: 2026-12-23 · source: Steff, 23 Dec 2026 15:34 (answer 2b, via orchestrator 261223-steady-tulip): the one-liner is now "An idle screen that shows your AI agents at work."; the site, README, PRODUCT.md and press page carry it since 927942b
+- Done when: (1) `AboutInfo.tagline` in Sources/AboutInfo.swift reads "An idle screen that shows your AI agents at work."; (2) any test or doc that quotes the old About line updated; (3) shipped in the next regular release, no release made for this alone; (4) ./test.sh passes.
+- Notes: tools/demo-video/titles.html (the film's end card) keeps the old wording until the film is re-cut.
 ### B-062 Measure Agentshade's CPU use with the shade up on a quiet Mac  `P2`
 - Added: 2026-12-23 · source: B-035 review by lead 261223-bold-nova: the only shade-up run (v1.9.2, ~86% of one core) was made at load average ~50 and contradicts docs/ARCHITECTURE.md ("about a quarter of one core at 30 fps")
 - Done when: (1) the v1.9.2 (or current) release build measured with the shade up and down, three runs each of 120 s process CPU time after a 40 s warm-up, at load average below 5, on the M2 Max with two displays, method as in docs/faq.md; (2) frame rate during the shade-up runs checked (no dropped frames) or the limit stated; (3) docs/faq.md, the website #faq answer and docs/ARCHITECTURE.md "Performance" give the same figure; (4) the run takes Steff's go-ahead first, since the shade covers her screens, and /tmp/agentshade-app.lock.
@@ -90,7 +94,7 @@ last_groomed: 2026-12-15
 ### B-063 Put the voiced dark-mode demo film on the website  `P2`
 - Added: 2026-12-23 · source: Studio orchestrator 261223-steady-tulip: Steff approved the voiced film (English voice-over) for agentshade.coachsteff.live; mirrors Dayshade B-070.
 - Done when: #demo and the press page play the 43 s voiced film muted by default with controls, playsinline, preload metadata and the new poster; English captions on by default in Chrome and Safari (WebVTT track, captions.js, SRT beside it); the section text no longer says "no sound"; the press kit zip carries the new video; loop and README GIF untouched; no private text readable in the film; deployed and --check passes.
-- Notes: a first version (13:35) showed Steff's real Craft Agents sessions in its opening shot; it was taken down after ~15 min and removed from main's history by force-push with Steff's OK (GitHub still serves the old SHAs until a support request). The published film (sha1 a58455dc) blurs her name, client, session titles, backlog items and project names; privacy pass at 0.5 to 6.5 s, full resolution, before deploy. Backup mirror of the pre-rewrite repo: ~/Backups/agentshade-mirror-20261223-pre-rewrite.git (holds the private blob; delete after GitHub confirms).
+- Notes: a first version (13:35) showed Steff's real Craft Agents sessions in its opening shot; it was taken down after ~15 min and removed from main's history by force-push with Steff's OK (GitHub still serves the old SHAs by direct link; Steff decided on 23 Dec 2026, 14:25, not to file a support request, as no real secrets were exposed). The published film (sha1 a58455dc) blurs her name, client, session titles, backlog items and project names; privacy pass at 0.5 to 6.5 s, full resolution, before deploy. The pre-rewrite backup mirror was deleted on Steff's instruction (23 Dec 2026).
 - Done: 2026-12-23 · evidence: hand-back to 261223-steady-tulip (curl, ffprobe of the live mp4, headless Chrome and Playwright WebKit at 1440 and 390 px light and dark).
 - Changelog: none, website only
 
