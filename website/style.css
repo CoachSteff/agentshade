@@ -380,8 +380,9 @@ figcaption { color: var(--muted); font-size: 0.95rem; margin-top: 12px; }
 @media (min-width: 900px) { .install { grid-template-columns: 1fr 1.6fr; } }
 .install > div { min-width: 0; }  /* lets the code blocks scroll instead of pushing the page wider */
 
-.checklist { padding-left: 1.2em; margin: 0; }
+.checklist { padding-left: 1.3em; margin: 0; }
 .checklist li { margin-bottom: 8px; }
+.checklist li::marker { color: var(--accent-text); }
 .checklist code { white-space: nowrap; }
 
 .step { font-weight: 600; margin: 0 0 8px; }
@@ -558,12 +559,12 @@ a.pill:hover .pill-value { color: var(--accent-text); }
 #faq li { margin-bottom: 10px; }
 #faq ul { padding-left: 1.3em; }
 
-/* B-064: Minimum requirements, its own row under Download and Then; class names as on Dayshade */
+/* B-064: Minimum requirements, its own row under Download and Then, one card per item; same rules as Dayshade's */
 .requirements { margin-top: 40px; }
-.requirements h3 { margin: 0 0 16px; }
-.reqs { margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.reqs > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; min-width: 0; }
-.reqs dt { font-weight: 700; margin: 0 0 4px; }
-.reqs dd { margin: 0; color: var(--muted); }
-@media (max-width: 899px) { .reqs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 599px) { .reqs { grid-template-columns: 1fr; } }
+.requirements h3 { margin: 0 0 12px; }  /* Dayshade: h4 at 1.15rem, the size of its Download and Then; here h3 keeps the size of Download for macOS and Then */
+.reqs { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.reqs > div { display: grid; grid-template-columns: 160px 1fr; gap: 16px; align-items: baseline; padding: 14px 24px; }
+.reqs > div + div { border-top: 1px solid var(--line); }
+.reqs dt { font-weight: 700; font-size: 1rem; margin: 0; }
+.reqs dd { margin: 0; color: var(--muted); font-size: 1rem; min-width: 0; }
+@media (max-width: 599px) { .reqs > div { grid-template-columns: 1fr; gap: 2px; } }
