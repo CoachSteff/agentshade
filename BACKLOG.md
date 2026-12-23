@@ -14,6 +14,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-23 · by: 261223-vivid-breeze (scope set by orchestrator 261223-brisk-oasis)
 - Notes (lead 261223-vivid-breeze, 23 Dec 2026): convention from LeftBrain `_CONTEXT/coachsteff/growth-measurement.md` and Studio `docs/utm/en.md`: `utm_source` channel id, `utm_medium` social|video|email|partner|qr, `utm_campaign` `agentshade-launch-2027-01` (lead's slug, in the convention's `<name>-YYYY-MM` form), optional `utm_content`; lower case, hyphens. Nothing public in this run: links already in submitted listings and pull requests stay as they are. Lead check 18:50: a tagged link to the home page answered 200 with no Location header.
 - Started: 2026-12-23
+- Sprint: 261223-vivid-breeze · worker: 261223-pure-owl · attempt: 1 · model: claude-sonnet-5-6 · branch b043
 
 ### B-044 Prepare the Product Hunt gallery and thumbnail for Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22): Product Hunt launch Saturday 2027-01-02 09:01, scheduled up to 30 days ahead
@@ -23,6 +24,7 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-23 · by: 261223-vivid-breeze (scope set by orchestrator 261223-brisk-oasis)
 - Notes (lead 261223-vivid-breeze, 23 Dec 2026): no Product Hunt post exists yet (Steff, 18:35); she creates and schedules it herself on 2 Jan 2027 09:01 Brussels. Outcome test: Steff fills in the form from `docs/launch/product-hunt.md` and the gallery folder without writing or making anything. Readiness report: product-studio `docs/reports/2026-12-23-product-hunt-readiness.md`. Never a first comment or reply in the file (B-070 holds facts only). No Agentshade campaign exists in the CoachSteff.live Studio, so `campaign check-post` cannot run: the text route is steff-writer `voice_check.py`, then the brand-voice and quality-control checks by a second agent.
 - Started: 2026-12-23
+- Sprint: 261223-vivid-breeze · worker: 261223-prime-marble · attempt: 1 · model: claude-opus-5-6 · branch b044
 
 ### B-070 Private notes for Steff's first Product Hunt comment  `P2`
 - Added: 2026-12-23 · source: orchestrator 261223-brisk-oasis kickoff (Steff's decisions of 23 Dec 2026, 18:28 and 18:35): Steff writes her first Product Hunt comment herself; give her facts and story points only.
@@ -30,6 +32,7 @@ last_groomed: 2026-12-15
 - Notes: product-launch skill: "Never write a Product Hunt comment or reply for Steff, not even as a draft." Dayshade's `docs/launch/product-hunt-draft.md` contains a full first comment: reported to the orchestrator, not copied.
 - Promoted: 2026-12-23 · by: 261223-vivid-breeze
 - Started: 2026-12-23
+- Sprint: 261223-vivid-breeze · worker: 261223-fresh-flower · attempt: 1 · model: claude-sonnet-5-6 · branch b070
 
 ## Ready
 
