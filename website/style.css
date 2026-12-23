@@ -557,3 +557,13 @@ a.pill:hover .pill-value { color: var(--accent-text); }
 #faq h3 { margin-top: 32px; }
 #faq li { margin-bottom: 10px; }
 #faq ul { padding-left: 1.3em; }
+
+/* B-064: Minimum requirements, its own row under Download and Then; class names as on Dayshade */
+.requirements { margin-top: 40px; }
+.requirements h3 { margin: 0 0 16px; }
+.reqs { margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.reqs > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; min-width: 0; }
+.reqs dt { font-weight: 700; margin: 0 0 4px; }
+.reqs dd { margin: 0; color: var(--muted); }
+@media (max-width: 899px) { .reqs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 599px) { .reqs { grid-template-columns: 1fr; } }
