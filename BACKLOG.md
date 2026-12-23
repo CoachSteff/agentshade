@@ -1,11 +1,35 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 70
+next_id: 71
 last_groomed: 2026-12-15
 ---
 
 ## Doing
+### B-043 Give each launch channel its own tagged link to the website  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan "Lanceerplan Agentshade en Dayshade (herzien)" (2026-12-22), section Meten: UTM links per channel following the existing convention
+- Done when: (1) `docs/launch/links.md` lists one link to https://agentshade.coachsteff.live per channel (Product Hunt, LinkedIn, X, Bluesky, r/ClaudeAI, r/ClaudeCode, the directories and awesome lists of B-037, the press kit), tagged per Steff's existing UTM convention (found in LeftBrain or asked once, never invented); (2) `tools/launch-stats.sh` counts page views per `utm_source` from the site log; (3) the links open the site with no redirect and no third-party script.
+- Notes: before 2027-01-02. Visitor log without IPs already in place (B-031).
+- Checked: 2026-12-22, new.
+- Promoted: 2026-12-23 · by: 261223-vivid-breeze (scope set by orchestrator 261223-brisk-oasis)
+- Notes (lead 261223-vivid-breeze, 23 Dec 2026): convention from LeftBrain `_CONTEXT/coachsteff/growth-measurement.md` and Studio `docs/utm/en.md`: `utm_source` channel id, `utm_medium` social|video|email|partner|qr, `utm_campaign` `agentshade-launch-2027-01` (lead's slug, in the convention's `<name>-YYYY-MM` form), optional `utm_content`; lower case, hyphens. Nothing public in this run: links already in submitted listings and pull requests stay as they are. Lead check 18:50: a tagged link to the home page answered 200 with no Location header.
+- Started: 2026-12-23
+
+### B-044 Prepare the Product Hunt gallery and thumbnail for Agentshade  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22): Product Hunt launch Saturday 2027-01-02 09:01, scheduled up to 30 days ahead
+- Done when: (1) a thumbnail and gallery images in the sizes Product Hunt asks for on the day they are made (recorded here with the source), made with demo agents and a made-up vault, never Steff's own sessions or settings; (2) the demo video of B-033 as the first gallery item; (3) name, tagline (the one tagline of B-029, shortened only if the limit requires) and description saved in `docs/launch/product-hunt.md`, the text going through the CoachSteff.live Studio.
+- Notes: after B-033. Steff makes her own personal Product Hunt account; scheduling the launch is not part of this item.
+- Checked: 2026-12-22, new.
+- Promoted: 2026-12-23 · by: 261223-vivid-breeze (scope set by orchestrator 261223-brisk-oasis)
+- Notes (lead 261223-vivid-breeze, 23 Dec 2026): no Product Hunt post exists yet (Steff, 18:35); she creates and schedules it herself on 2 Jan 2027 09:01 Brussels. Outcome test: Steff fills in the form from `docs/launch/product-hunt.md` and the gallery folder without writing or making anything. Readiness report: product-studio `docs/reports/2026-12-23-product-hunt-readiness.md`. Never a first comment or reply in the file (B-070 holds facts only). No Agentshade campaign exists in the CoachSteff.live Studio, so `campaign check-post` cannot run: the text route is steff-writer `voice_check.py`, then the brand-voice and quality-control checks by a second agent.
+- Started: 2026-12-23
+
+### B-070 Private notes for Steff's first Product Hunt comment  `P2`
+- Added: 2026-12-23 · source: orchestrator 261223-brisk-oasis kickoff (Steff's decisions of 23 Dec 2026, 18:28 and 18:35): Steff writes her first Product Hunt comment herself; give her facts and story points only.
+- Done when: (1) a git-ignored file `docs/launch/private/product-hunt-comment-notes.md` (ignored by `.gitignore`, `git check-ignore` confirms) holds facts and story points as short fragments, each with its source (PRODUCT.md, README, website, CHANGELOG, the film's voice-over), never a full sentence or paragraph she could paste, and nothing in her name; (2) it covers: why she built it, what it does in one line, what it reads and never sends, the platforms and price, how it was built (agents, backlog), how people can take part (feedback repo), the links (tagged Product Hunt link from B-043) and the questions visitors are likely to ask with the fact that answers each; (3) Product Hunt's commenting guidelines (no AI-written comments) linked at the top, read on the day; (4) no number that is not checked on the day it is written (version, test count stated as evergreen as on the site).
+- Notes: product-launch skill: "Never write a Product Hunt comment or reply for Steff, not even as a draft." Dayshade's `docs/launch/product-hunt-draft.md` contains a full first comment: reported to the orchestrator, not copied.
+- Promoted: 2026-12-23 · by: 261223-vivid-breeze
+- Started: 2026-12-23
 
 ## Ready
 
@@ -32,18 +56,6 @@ last_groomed: 2026-12-15
 - Done when: a small "Listed on" row in the website footer names and links every directory or list that has actually accepted Agentshade, using the official badge where the directory offers one and a plain link otherwise; an entry is added only once its listing is live. The row shows only live listings, each link opens the listing, checked at 1440 and 390 px, light and dark, then deployed.
 - Notes: triggered by each accepted listing from B-037 and B-046. No build until the first listing is live.
 - Progress (23 Dec 2026, Steff "ASAP"): MacBase is live (https://macbase.app/apps/agentshade); its official badge, self-hosted in website/img/ (light and dark SVG, no request to macbase.app), links there with ?ref=badge in a "Listed on" footer row. Checked at 1440 and 390 px, light and dark. Press "Check my site" on the MacBase listing to verify. Add further listings to the same row.
-
-### B-043 Give each launch channel its own tagged link to the website  `P2`
-- Added: 2026-12-22 · source: Steff, launch plan "Lanceerplan Agentshade en Dayshade (herzien)" (2026-12-22), section Meten: UTM links per channel following the existing convention
-- Done when: (1) `docs/launch/links.md` lists one link to https://agentshade.coachsteff.live per channel (Product Hunt, LinkedIn, X, Bluesky, r/ClaudeAI, r/ClaudeCode, the directories and awesome lists of B-037, the press kit), tagged per Steff's existing UTM convention (found in LeftBrain or asked once, never invented); (2) `tools/launch-stats.sh` counts page views per `utm_source` from the site log; (3) the links open the site with no redirect and no third-party script.
-- Notes: before 2027-01-02. Visitor log without IPs already in place (B-031).
-- Checked: 2026-12-22, new.
-
-### B-044 Prepare the Product Hunt gallery and thumbnail for Agentshade  `P2`
-- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22): Product Hunt launch Saturday 2027-01-02 09:01, scheduled up to 30 days ahead
-- Done when: (1) a thumbnail and gallery images in the sizes Product Hunt asks for on the day they are made (recorded here with the source), made with demo agents and a made-up vault, never Steff's own sessions or settings; (2) the demo video of B-033 as the first gallery item; (3) name, tagline (the one tagline of B-029, shortened only if the limit requires) and description saved in `docs/launch/product-hunt.md`, the text going through the CoachSteff.live Studio.
-- Notes: after B-033. Steff makes her own personal Product Hunt account; scheduling the launch is not part of this item.
-- Checked: 2026-12-22, new.
 
 ### B-045 Make the changelog easy to read for launch visitors  `P3`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22): "een onrustige changelog" is one of the weak spots
