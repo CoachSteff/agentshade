@@ -12,7 +12,7 @@ Pointers only; the substance lives in the documents below.
 - Tests: `./test.sh`, described in [docs/building.md](docs/building.md)
 - Website: `tools/deploy-website.sh` after every release and every change in `website/`
 - Homebrew cask: `tools/update-cask.sh` after every release (`--check` compares the tap with the latest release)
-- Launch numbers (stars, downloads, page views): `tools/launch-stats.sh`, saved in docs/launch/
+- Launch numbers (stars, downloads, page views per day and per utm_source): `tools/launch-stats.sh`, saved in docs/launch/; tagged links per channel in [docs/launch/links.md](docs/launch/links.md)
 - Badges and website pills: `swift tools/badges.swift` after a version bump or badge change; `./test.sh` checks them
 - Press kit (`website/press/`): `tools/press-kit.sh` after `tools/badges.swift` or a change to the page, its pictures or the demo video; `./test.sh` checks it
 - Visual checks without screen recording: `--render`, `--explore`, `--scan` and `-snapshotSettings`, in [docs/command-line.md](docs/command-line.md)
