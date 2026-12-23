@@ -1,7 +1,7 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 72
+next_id: 73
 last_groomed: 2026-12-15
 ---
 
@@ -17,6 +17,7 @@ last_groomed: 2026-12-15
 - Sprint: 261223-vivid-breeze · worker: 261223-bright-current · attempt: 1 · model: claude-opus-5-6 (strong: profiling a rendering leak with no tests to lean on; B-035 run inconclusive) · branch b062
 - Review (lead, 23:35): attempt 1 (09937e6 on b062): measurement passes (61.5 min shade up on 1.9.2: main thread saturated after ~7 min, 107-110% CPU, 30 to 2.4 fps by minute 16; glyph lookup 29% to 93% of main thread; RSS 618 to 646 MB then flat, the 2.9 GB of 1.8.0 not reproduced; scan 170 ms per 2 s tick with 14,500 made-up sessions). Fix measured at 44% CPU, 30 fps, 96 MB, scan 52 ms; ./test.sh 588. Failed on scan results: the new FolderWalk does not follow symbolic links (lead test: linked root finds 0 files, real root 1; the old walk followed links). Attempt 2 at the same tier (strongest available).
 - Sprint: 261223-vivid-breeze · worker: 261223-bright-current · attempt: 2 · model: claude-opus-5-6 · branch b062
+- Review (lead, 23:45): attempt 2 (8888b5d) passes. Lead was wrong in attempt 1's review: 1.9.2 does not follow a linked root either (lead ran /private/tmp/b062-links/old: 0 files through the link, as the new walk); worker compared old and new on five link cases, all equal, with tests (Tests/FolderWalkTests.swift:41-45, :72). Scan 164-172 ms to 49-52 ms CPU per scan with 14,500 made-up sessions. Lead viewed before/after renders (lore runes, live crop): no visible difference. Merged into sprint/agentshade-launch (73d1f5c, not main, not pushed); ./test.sh 595 passed. CHANGELOG Unreleased Fixed line and ARCHITECTURE file table added. Still open for done: (1) the three-run 120 s measurement at load below 5 and (3) the same figure in docs/faq.md, website #faq and ARCHITECTURE "Performance" (website needs a deploy grant); measured so far 42 to 44% of one core with the fix, two displays, 30 fps, load 3 to 8 (docs/performance-2026-12-23.md). Release waits for Steff's yes.
 
 ### B-044 Prepare the Product Hunt gallery and thumbnail for Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22): Product Hunt launch Saturday 2027-01-02 09:01, scheduled up to 30 days ahead
@@ -33,6 +34,11 @@ last_groomed: 2026-12-15
 - Progress (lead, 21:15, orchestrator 21:14): film question 2 decided inside the grant: an agent rechecks the film's first ~7 s at full size for readable private text; a version without that opening is cut only if it finds something. Steff's rule of 13 Nov 2026: no cloned-voice video on YouTube, so the film may not go there; the orchestrator puts the alternatives to her.
 - Sprint: 261223-vivid-breeze · worker: 261223-silver-finch (film opening recheck) · attempt: 1 · model: claude-opus-5-6 · branch b044-film
 - Progress (lead, 21:25): recheck found no name, client, e-mail, title, path or key readable, but real work content is readable in the live film's first 7 s (a chat about building a publishing part with Steff's answer; four sprint questions naming unreleased views; prompts for her hobby projects; a cut-off "coachsteff-li" folder); last trace at 6.98 s. Lead viewed a crop at 4.5 s: the publishing chat and her answer are plainly readable. No-intro cut on branch b044-film (43073a3, NOT merged, because deploy-website.sh copies all of website/): agentshade-demo-nointro.mp4 36.6 s, sha1 83c2d068, opens on "Step away from your Mac" with a 0.65 s fade from black, captions shifted -6.4 s; lead viewed its frame at 1.0 s: map only. The live film and the press kit zip are unchanged; replacing them needs a deploy grant. Note: the demo agent "invoice-service" shares its name with a real local repo of Steff's (in both films and the poster).
+
+### B-072 Follow linked folders when looking for sessions  `P3`
+- Added: 2026-12-23 · source: B-062 review (lead 261223-vivid-breeze): 1.9.2 and the B-062 walk both skip a harness root that is a symbolic link (e.g. ~/.claude/projects) and linked project folders inside it; only a linked ~/.claude itself works
+- Done when: (1) a linked root and linked project folders are followed; (2) a folder reached twice (link and real path) lists its sessions once; (3) loops of links end; (4) tests in Tests/FolderWalkTests.swift for each case; (5) scan time with 14,500 sessions stays within 10% of B-062's 49-52 ms.
+- Notes: test folders from B-062: /private/tmp/b062-links (old and new walk binaries).
 
 ## Ready
 

@@ -6,6 +6,10 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+### Fixed
+
+- The shade no longer slows down while it is up: after a few minutes it took a full processor core and the picture stuttered. It now stays smooth at about half a core, and finding your agents costs less when you have thousands of old sessions (B-062).
+
 ### Changed
 
 - Open source with a single author, open to input: bug reports, ideas and harness recipes are welcome in the feedback channel and credited here when they ship, as `(reported by @handle, feedback #N)` or `(idea by @handle, feedback #N)`; code pull requests are not merged (B-067).
