@@ -39,7 +39,7 @@ last_groomed: 2026-12-15
 - Done when: (1) `docs/launch/story.md`, one page, plainly headed as a proposal awaiting Steff's yes, with four parts (for whom, the problem, what we say, what we show), each line sourced from PRODUCT.md, the website or Steff's launch plan in Craft (linked, not copied); (2) a "Depends on this story" list naming every launch text made from it (docs/launch/product-hunt.md, docs/launch/private notes of B-070, links.md needs no story); (3) a blank "Approved by Steff on" line that only Steff fills; (4) English, no em dashes, voice_check.py PASS; (5) ./test.sh passes.
 - Notes: Steff approves, through the orchestrator, as one question. B-044 and B-070 texts are marked as depending on it.
 - Started: 2026-12-23
-- Sprint: 261223-vivid-breeze · worker: pending · attempt: 1 · model: claude-sonnet-5-6 · branch b071
+- Sprint: 261223-vivid-breeze · worker: 261223-true-twilight · attempt: 1 · model: claude-sonnet-5-6 · branch b071
 
 ## Ready
 
