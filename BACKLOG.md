@@ -6,16 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-043 Give each launch channel its own tagged link to the website  `P2`
-- Added: 2026-12-22 · source: Steff, launch plan "Lanceerplan Agentshade en Dayshade (herzien)" (2026-12-22), section Meten: UTM links per channel following the existing convention
-- Done when: (1) `docs/launch/links.md` lists one link to https://agentshade.coachsteff.live per channel (Product Hunt, LinkedIn, X, Bluesky, r/ClaudeAI, r/ClaudeCode, the directories and awesome lists of B-037, the press kit), tagged per Steff's existing UTM convention (found in LeftBrain or asked once, never invented); (2) `tools/launch-stats.sh` counts page views per `utm_source` from the site log; (3) the links open the site with no redirect and no third-party script.
-- Notes: before 2027-01-02. Visitor log without IPs already in place (B-031).
-- Checked: 2026-12-22, new.
-- Promoted: 2026-12-23 · by: 261223-vivid-breeze (scope set by orchestrator 261223-brisk-oasis)
-- Notes (lead 261223-vivid-breeze, 23 Dec 2026): convention from LeftBrain `_CONTEXT/coachsteff/growth-measurement.md` and Studio `docs/utm/en.md`: `utm_source` channel id, `utm_medium` social|video|email|partner|qr, `utm_campaign` `agentshade-launch-2027-01` (lead's slug, in the convention's `<name>-YYYY-MM` form), optional `utm_content`; lower case, hyphens. Nothing public in this run: links already in submitted listings and pull requests stay as they are. Lead check 18:50: a tagged link to the home page answered 200 with no Location header.
-- Started: 2026-12-23
-- Sprint: 261223-vivid-breeze · worker: 261223-pure-owl · attempt: 1 · model: claude-sonnet-5-6 · branch b043
-
 ### B-044 Prepare the Product Hunt gallery and thumbnail for Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22): Product Hunt launch Saturday 2027-01-02 09:01, scheduled up to 30 days ahead
 - Done when: (1) a thumbnail and gallery images in the sizes Product Hunt asks for on the day they are made (recorded here with the source), made with demo agents and a made-up vault, never Steff's own sessions or settings; (2) the demo video of B-033 as the first gallery item; (3) name, tagline (the one tagline of B-029, shortened only if the limit requires) and description saved in `docs/launch/product-hunt.md`, the text going through the CoachSteff.live Studio.
@@ -81,6 +71,18 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-043 Give each launch channel its own tagged link to the website  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan "Lanceerplan Agentshade en Dayshade (herzien)" (2026-12-22), section Meten: UTM links per channel following the existing convention
+- Done when: (1) `docs/launch/links.md` lists one link to https://agentshade.coachsteff.live per channel (Product Hunt, LinkedIn, X, Bluesky, r/ClaudeAI, r/ClaudeCode, the directories and awesome lists of B-037, the press kit), tagged per Steff's existing UTM convention (found in LeftBrain or asked once, never invented); (2) `tools/launch-stats.sh` counts page views per `utm_source` from the site log; (3) the links open the site with no redirect and no third-party script.
+- Notes: before 2027-01-02. Visitor log without IPs already in place (B-031).
+- Checked: 2026-12-22, new.
+- Promoted: 2026-12-23 · by: 261223-vivid-breeze (scope set by orchestrator 261223-brisk-oasis)
+- Notes (lead 261223-vivid-breeze, 23 Dec 2026): convention from LeftBrain `_CONTEXT/coachsteff/growth-measurement.md` and Studio `docs/utm/en.md`: `utm_source` channel id, `utm_medium` social|video|email|partner|qr, `utm_campaign` `agentshade-launch-2027-01` (lead's slug, in the convention's `<name>-YYYY-MM` form), optional `utm_content`; lower case, hyphens. Nothing public in this run: links already in submitted listings and pull requests stay as they are. Lead check 18:50: a tagged link to the home page answered 200 with no Location header.
+- Started: 2026-12-23
+- Sprint: 261223-vivid-breeze · worker: 261223-pure-owl · attempt: 1 · model: claude-sonnet-5-6 · branch b043
+- Done: 2026-12-23 · evidence (lead): docs/launch/links.md, 24 tagged links (Product Hunt, LinkedIn, X, Bluesky, r/ClaudeAI, r/ClaudeCode, 17 lists and directories, press kit), convention and sources in its head; lead curl of all 24 with UA "B-043 lead check": 24 x 200, empty redirect; worker grep of index and press pages: nothing loaded from another host, no Set-Cookie; tools/launch-stats.sh prints "Site page views per utm_source" (lead run 18:47: (none) 88), read-only, values sanitised, our own check UAs excluded; AGENTS.md:15 updated; ./test.sh 567 passed on merged main. Merge of b043 (c136aa1).
+- Changelog: none, tooling and documentation only
+
 ### B-070 Private notes for Steff's first Product Hunt comment  `P2`
 - Added: 2026-12-23 · source: orchestrator 261223-brisk-oasis kickoff (Steff's decisions of 23 Dec 2026, 18:28 and 18:35): Steff writes her first Product Hunt comment herself; give her facts and story points only.
 - Done when: (1) a git-ignored file `docs/launch/private/product-hunt-comment-notes.md` (ignored by `.gitignore`, `git check-ignore` confirms) holds facts and story points as short fragments, each with its source (PRODUCT.md, README, website, CHANGELOG, the film's voice-over), never a full sentence or paragraph she could paste, and nothing in her name; (2) it covers: why she built it, what it does in one line, what it reads and never sends, the platforms and price, how it was built (agents, backlog), how people can take part (feedback repo), the links (tagged Product Hunt link from B-043) and the questions visitors are likely to ask with the fact that answers each; (3) Product Hunt's commenting guidelines (no AI-written comments) linked at the top, read on the day; (4) no number that is not checked on the day it is written (version, test count stated as evergreen as on the site).
