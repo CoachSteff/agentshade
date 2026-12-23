@@ -168,7 +168,9 @@ struct ShadeSettings: Codable, Equatable {
 
     // Quiet times: the overlay never appears by itself
     var quietMeetings = false
-    var quietCalls = true
+    var quietCalls = false { didSet { quietCallsChosen = true } }   // opt-in (Steff, 23 Dec 2026)
+    /// Whether you ever switched the call check yourself. Up to 1.9.1 it was on by default and stored with every save.
+    private(set) var quietCallsChosen = false
     var quietDisplayAwake = true
     var quietHours = false
     var quietFrom = 22 * 60
@@ -231,6 +233,8 @@ struct ShadeSettings: Codable, Equatable {
         if storedDict["shortcut"] == nil, storedDict["hotKey"] as? Bool == false {
             dict["shortcut"] = ["keyCode": 0, "modifiers": 0]
         }
+        // A call check stored without a choice is the old default, not a wish.
+        if storedDict["quietCallsChosen"] as? Bool != true { dict["quietCalls"] = false }
         // One harness of your own this version cannot read (a format from a newer one) must not cost you every setting.
         if let own = storedDict["customHarnesses"] as? [Any] {
             dict["customHarnesses"] = own.filter {
