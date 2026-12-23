@@ -6,7 +6,7 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
-## [1.9.1] - Unreleased
+## [1.9.1] - 2026-12-23
 
 ### Fixed
 
