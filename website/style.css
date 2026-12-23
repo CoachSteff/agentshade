@@ -466,6 +466,8 @@ kbd { font-family: var(--mono); font-size: 0.85em; padding: 1px 6px; border: 1px
 
 /* ---------- CoachSteff.live brand bar, matching the main site's header ---------- */
 
+/* Links to #install, #requirements, #demo and the rest land below the sticky brand bar (73 px high at every width). */
+html { scroll-padding-top: 88px; }
 .brandbar {
   position: sticky; top: 0; z-index: 20;
   background: color-mix(in srgb, var(--bg) 94%, transparent);

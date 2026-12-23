@@ -1,7 +1,7 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 58
+next_id: 59
 last_groomed: 2026-12-15
 ---
 
@@ -65,6 +65,11 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-058 Let website anchor links land below the sticky top bar  `P3`
+- Added: 2026-12-23 · source: lead 261222-jade-bamboo, seen while checking B-057; orchestrator 261222-airy-grove decided (08:03).
+- Done when: links to #requirements, #install, #demo and the other anchors put their target below the 73 px brand bar at 1440 and 390 px; deployed, --check passes.
+- Done: 2026-12-23 · evidence: `html { scroll-padding-top: 88px; }` in website/style.css. Every visible id on the page measured at 1440 and 390 px, light and dark: target top at 88 px, bar bottom at 73 px (maker-title sits lower because the page ends). Pictures in lead session data/b058. Deployed, --check passes.
+
 ### B-057 List the minimum requirements in the README and on the website  `P1`
 - Added: 2026-12-23 · source: Steff, 08:00 via orchestrator 261222-airy-grove: "we need of course to list minimal specs." Follows the App Docs skill, section 1 item 6.
 - Done when: README "Minimum requirements" lists macOS, chip, disk space, a supported agent app, permissions and internet use, each from the build or measured; the website Install section shows the same list at 1440/390 light and dark; deployed, --check, live HTML checked; ./test.sh passes, links resolve.
