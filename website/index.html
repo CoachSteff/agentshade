@@ -395,6 +395,7 @@
   <!-- The story's player and the live top picture; they fetch nothing but their own frames and layers in img/.
        shade.js is fetched only once the page has loaded, so it never competes with what the page needs first. -->
   <script src="story.js" defer></script>
+  <script src="captions.js" defer></script>
   <script>
     window.addEventListener('load', function () {
       var script = document.createElement('script');
