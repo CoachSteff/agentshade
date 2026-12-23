@@ -61,10 +61,17 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-063 Put the voiced dark-mode demo film on the website  `P2`
+- Added: 2026-12-23 · source: Studio orchestrator 261223-steady-tulip: Steff approved the voiced film (English voice-over) for agentshade.coachsteff.live; mirrors Dayshade B-070.
+- Done when: #demo and the press page play the 43 s voiced film muted by default with controls, playsinline, preload metadata and the new poster; English captions on by default in Chrome and Safari (WebVTT track, captions.js, SRT beside it); the section text no longer says "no sound"; the press kit zip carries the new video; loop and README GIF untouched; no private text readable in the film; deployed and --check passes.
+- Notes: a first version (13:35) showed Steff's real Craft Agents sessions in its opening shot; it was taken down after ~15 min and removed from main's history by force-push with Steff's OK (GitHub still serves the old SHAs until a support request). The published film (sha1 a58455dc) blurs her name, client, session titles, backlog items and project names; privacy pass at 0.5 to 6.5 s, full resolution, before deploy. Backup mirror of the pre-rewrite repo: ~/Backups/agentshade-mirror-20261223-pre-rewrite.git (holds the private blob; delete after GitHub confirms).
+- Done: 2026-12-23 · evidence: hand-back to 261223-steady-tulip (curl, ffprobe of the live mp4, headless Chrome and Playwright WebKit at 1440 and 390 px light and dark).
+- Changelog: none, website only
+
 ### B-064 Give the website's Minimum requirements block Dayshade's new layout  `P2`
 - Added: 2026-12-23 · source: Steff, 13:31 via orchestrator 261223-zesty-frost (website-only grant of 11:12); mirrors Dayshade's requirements layout by lead 261223-lean-cloud
 - Done when: (1) #requirements is its own full-width row below the Download/Then pair, its h3 styled like "Download" and "Then"; (2) items as a responsive grid (3 columns desktop, 2 tablet, 1 below ~600 px), each a bold label plus one plain line: macOS, Chip, Disk space, Needs (links the harness list), Permissions, Internet, texts as given by the orchestrator and true to the code; (3) class names and spacing identical to Dayshade's approved commit; (4) no overflow at 1440, 768, 600, 390, 320 px, light and dark, screenshots at 1440 light and 390 dark approved by the orchestrator; (5) ./test.sh passes, deployed after the orchestrator's OK, deploy --check passes.
-- Notes: B-063 is taken by the work on branch b063/b063-redo (captions), not yet in this file; next_id moved past it.
+- Notes: B-063 is the voiced demo film on the website (branch b063-redo).
 - Started: 2026-12-23
 - Sprint: 261223-bold-nova · worker: lead (small website change) · attempt: 1 · model: claude-opus-5-5 · branch b064
 - Done: 2026-12-23 · evidence (lead): #requirements live on https://agentshade.coachsteff.live/ as Dayshade's spec sheet (665b337): one card, dl.reqs, 160 px label column, hairlines, label above value below 600 px; CSS identical to Dayshade's except the h3 at Agentshade's own heading size (orchestrator approved 13:35); six rows with About 3.4 MB (app measured 3.4 MB), README aligned; ./test.sh 567 passed; no overflow at 1440, 768, 600, 390, 320 px light and dark; screenshots 1440 light and 390 dark approved; deploy and --check in step. Commit 624d119.
