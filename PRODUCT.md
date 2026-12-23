@@ -20,8 +20,8 @@ Your agents are hard at work, and you want to keep an eye on them.
 
 1. Step away from your Mac and the shade appears by itself: every session, the app it runs in and the
    model it talks to, each saying what it is doing right now.
-2. Click an agent to see what it is doing and how many tokens its session has used; click the core to
-   see all of them at once.
+2. Click an agent to see what it is doing and, for Claude Code and Codex, how many tokens its session
+   has used; click the core to see all of them at once.
 3. The agents finish one by one, and the shade says "All done" when you come back.
 
 ## Product facts
