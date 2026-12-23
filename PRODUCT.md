@@ -64,16 +64,13 @@ Targets set by Steff on 23 December 2026; review them after day 30 of the launch
 
 ### Channels (free plans only, never paid featured placements)
 
-Each listing joins the website's "Listed on" row once it is public (B-059). Status checked 23 December 2026.
+Each listing joins the website's "Listed on" row once it is public (B-059). Status of 23 December 2026; the weekly listings watch keeps it current.
 
 | Channel | Status |
 |---|---|
 | Product Hunt | Planned, 2 January 2027 |
-| AlternativeTo | Not submitted (B-037); the site refuses automated checks |
-| MacUpdate | Not submitted (B-037) |
-| MacBase | Not submitted (B-037) |
-| Mac App Supply | Not submitted (B-037) |
-| MacNative | Not submitted (B-037) |
-| awesome-mac (jaywcjlove) | Not submitted: no pull request, not in the list |
-| macos-apps (gendotnew) | Not submitted: no pull request, not in the list |
-| Mac Menubar Megalist | Not submitted: no issue, not in the list |
+| AlternativeTo, MacUpdate, MacBase, Mac App Supply | Submitted 23 December 2026, pending review |
+| MacNative | Parked until a week's launches include 3 apps Steff uses (weekly watch) |
+| GitHub lists (awesome-mac, awesome-swift-macos-apps, macos-apps, mac-apps, awesome-swiftui, abordage/awesome-mac, Menubar Megalist) | Pull requests and an issue opened 23 December 2026 |
+
+Per-place detail and links: [docs/launch/listings.md](docs/launch/listings.md).

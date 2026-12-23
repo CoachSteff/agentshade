@@ -15,6 +15,7 @@ last_groomed: 2026-12-15
 - Notes: Steff (2026-12-22) allows agents to open pull requests under her GitHub account. A sign-up that needs a new account or a captcha: hand that one step to Steff, then continue.
 - Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
 - Notes (Steff, 23 Dec 2026 10:32, via orchestrator 261222-airy-grove): Steff accepted the MacNative free plan's badge requirement. Upvote gates are met only by upvoting apps Steff really uses, from a local inventory of her Mac that is never published. Each accepted listing triggers B-059 (the website's "Listed on" row).
+- Progress (23 Dec 2026, session 261223-pearl-crystal, skill product-listings): pack and status in docs/launch/listings.md; 6 list pull requests and 1 issue opened; AlternativeTo, MacUpdate, MacBase and Mac App Supply submitted (free); MacNative parked (no launch Steff uses). Open: (3) until the lists answer; the weekly listings watch follows up. Not in places.md, so not done: Mac Menu Bar, MacAIApps, awesome-claude-code.
 
 ## Open
 ### B-069 Align the About window's one-liner with the site  `P3`
