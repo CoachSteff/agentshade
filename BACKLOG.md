@@ -1,7 +1,7 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 57
+next_id: 58
 last_groomed: 2026-12-15
 ---
 
@@ -65,6 +65,11 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-057 List the minimum requirements in the README and on the website  `P1`
+- Added: 2026-12-23 · source: Steff, 08:00 via orchestrator 261222-airy-grove: "we need of course to list minimal specs." Follows the App Docs skill, section 1 item 6.
+- Done when: README "Minimum requirements" lists macOS, chip, disk space, a supported agent app, permissions and internet use, each from the build or measured; the website Install section shows the same list at 1440/390 light and dark; deployed, --check, live HTML checked; ./test.sh passes, links resolve.
+- Done: 2026-12-23 · evidence: values from the v1.9.2 release: LSMinimumSystemVersion 15.0 and build.sh `-target arm64-apple-macos15`, `lipo -archs` arm64 only; installed app 4.0 MB (`du -sk` 4084 KB on the app in Agentshade-1.9.2.dmg), stated as 5 MB; Info.plist usage descriptions only for calendars, entitlement only personal-information.calendars; notifications requested at launch when notifications are on (the default, App.swift:98); the call check reads only whether a device is in use, no permission. Memory and CPU not stated (not measured). README section renamed (docs/building.md anchor updated), website list under Download with id `requirements`, the Install lead no longer repeats macOS and chip. 92 relative links, 0 broken; ./test.sh passes; 1440/390 light and dark, 0 px overflow, pictures in lead session data/b057. Deployed, --check passes.
+
 ### B-056 Add a "Documentation" button to the website's top bar  `P1`
 - Added: 2026-12-23 · source: Steff, 07:52 via orchestrator 261222-airy-grove: "I would like you to add a 'Documentation' button in the top bar".
 - Done when: the brand bar has a Documentation button styled like Report a bug / Suggest an idea, linking to https://github.com/CoachSteff/agentshade/tree/main/docs; logo and three buttons fit at 1440 and 390 px, light and dark; deployed, --check passes, live HTML has the link in the brand bar.

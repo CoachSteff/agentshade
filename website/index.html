@@ -245,13 +245,22 @@
 
     <section class="wrap" id="install" aria-labelledby="install-title">
       <h2 id="install-title">Install</h2>
-      <p class="section-lead">Agentshade for macOS is free, and signed and notarized by Apple. It runs on macOS 15 Sequoia or later, on a Mac with Apple silicon. Pick one of three ways: download it, install it with Homebrew, or build it yourself from the source code. A Windows version is coming soon.</p>
+      <p class="section-lead">Agentshade for macOS is free, and signed and notarized by Apple. Pick one of three ways: download it, install it with Homebrew, or build it yourself from the source code. A Windows version is coming soon.</p>
 
       <div class="install" id="download">
         <div>
           <h3>Download for macOS</h3>
           <p><a class="button primary" href="https://github.com/CoachSteff/agentshade/releases/latest/download/Agentshade.dmg">Download for Mac</a></p>
           <p class="note">Always the latest version, as a disk image. Older versions and the changelog are on <a href="https://github.com/CoachSteff/agentshade/releases">GitHub</a>.</p>
+          <h3 id="requirements">Minimum requirements</h3>
+          <ul class="checklist">
+            <li>macOS 15 Sequoia or later</li>
+            <li>A Mac with Apple silicon. Intel Macs are not supported.</li>
+            <li>5 MB of disk space</li>
+            <li>At least one supported AI agent app, such as Claude Code, Codex or Cursor (<a href="https://github.com/CoachSteff/agentshade/blob/main/docs/where-it-looks.md">the full list</a>)</li>
+            <li>Permissions: notifications, asked at first launch (you can say no), and your calendar, only if you turn on calendar meetings. Nothing else: no screen recording, accessibility, microphone or camera access.</li>
+            <li>No internet connection, except for the update check, which runs only if you turn it on or choose Check for Updates</li>
+          </ul>
         </div>
         <div>
           <h3>Then</h3>

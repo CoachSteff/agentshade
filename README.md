@@ -57,9 +57,14 @@ There are seven themes. These are the other six:
 
 The pictures use sample agents and a made-up notes folder.
 
-## Requirements
+## Minimum requirements
 
-macOS 15 Sequoia or later, on a Mac with Apple silicon.
+- macOS 15 Sequoia or later.
+- A Mac with Apple silicon. Intel Macs are not supported.
+- 5 MB of disk space.
+- At least one supported AI agent app, such as Claude Code, Codex or Cursor ([the full list](docs/where-it-looks.md)).
+- Permissions: notifications, asked at first launch (you can say no), and your calendar, only if you turn on calendar meetings. Nothing else: no screen recording, accessibility, microphone or camera access.
+- No internet connection, except for the update check, which runs only if you turn it on or choose Check for Updates.
 
 ## Install
 

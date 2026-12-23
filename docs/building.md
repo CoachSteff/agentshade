@@ -2,7 +2,7 @@
 
 Agentshade is plain Swift and SwiftUI with no packages, compiled by `swiftc` from `build.sh`. There are no dependencies to download. How the code fits together is in [Architecture](ARCHITECTURE.md).
 
-You need the Xcode command line tools (`xcode-select --install`) and a Mac that meets the [requirements](../README.md#requirements).
+You need the Xcode command line tools (`xcode-select --install`) and a Mac that meets the [requirements](../README.md#minimum-requirements).
 
 ## Build and install
 
