@@ -1,11 +1,17 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 65
+next_id: 66
 last_groomed: 2026-12-15
 ---
 
 ## Doing
+### B-065 Demo video sound on and captions off by default  `P2`
+- Added: 2026-12-23 · source: Steff, 14:26 via orchestrator 261223-zesty-frost (website grant of 11:12); Dayshade lead makes the identical change
+- Done when: (1) no `muted` and no `autoplay` on any <video> in website/index.html and website/press/index.html, preload="metadata" kept; (2) the captions <track> kept without `default`; (3) the demo figcaption reads exactly "With a voice-over by Steff. English captions are available in the player."; (4) in WebKit and Chromium the video plays with sound on the first press and shows no captions until chosen; (5) ./test.sh passes (press kit rebuilt if needed), deployed, deploy --check passes.
+- Started: 2026-12-23
+- Sprint: 261223-bold-nova · worker: lead (small website change) · attempt: 1 · model: claude-opus-5-5 · branch b065
+
 
 ## Ready
 
