@@ -103,6 +103,8 @@ final class SceneMemory {
     var lastTime: Double?
     var phase: Double = 0
     var settled = false
+    /// The line around the dial, made once and turned every frame.
+    let dialText = TurningText()
 
     static let stars: [(x: Double, y: Double, size: Double, phase: Double, depth: Double)] = {
         var g = SeededRandom(seed: 7)
@@ -200,6 +202,19 @@ struct SceneRenderer {
     private func face(_ size: Double, weight: Font.Weight = .regular) -> Font {
         if s.textStyle == .font, !s.scriptFont.isEmpty { return .custom(s.scriptFont, size: size * 1.15) }
         return .system(size: size, weight: weight, design: th.design)
+    }
+
+    /// The same face for drawing letter outlines.
+    private func outlineFace(_ size: Double, weight: NSFont.Weight) -> NSFont {
+        if s.textStyle == .font, !s.scriptFont.isEmpty { return CTFontCreateWithName(s.scriptFont as CFString, size * 1.15, nil) }
+        let font = NSFont.systemFont(ofSize: size, weight: weight)
+        let design: NSFontDescriptor.SystemDesign = switch th.design {
+        case .serif: .serif
+        case .rounded: .rounded
+        case .monospaced: .monospaced
+        default: .default
+        }
+        return font.fontDescriptor.withDesign(design).flatMap { NSFont(descriptor: $0, size: size) } ?? font
     }
 
     func draw(_ gc: inout GraphicsContext) {
@@ -789,29 +804,35 @@ struct SceneRenderer {
         let status = busy ? "\(working) \(working == 1 ? "AGENT" : "AGENTS") WORKING" : "STANDING BY"
         let line = "AGENTSHADE   ·   \(status)   ·   SCREEN PROTECTED   ·   "
         curvedText(&gc, b(line + line), center: center, radius: r + unit * 0.75, at: rot - 1.2, size: unit * 0.46,
-                   color: ink.color(0.3 * alpha), tracking: unit * 0.34, maxArc: 2 * .pi * 0.92)
+                   color: ink.color(0.3 * alpha), tracking: unit * 0.34, maxArc: 2 * .pi * 0.92, turning: memory.dialText)
     }
 
-    /// Draws text along a circle, centred on angle `at`, reading clockwise.
+    /// Draws text along a circle, centred on angle `at`, reading clockwise. Text whose angle changes every frame passes `turning`.
     private func curvedText(_ gc: inout GraphicsContext, _ text: String, center: CGPoint, radius: Double, at: Double, size: Double,
-                            color: Color, tracking: Double, maxArc: Double = .pi) {
+                            color: Color, tracking: Double, maxArc: Double = .pi, turning: TurningText? = nil) {
         let font = face(size, weight: .semibold)
+        let room = CGSize(width: 200, height: 200)
+        if let turning, let line = turning.shape(.init(text: text, font: outlineFace(size, weight: .semibold), radius: radius, tracking: tracking, maxArc: maxArc),
+                                                 measure: { ch in
+                                                     let r = gc.resolve(Text(String(ch)).font(font))
+                                                     return (r.measure(in: room), r.firstBaseline(in: room))
+                                                 }) {
+            var c = gc
+            c.translateBy(x: center.x, y: center.y)
+            c.rotate(by: .radians(at))
+            c.fill(line, with: .color(color))
+            return
+        }
         let glyphs = text.map { ch -> (GraphicsContext.ResolvedText, Double) in
             let r = gc.resolve(Text(String(ch)).font(font).foregroundColor(color))
-            return (r, r.measure(in: CGSize(width: 200, height: 200)).width + tracking)
+            return (r, r.measure(in: room).width + tracking)
         }
-        let total = glyphs.reduce(0) { $0 + $1.1 }
-        let arc = min(maxArc, total / radius)
-        var a = at - arc / 2
-        for (g, w) in glyphs {
-            let step = w / radius
-            if a + step > at + arc / 2 + 0.001 { break }
-            let mid = a + step / 2
+        for (offset, (g, _)) in zip(TurningText.angles(widths: glyphs.map(\.1), radius: radius, maxArc: maxArc), glyphs) {
+            let mid = at + offset
             var c = gc
             c.translateBy(x: center.x + cos(mid) * radius, y: center.y + sin(mid) * radius)
             c.rotate(by: .radians(mid + .pi / 2))
             c.draw(g, at: .zero, anchor: .center)
-            a += step
         }
     }
 

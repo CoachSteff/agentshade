@@ -31,6 +31,8 @@ returnCornerTests()
 quietCallsTests()
 MainActor.assumeIsolated { overlayWindowTests() }
 MainActor.assumeIsolated { mainMenuTests() }
+folderWalkTests()
+MainActor.assumeIsolated { turningTextTests() }
 
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)

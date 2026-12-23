@@ -298,28 +298,7 @@ final class TranscriptScanner: @unchecked Sendable {
 
     /// Files under `root` matching a path pattern of components ("*" or "*.ext" or a literal), with their mtimes.
     func files(in root: URL, depthPattern: [String], newerThan: Date) -> [(URL, Date)] {
-        var level: [URL] = [root]
-        for (i, part) in depthPattern.enumerated() {
-            let last = i == depthPattern.count - 1
-            var next: [URL] = []
-            for dir in level {
-                if !part.contains("*") {
-                    next.append(dir.appendingPathComponent(part))
-                    continue
-                }
-                guard let items = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey, .isDirectoryKey], options: [.skipsHiddenFiles]) else { continue }
-                let ext = part.hasPrefix("*.") ? String(part.dropFirst(2)) : nil
-                for u in items {
-                    if let ext { if u.pathExtension == ext { next.append(u) } }
-                    else if !last { next.append(u) }
-                }
-            }
-            level = next
-        }
-        return level.compactMap { u in
-            guard let d = (try? u.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate, d > newerThan else { return nil }
-            return (u, d)
-        }
+        FolderWalk.files(in: root.path, pattern: depthPattern, newerThan: newerThan).map { (URL(fileURLWithPath: $0.path, isDirectory: false), $0.modified) }
     }
 
     // MARK: Parsers
