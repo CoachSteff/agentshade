@@ -69,6 +69,7 @@ last_groomed: 2026-12-15
 - Added: 2026-12-23 · source: Steff, 07:52 via orchestrator 261222-airy-grove: "I would like you to add a 'Documentation' button in the top bar".
 - Done when: the brand bar has a Documentation button styled like Report a bug / Suggest an idea, linking to https://github.com/CoachSteff/agentshade/tree/main/docs; logo and three buttons fit at 1440 and 390 px, light and dark; deployed, --check passes, live HTML has the link in the brand bar.
 - Done: 2026-12-23 · evidence: Documentation first, then Report a bug, Suggest an idea. Below 600 px the buttons show short labels (Docs, Bug, Idea; the full label stays for screen readers) so they stay on one line: measured at 1440, 768, 600, 599, 561, 390, 360 and 320 px, light and dark, one row, bar 73 px, 0 px overflow (at 561 px the full labels wrapped, hence the 599 px breakpoint). Pictures in lead session data/b056. Deployed, --check passes.
+- Steff, 23 Dec 2026 07:55 via orchestrator: fine with the short phone labels Docs, Bug and Idea.
 
 ### B-054 Make the call check (microphone or camera in use) off by default  `P1`
 - Grant: Steff, 23 Dec 2026 07:41 via orchestrator: "yes", publish v1.9.2 the same way as v1.9.1 once B-054 is reviewed and merged; release notes and CHANGELOG say plainly the microphone and camera check is now off by default and anyone who had it on can turn it back on once in Settings.
