@@ -15,6 +15,8 @@ last_groomed: 2026-12-15
 - Notes (lead, 21:30): criterion (4) is met as the orchestrator decided inside Steff's grant: the test copy shows its shade only after 150 s without input and quits at the first key press or mouse move, as in the B-035 recipe; Steff's running 1.8.0 is not touched.
 - Started: 2026-12-23
 - Sprint: 261223-vivid-breeze · worker: 261223-bright-current · attempt: 1 · model: claude-opus-5-6 (strong: profiling a rendering leak with no tests to lean on; B-035 run inconclusive) · branch b062
+- Review (lead, 23:35): attempt 1 (09937e6 on b062): measurement passes (61.5 min shade up on 1.9.2: main thread saturated after ~7 min, 107-110% CPU, 30 to 2.4 fps by minute 16; glyph lookup 29% to 93% of main thread; RSS 618 to 646 MB then flat, the 2.9 GB of 1.8.0 not reproduced; scan 170 ms per 2 s tick with 14,500 made-up sessions). Fix measured at 44% CPU, 30 fps, 96 MB, scan 52 ms; ./test.sh 588. Failed on scan results: the new FolderWalk does not follow symbolic links (lead test: linked root finds 0 files, real root 1; the old walk followed links). Attempt 2 at the same tier (strongest available).
+- Sprint: 261223-vivid-breeze · worker: 261223-bright-current · attempt: 2 · model: claude-opus-5-6 · branch b062
 
 ### B-044 Prepare the Product Hunt gallery and thumbnail for Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22): Product Hunt launch Saturday 2027-01-02 09:01, scheduled up to 30 days ahead
