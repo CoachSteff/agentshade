@@ -2,7 +2,7 @@
    A port of SceneRenderer.draw (Sources/Scene.swift) for the app's sample agents, default look
    (Sources/Settings.swift:147-151: rotation 1, glow 1, particles 1, grain 0.35) and Deep Space
    colours (Sources/Theme.swift:34-37; model colours Sources/Agents.swift:23-31).
-   What stays still is drawn by the app itself and only placed here (README, "--layer"):
+   What stays still is drawn by the app itself and only placed here (docs/command-line.md, "--layer"):
      img/shade-base.webp       the base colour, constellation lines and names, headline, hint, date, legend
      img/shade-twinkle0-3.webp the vault stars of each twinkle phase, at full brightness, on black
      img/shade-icons.webp      the harness symbols, 64 px each, Harness.allCases order

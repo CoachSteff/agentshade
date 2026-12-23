@@ -21,6 +21,10 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 - A 40-second demo video on the website and a 10-second GIF at the top of the README, recorded from the real app with demo agents (B-033).
 
+### Changed
+
+- The README is short again: settings, file locations, privacy, the command line and building each have their own page in [docs/](docs/README.md), which the website links too. Release builds read the signing identity and notary profile from the environment or a git-ignored `.release.env` (B-053).
+
 ## [1.9.0] - 2026-12-22
 
 ### Added

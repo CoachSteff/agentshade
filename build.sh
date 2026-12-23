@@ -4,7 +4,8 @@
 #   ./build.sh release           sign with Developer ID, notarize and staple; makes build/Agentshade.dmg,
 #                                build/Agentshade-<version>.dmg and build/Agentshade-<version>.zip
 #   ./build.sh release install   both
-# Release needs the Developer ID identity in the keychain and a notarytool profile (see README, "Release build").
+# Release needs AGENTSHADE_SIGN_IDENTITY and AGENTSHADE_NOTARY_PROFILE, from the environment or from .release.env
+# (see docs/building.md, "Release build").
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -16,8 +17,22 @@ for arg in "$@"; do
     *) echo "Unknown argument: $arg (use release and/or install)" >&2; exit 2 ;;
   esac
 done
-SIGN_IDENTITY="${AGENTSHADE_SIGN_IDENTITY:-Developer ID Application: CS Workx (BE) (D285U6J897)}"
-NOTARY_PROFILE="${AGENTSHADE_NOTARY_PROFILE:-cs-workx-notary}"
+
+if [[ $RELEASE == 1 ]]; then
+  # The environment wins over .release.env, a git-ignored file that sets the same two variables.
+  SIGN_IDENTITY="${AGENTSHADE_SIGN_IDENTITY:-}"
+  NOTARY_PROFILE="${AGENTSHADE_NOTARY_PROFILE:-}"
+  if [[ -f .release.env ]]; then source ./.release.env; fi
+  SIGN_IDENTITY="${SIGN_IDENTITY:-${AGENTSHADE_SIGN_IDENTITY:-}}"
+  NOTARY_PROFILE="${NOTARY_PROFILE:-${AGENTSHADE_NOTARY_PROFILE:-}}"
+  MISSING=""
+  [[ -n "$SIGN_IDENTITY" ]] || MISSING=" AGENTSHADE_SIGN_IDENTITY"
+  [[ -n "$NOTARY_PROFILE" ]] || MISSING="${MISSING:+$MISSING and} AGENTSHADE_NOTARY_PROFILE"
+  if [[ -n "$MISSING" ]]; then
+    echo "A release build needs$MISSING, set in the environment or in .release.env (see docs/building.md, \"Release build\")." >&2
+    exit 1
+  fi
+fi
 
 VERSION="1.9.1"
 BUILD="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
@@ -92,7 +107,7 @@ if [[ $RELEASE == 1 ]]; then
   xcrun stapler staple "$DMG"
   xcrun stapler validate "$DMG"
   spctl --assess --type open --context context:primary-signature -vv "$DMG"
-  # The same image under the fixed name the README's download link points at (releases/latest/download/Agentshade.dmg).
+  # The same image under the fixed name the download link points at (releases/latest/download/Agentshade.dmg).
   cp "$DMG" build/Agentshade.dmg
   echo "Built, notarized and stapled $APP; release files build/Agentshade.dmg, $DMG and $ZIP"
 else

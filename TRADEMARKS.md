@@ -18,6 +18,6 @@ product.
 
 **Third-party marks.** Names of AI tools, models and apps (Claude, ChatGPT, Gemini, Mistral, Codex, Craft Agents,
 Antigravity and others) belong to their owners and are used only to say what Agentshade recognises. The themes are
-original artwork.
+original artwork inspired by genres, not by any particular film or game.
 
 **Third-party code.** None is bundled. The app uses only frameworks that ship with macOS and draws its own icon.

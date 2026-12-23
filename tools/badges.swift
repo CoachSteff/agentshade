@@ -35,7 +35,7 @@ let badges: [Badge] = [
           readmeLink: "\(repo)/releases",
           readmeImage: "https://img.shields.io/github/v/release/CoachSteff/agentshade?label=release",
           siteLink: "\(repo)/releases"),
-    Badge(label: "macOS code", value: "GPL-3.0-or-later", alt: "Licence of the macOS code: GPL-3.0-or-later (the coming Windows version is not open source)", shieldsColor: "blue",
+    Badge(label: "macOS code", value: "GPL-3.0-or-later", alt: "Licence of the code: GPL-3.0-or-later", shieldsColor: "blue",
           readmeLink: "LICENSE", siteLink: "\(repo)/blob/main/LICENSE"),
     Badge(label: "brand", value: "all rights reserved", alt: "Brand: all rights reserved", shieldsColor: "393939",
           readmeLink: "TRADEMARKS.md", siteLink: "\(repo)/blob/main/TRADEMARKS.md"),
