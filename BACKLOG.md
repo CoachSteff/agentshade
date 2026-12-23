@@ -26,14 +26,6 @@ last_groomed: 2026-12-15
 - Started: 2026-12-23
 - Sprint: 261223-vivid-breeze · worker: 261223-prime-marble · attempt: 1 · model: claude-opus-5-6 · branch b044
 
-### B-070 Private notes for Steff's first Product Hunt comment  `P2`
-- Added: 2026-12-23 · source: orchestrator 261223-brisk-oasis kickoff (Steff's decisions of 23 Dec 2026, 18:28 and 18:35): Steff writes her first Product Hunt comment herself; give her facts and story points only.
-- Done when: (1) a git-ignored file `docs/launch/private/product-hunt-comment-notes.md` (ignored by `.gitignore`, `git check-ignore` confirms) holds facts and story points as short fragments, each with its source (PRODUCT.md, README, website, CHANGELOG, the film's voice-over), never a full sentence or paragraph she could paste, and nothing in her name; (2) it covers: why she built it, what it does in one line, what it reads and never sends, the platforms and price, how it was built (agents, backlog), how people can take part (feedback repo), the links (tagged Product Hunt link from B-043) and the questions visitors are likely to ask with the fact that answers each; (3) Product Hunt's commenting guidelines (no AI-written comments) linked at the top, read on the day; (4) no number that is not checked on the day it is written (version, test count stated as evergreen as on the site).
-- Notes: product-launch skill: "Never write a Product Hunt comment or reply for Steff, not even as a draft." Dayshade's `docs/launch/product-hunt-draft.md` contains a full first comment: reported to the orchestrator, not copied.
-- Promoted: 2026-12-23 · by: 261223-vivid-breeze
-- Started: 2026-12-23
-- Sprint: 261223-vivid-breeze · worker: 261223-fresh-flower · attempt: 1 · model: claude-sonnet-5-6 · branch b070
-
 ### B-071 Propose the launch story for Agentshade  `P1`
 - Added: 2026-12-23 · source: orchestrator 261223-brisk-oasis, 18:41: the product-launch skill wants a story Steff approved before launch copy; none exists for Agentshade
 - Done when: (1) `docs/launch/story.md`, one page, plainly headed as a proposal awaiting Steff's yes, with four parts (for whom, the problem, what we say, what we show), each line sourced from PRODUCT.md, the website or Steff's launch plan in Craft (linked, not copied); (2) a "Depends on this story" list naming every launch text made from it (docs/launch/product-hunt.md, docs/launch/private notes of B-070, links.md needs no story); (3) a blank "Approved by Steff on" line that only Steff fills; (4) English, no em dashes, voice_check.py PASS; (5) ./test.sh passes.
@@ -89,6 +81,16 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-070 Private notes for Steff's first Product Hunt comment  `P2`
+- Added: 2026-12-23 · source: orchestrator 261223-brisk-oasis kickoff (Steff's decisions of 23 Dec 2026, 18:28 and 18:35): Steff writes her first Product Hunt comment herself; give her facts and story points only.
+- Done when: (1) a git-ignored file `docs/launch/private/product-hunt-comment-notes.md` (ignored by `.gitignore`, `git check-ignore` confirms) holds facts and story points as short fragments, each with its source (PRODUCT.md, README, website, CHANGELOG, the film's voice-over), never a full sentence or paragraph she could paste, and nothing in her name; (2) it covers: why she built it, what it does in one line, what it reads and never sends, the platforms and price, how it was built (agents, backlog), how people can take part (feedback repo), the links (tagged Product Hunt link from B-043) and the questions visitors are likely to ask with the fact that answers each; (3) Product Hunt's commenting guidelines (no AI-written comments) linked at the top, read on the day; (4) no number that is not checked on the day it is written (version, test count stated as evergreen as on the site).
+- Notes: product-launch skill: "Never write a Product Hunt comment or reply for Steff, not even as a draft." Dayshade's `docs/launch/product-hunt-draft.md` contains a full first comment: reported to the orchestrator, not copied.
+- Promoted: 2026-12-23 · by: 261223-vivid-breeze
+- Started: 2026-12-23
+- Sprint: 261223-vivid-breeze · worker: 261223-fresh-flower · attempt: 1 · model: claude-sonnet-5-6 · branch b070
+- Done: 2026-12-23 · evidence (lead): `git check-ignore -v` names .gitignore:6 `docs/launch/private/`; notes file (95 lines) lives only in the main checkout, never committed; fragments with file:line sources, no speaking-voice sentence, nothing addressed to Product Hunt; guidelines link read 23 Dec ("No LLMs or Chrome extensions please!"); depends-on-story line at top; dates checked by lead (first commit a75aade 2026-11-27, CHANGELOG 1.0.0 2026-11-27, 1.9.2 2026-12-23); ./test.sh 567 passed on merged main. Merge of b070.
+- Changelog: none, documentation only
+
 ### B-068 Serve the demo film without its embedded subtitle stream  `P2`
 - Added: 2026-12-23 · source: Studio orchestrator 261223-steady-tulip 15:19: the mp4 muxer flags an embedded subtitle stream as default, so Safari could show captions although the site (B-065) has them off.
 - Done when: website/media/agentshade-demo.mp4 and the press kit copy are the Studio's file without the mov_text stream (sha1 b8f764b9); the page keeps Steff's settings (sound on, captions off, the vtt track without default); ./test.sh passes.
