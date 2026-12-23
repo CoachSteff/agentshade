@@ -7,6 +7,7 @@ last_groomed: 2026-12-15
 
 ## Doing
 ### B-054 Make the call check (microphone or camera in use) off by default  `P1`
+- Grant: Steff, 23 Dec 2026 07:41 via orchestrator: "yes", publish v1.9.2 the same way as v1.9.1 once B-054 is reviewed and merged; release notes and CHANGELOG say plainly the microphone and camera check is now off by default and anyone who had it on can turn it back on once in Settings.
 - Added: 2026-12-23 · source: Steff, 07:36 via orchestrator 261222-airy-grove: "Should the microphone and camera check stay on by default?" "No".
 - Done when: `quietCalls` is off for new installs and for users who never chose it, while a user who explicitly turned it on keeps it on; Settings shows it off; README, docs/privacy.md, docs/settings.md and the website say it runs only if you turn it on; a unit test covers the default and the stored-settings cases; ./test.sh passes; checked live with a test bundle id and its own defaults (never Steff's domain); CHANGELOG under 1.9.2. v1.9.2 prepared on a release branch, notarized and stapled, not published until Steff's grant.
 - Notes: `save()` writes the whole struct, so every user who ever saved a setting has `quietCalls: true` stored without having chosen it; the worker needs a marker that records an explicit choice.
