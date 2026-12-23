@@ -3,3 +3,4 @@ build/
 HANDOVER.md
 handover/
 .release.env
+docs/launch/private/
