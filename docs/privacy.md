@@ -1,6 +1,6 @@
 # Privacy
 
-Everything Agentshade reads stays on your Mac. It has one network use, a check for a newer release, described [below](#the-update-check).
+Everything Agentshade reads stays on your Mac. The only request it sends by itself is a check for a newer release, described [below](#the-update-check), and the automatic check is off by default.
 
 ## What it reads
 

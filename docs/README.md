@@ -6,7 +6,7 @@ New here? Start with the [main README](../README.md): what Agentshade does, how 
 
 - [Settings](settings.md): every option, pane by pane
 - [Where it looks](where-it-looks.md): the files it reads for each harness, and how it reads them
-- [Privacy](privacy.md): what is read, what stays on your Mac, and the one network request
+- [Privacy](privacy.md): what is read, what stays on your Mac, and the one request it sends by itself
 
 **Working with the code**
 

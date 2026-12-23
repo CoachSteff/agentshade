@@ -218,7 +218,7 @@
     <section class="wrap narrow" aria-labelledby="privacy-title">
       <h2 id="privacy-title">Everything stays on your Mac</h2>
       <p>Agentshade only reads: the transcripts your agents write, your notes vault (names, dates and links, never shown as text), and, only if you turn them on, whether the microphone or camera is in use (never what they pick up) and your calendar. None of that ever leaves your Mac. The night sky shows folder names, never note titles.</p>
-      <p>The one thing it asks the internet is whether a newer release is out: once a day at most, only if you turn that option on (it is off by default), and whenever you choose Check for Updates… in the menu or Check Now in Settings, a single request to GitHub for the latest release number, naming only the app and its version. No cookies, no account, nothing about your agents, notes or calendar. When a newer version exists it tells you and links to the release page; it never downloads or installs anything.</p>
+      <p>The only request it sends by itself asks whether a newer release is out: once a day at most, only if you turn that option on (it is off by default), and whenever you choose Check for Updates… in the menu or Check Now in Settings, a single request to GitHub for the latest release number, naming only the app and its version. No cookies, no account, nothing about your agents, notes or calendar. When a newer version exists it tells you and links to the release page; it never downloads or installs anything.</p>
     </section>
 
     <section class="wrap" aria-labelledby="settings-title">
@@ -322,13 +322,13 @@
       <p>Agentshade started on 27 November 2026 as a screen shade that shows your AI agents at work. From the first commit it read the transcripts of Claude Code, Codex, Craft Agents, Antigravity, Gemini CLI and Yab. It drew the working agents around a glowing brain.</p>
 
       <h3>Release by release</h3>
-      <p>The <a href="https://github.com/CoachSteff/agentshade/blob/main/CHANGELOG.md">changelog</a> lists 15 versions, and 14 of them have a <a href="https://github.com/CoachSteff/agentshade/releases">release on GitHub</a>. Version 1.4.0 was the first with a ready-made download. Then 1.6.0 added Homebrew and your own keyboard shortcuts. And 1.9.0 added Cursor, opencode, Mistral Vibe and Aider, plus token counts in Explore.</p>
+      <p>The <a href="https://github.com/CoachSteff/agentshade/blob/main/CHANGELOG.md">changelog</a> lists every version, and most of them have a <a href="https://github.com/CoachSteff/agentshade/releases">release on GitHub</a>. Version 1.4.0 was the first with a ready-made download. Then 1.6.0 added Homebrew and your own keyboard shortcuts. And 1.9.0 added Cursor, opencode, Mistral Vibe and Aider, plus token counts in Explore.</p>
 
       <h3>AI coding agents, backlog and sprints</h3>
-      <p>Steff built Agentshade with AI coding agents. On 23 December 2026 the main branch held 205 commits. Of those, 168 carry a co-author line that names Claude or Craft Agent. The work starts in a written <a href="https://github.com/CoachSteff/agentshade/blob/main/BACKLOG.md">backlog</a> of 60 items. Each item lists what must be true before it is done. Sprints group the items, and agents work on separate branches. <a href="https://github.com/CoachSteff/agentshade/blob/main/docs/ARCHITECTURE.md">ARCHITECTURE.md</a> shows how the pieces fit together.</p>
+      <p>Steff built Agentshade with AI coding agents. Most commits carry a co-author line that names Claude or Craft Agent. The work starts in a written <a href="https://github.com/CoachSteff/agentshade/blob/main/BACKLOG.md">backlog</a>. Each item lists what must be true before it is done. Sprints group the items, and agents work on separate branches. <a href="https://github.com/CoachSteff/agentshade/blob/main/docs/ARCHITECTURE.md">ARCHITECTURE.md</a> shows how the pieces fit together.</p>
 
       <h3>Checks before it reaches you</h3>
-      <p>The test run (<code>./test.sh</code>) holds 567 checks. Since version 1.4.0 the download is signed with a Developer ID and notarized by Apple. There is no telemetry. The app’s one network use is a check for a newer release, and the automatic check is off by default. Read the <a href="https://github.com/CoachSteff/agentshade/blob/main/docs/privacy.md">privacy notes</a>.</p>
+      <p>The test run (<code>./test.sh</code>) holds more than 550 checks. Since version 1.4.0 the download is signed with a Developer ID and notarized by Apple. There is no telemetry. The only request the app sends by itself is a check for a newer release, and the automatic check is off by default. Read the <a href="https://github.com/CoachSteff/agentshade/blob/main/docs/privacy.md">privacy notes</a>.</p>
 
       <h3>Content and launch</h3>
       <p>Content, the launch campaign and social media planning for Agentshade are made with AI in the <a href="https://coachsteff.live">CoachSteff.live Studio</a>.</p>

@@ -115,7 +115,7 @@ A live preview shows each change as you make it.
 - The night sky shows folder names, never the titles or text of your notes.
 - It checks whether the microphone or camera is in use only if you turn that on, and never what they pick up.
 - It reads your calendar only if you turn that on.
-- Its only network request asks GitHub for the latest release number. The daily check is off until you turn it on, and nothing is ever downloaded or installed for you.
+- The only request it sends by itself asks GitHub for the latest release number. The daily check is off until you turn it on, and nothing is ever downloaded or installed for you.
 
 [Privacy in full](docs/privacy.md)
 
@@ -123,7 +123,7 @@ A live preview shows each change as you make it.
 
 - [Settings](docs/settings.md): every option, pane by pane
 - [Where it looks](docs/where-it-looks.md): the files it reads for each harness
-- [Privacy](docs/privacy.md): what is read, and the one network request
+- [Privacy](docs/privacy.md): what is read, and the one request it sends by itself
 - [Command line](docs/command-line.md): test aids and picture rendering
 - [Building](docs/building.md): build, test and release
 - [Architecture](docs/ARCHITECTURE.md): how the code fits together
