@@ -478,6 +478,13 @@ kbd { font-family: var(--mono); font-size: 0.85em; padding: 1px 6px; border: 1px
 /* Feedback buttons on the right of the bar */
 .feedback-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; }
 .feedback-nav .button { padding: 6px 16px; font-size: 0.85rem; white-space: nowrap; }
+/* On a phone the three buttons get short labels (Docs, Bug, Idea), so they stay on one line beside the logo;
+   the full label stays for screen readers. */
+.feedback-nav .brief { display: none; }
+@media (max-width: 599px) {
+  .feedback-nav .full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .feedback-nav .brief { display: inline; }
+}
 @media (max-width: 420px) {
   .brand img { height: 40px; }
   .brandbar-inner { gap: 12px; }
