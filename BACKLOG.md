@@ -19,6 +19,7 @@ last_groomed: 2026-12-15
 - Progress (lead, 23 Dec 2026 19:10, orchestrator finding from Product Studio's report): description narrowed to "Click a session for details, with tokens for Claude Code and Codex." (495/500; tokens only for Claude Code, Codex and Agent SDK transcripts, docs/settings.md:40); voice_check PASS, gate 97 high 0; private notes line corrected the same way. Steff's checklist now names the GitHub About line (still the older tagline; public, hers to change). Same wide wording remains in PRODUCT.md:23-24, website/index.html:155 and listings.md:61, not changed here.
 - Progress (lead, 19:15, orchestrator 19:04): PRODUCT.md:22-23 narrowed the same way (voice_check PASS on the changed lines; the file's unchanged line 24 keeps an ASCII-quote finding from before); website/index.html:155 and the sent listing texts added to Steff's checklist as waiting for a deploy grant, not changed.
 - Progress (lead, 21:15, orchestrator 21:14): film question 2 decided inside the grant: an agent rechecks the film's first ~7 s at full size for readable private text; a version without that opening is cut only if it finds something. Steff's rule of 13 Nov 2026: no cloned-voice video on YouTube, so the film may not go there; the orchestrator puts the alternatives to her.
+- Sprint: 261223-vivid-breeze · worker: 261223-silver-finch (film opening recheck) · attempt: 1 · model: claude-opus-5-6 · branch b044-film
 
 ## Ready
 
