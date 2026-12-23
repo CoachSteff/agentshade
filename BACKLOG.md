@@ -1,11 +1,18 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 63
+next_id: 65
 last_groomed: 2026-12-15
 ---
 
 ## Doing
+### B-064 Give the website's Minimum requirements block Dayshade's new layout  `P2`
+- Added: 2026-12-23 · source: Steff, 13:31 via orchestrator 261223-zesty-frost (website-only grant of 11:12); mirrors Dayshade's requirements layout by lead 261223-lean-cloud
+- Done when: (1) #requirements is its own full-width row below the Download/Then pair, its h3 styled like "Download" and "Then"; (2) items as a responsive grid (3 columns desktop, 2 tablet, 1 below ~600 px), each a bold label plus one plain line: macOS, Chip, Disk space, Needs (links the harness list), Permissions, Internet, texts as given by the orchestrator and true to the code; (3) class names and spacing identical to Dayshade's approved commit; (4) no overflow at 1440, 768, 600, 390, 320 px, light and dark, screenshots at 1440 light and 390 dark approved by the orchestrator; (5) ./test.sh passes, deployed after the orchestrator's OK, deploy --check passes.
+- Notes: B-063 is taken by the work on branch b063/b063-redo (captions), not yet in this file; next_id moved past it.
+- Started: 2026-12-23
+- Sprint: 261223-bold-nova · worker: lead (small website change) · attempt: 1 · model: claude-opus-5-5 · branch b064
+
 
 ## Ready
 
