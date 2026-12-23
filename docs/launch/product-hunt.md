@@ -106,6 +106,8 @@ Each picture is a 1270 x 760 PNG of 1.0 to 1.3 MB.
 - [ ] Write the first comment yourself, in the First comment box. Facts only, no draft, are in your private notes (B-070, `docs/launch/private/`, not in Git)
 - [ ] **Create draft** while anything is missing. When all is ready, **Schedule launch** for 2 January 2027. Product Hunt reviews scheduled launches and can remove incomplete ones [1]
 - [ ] On GitHub, the repository's About description still reads the older line "An idle screen for your Mac that shows your AI agents at work": change it to the tagline above if you want them to match (a public change, yours to make)
+- [ ] Waits for a deploy grant, not part of the form: the website (website/index.html:155) still says a panel shows "how many tokens a session has used" without saying this is only for Claude Code and Codex; narrow it the same way, then deploy
+- [ ] Waits for a grant, not part of the form: listing texts already sent to directories and lists (docs/launch/listings.md:61, "the tokens it used") have the same wide wording; correct them only where a place lets you edit the entry
 - [ ] Check the scheduled date. Launches go live at 12:01 AM Pacific [5]; the date can be at most 30 days ahead [1]
 
 ## How the pictures were made
