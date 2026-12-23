@@ -26,7 +26,7 @@ Compared on 23 December 2026 (backlog item B-061): both live sites, both `websit
 | Sign in, Start free, signature | Present | The same | Stays. |
 | ‘Listed on’ row | None | Four lists | Stays: the row appears only once a listing is live, and Agentshade has none yet (B-037). |
 | `scroll-padding-top` | 88 px, so anchors land below the top bar | Not set | Stays. Should change on Dayshade. |
-| Badges and pills: labels | Named the platform in two labels | ‘code’, ‘educational example’ | Fixed here in `tools/badges.swift`: the same labels as Dayshade. |
+| Badges and pills: labels | Named the platform in two labels | ‘code’, ‘feedback’, ‘authorship’ | Fixed here in `tools/badges.swift`: the same labels as Dayshade (community model, B-067). |
 | Badges and pills: docs licence | No pill | ‘docs CC BY-SA 4.0’ | Stays: Agentshade has no separate documentation licence. |
 | Maker block | Button to design.coachsteff.live | Button to coachsteff.live | Stays: Steff chose this on 22 December 2026 (B-022). Should change on Dayshade, if the choice covers both. |
 | Maker block on a 320 px phone | The longer button ran into the card's padding | Shorter label | Fixed here in `website/style.css`. |

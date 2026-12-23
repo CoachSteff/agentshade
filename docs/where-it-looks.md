@@ -24,7 +24,7 @@ Agentshade reads the transcripts each harness writes while it works. A transcrip
 
 **Aider** keeps no central list of its sessions. Agentshade looks in the folders where running Aiders work (from the list of your own processes) and in those where another harness has worked. It skips projects in Desktop, Documents, Downloads, Library and on other disks, because macOS would ask you for permission.
 
-**A harness of your own** never shows a session twice. When its folder overlaps a built-in one, its sessions in that folder carry your harness's name instead, and turning it off hides them. Craft Agents and Yab sessions keep their own names. You add one in [Settings › Agents](settings.md#agents).
+**A harness of your own** never shows a session twice. When its folder overlaps a built-in one, its sessions in that folder carry your harness's name instead, and turning it off hides them. Craft Agents and Yab sessions keep their own names. You add one in [Settings › Agents](settings.md#agents). Does your agent app write its transcripts somewhere else? [Share a harness recipe](https://github.com/CoachSteff/feedback/issues/new?template=harness-agentshade.yml), so it can be built in.
 
 ## Your notes
 

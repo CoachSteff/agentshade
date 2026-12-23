@@ -1,12 +1,8 @@
 # Questions and answers
 
-## Why are contributions not accepted?
+## How can you take part?
 
-Agentshade is a working example, published so people can learn from it. Changes come only from Steff's own [backlog](../BACKLOG.md), so pull requests are closed without review. The [contribution policy](../CONTRIBUTING.md) says the same.
-
-You may fork it, copy parts and adapt them under [GPL-3.0-or-later](../LICENSE). Leave out the CoachSteff name and signature ([brand notes](../TRADEMARKS.md)).
-
-Bug reports and ideas are welcome: [report a bug](https://github.com/CoachSteff/feedback/issues/new?template=bug-report-agentshade.yml) or [suggest an idea](https://github.com/CoachSteff/feedback/issues/new?template=idea-agentshade.yml).
+Report a bug, suggest an idea or share a harness recipe in the [feedback channel](https://github.com/CoachSteff/feedback). What ships is credited in the changelog. Agentshade has a single author, so pull requests are not merged. You may fork the code and adapt it under its licence, without the CoachSteff brand. The details are in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## What does it cost in CPU and battery?
 

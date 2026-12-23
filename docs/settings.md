@@ -108,7 +108,7 @@ Notes written in the last quarter hour flare up, so you can watch memory being w
 ## Agents
 
 - **Harnesses.** Turn each one on or off. Cursor, opencode, Mistral Vibe and Aider are listed once they have run on your Mac. *Check for Harnesses* looks again without a restart and leaves your choices as they are.
-- **Your own harnesses.** *Add Harness…* takes a name, a symbol, the folder it writes its transcripts in, and their format (Claude Code, Codex, Mistral Vibe or opencode). It is added only when the folder really holds transcripts in that format, and gets its own place on the harness ring. You can edit it, turn it off or remove it.
+- **Your own harnesses.** *Add Harness…* takes a name, a symbol, the folder it writes its transcripts in, and their format (Claude Code, Codex, Mistral Vibe or opencode). It is added only when the folder really holds transcripts in that format, and gets its own place on the harness ring. You can edit it, turn it off or remove it. Is your agent app missing from the list? [Share a harness recipe](https://github.com/CoachSteff/feedback/issues/new?template=harness-agentshade.yml), so it can be built in.
 - **Sessions now.** Every session from the last ten minutes.
 - **Detection.** How long a quiet agent still counts as working. Long builds can keep an agent silent in the middle of a turn.
 
