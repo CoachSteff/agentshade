@@ -1,11 +1,17 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 53
+next_id: 54
 last_groomed: 2026-12-15
 ---
 
 ## Doing
+### B-053 Make the README short and readable, move technical docs to docs/, remove private signing details  `P1`
+- Added: 2026-12-23 · source: Steff, 07:03, via orchestrator 261222-airy-grove: the GitHub page shows private details (Developer ID, signing), the Privacy section is an unreadable block, the Windows open-source line is repeated and may change; keep README easy for people deciding to use, explore or build, with deeper docs in docs/, linked from the website.
+- Done when: (1) README.md is short: tagline, demo GIF/video, screenshots, what it does, requirements, install (DMG, Homebrew), a basic manual (using it, main Settings in a few lines), privacy in at most about five short plain bullets, the two per-app feedback links, licence in one or two lines, author, and a Documentation list linking docs/; every fact stated once. (2) Technical material moves to specific docs/ files (docs/README.md index, settings.md, where-it-looks.md, privacy.md rewritten readably with headings, command-line.md, building.md, plus ARCHITECTURE.md and shortcut-clash.md in the index); nothing useful lost, checked by diffing the old README against the new files. (3) No private signing details in any tracked file at HEAD (`command git grep -nI -e D285U6J897 -e "CS Workx (BE)" -e cs-workx-notary` returns nothing); build.sh release reads AGENTSHADE_SIGN_IDENTITY / AGENTSHADE_NOTARY_PROFILE or a git-ignored .release.env and fails clearly without them; .release.env exists on this Mac so `./build.sh release` still works (proved without publishing); public docs say generically that release builds are signed and notarized with a Developer ID you supply; history not rewritten. (4) No mention of a Windows version in README.md, docs/ or CONTRIBUTING (badge alt text and licence section included); the licence line says only that this repository's code is GPL-3.0-or-later; the website may keep its Windows button. (5) The website links Documentation (https://github.com/CoachSteff/agentshade/tree/main/docs) in Open source and the footer; checked at 1440 and 390 px, light and dark; deployed; `tools/deploy-website.sh --check` passes. (6) `./test.sh` passes, relative links in README and docs/ resolve, the GitHub render of README checked. (7) The same changes on branch release-1.9.1, and its notarized build still matches or is redone, not published.
+- Notes: the decision "only the macOS version is open source" stands but is no longer stated in the repo. The Team ID stays visible in signed apps via codesign (orchestrator tells Steff).
+- Sprint: lead 261222-jade-bamboo · worker: pending · attempt: 1 · model: claude-opus-5-6 · branch b053
+
 ## Ready
 ### B-052 Publish v1.9.1 (prepared, waiting for Steff's yes)  `P1`
 - Added: 2026-12-23 · source: orchestrator 261222-airy-grove (23:54): prepare v1.9.1 with B-047 to B-051, publish only after Steff's grant.
