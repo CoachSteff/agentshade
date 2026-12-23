@@ -6,6 +6,13 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-23
+
+### Changed
+
+- The check for a call (microphone or camera in use) is now off by default and runs only if you turn it on in Settings › Quiet Times. It was on by default before, so if you had it on and want to keep it, turn it on once after updating (B-054).
+- The website no longer says that only the macOS version is open source (B-055).
+
 ## [1.9.1] - 2026-12-23
 
 ### Fixed
@@ -169,7 +176,8 @@ The first release.
 - Settings window with a live preview: Overlay, Quiet Times, Notifications, Look, Agents and General.
 - Released under the GNU GPL v3 or later.
 
-[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.9.1...HEAD
+[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.9.2...HEAD
+[1.9.2]: https://github.com/CoachSteff/agentshade/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/CoachSteff/agentshade/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/CoachSteff/agentshade/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/CoachSteff/agentshade/compare/v1.7.0...v1.8.0

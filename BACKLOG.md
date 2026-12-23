@@ -6,13 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-054 Make the call check (microphone or camera in use) off by default  `P1`
-- Grant: Steff, 23 Dec 2026 07:41 via orchestrator: "yes", publish v1.9.2 the same way as v1.9.1 once B-054 is reviewed and merged; release notes and CHANGELOG say plainly the microphone and camera check is now off by default and anyone who had it on can turn it back on once in Settings.
-- Added: 2026-12-23 · source: Steff, 07:36 via orchestrator 261222-airy-grove: "Should the microphone and camera check stay on by default?" "No".
-- Done when: `quietCalls` is off for new installs and for users who never chose it, while a user who explicitly turned it on keeps it on; Settings shows it off; README, docs/privacy.md, docs/settings.md and the website say it runs only if you turn it on; a unit test covers the default and the stored-settings cases; ./test.sh passes; checked live with a test bundle id and its own defaults (never Steff's domain); CHANGELOG under 1.9.2. v1.9.2 prepared on a release branch, notarized and stapled, not published until Steff's grant.
-- Notes: `save()` writes the whole struct, so every user who ever saved a setting has `quietCalls: true` stored without having chosen it; the worker needs a marker that records an explicit choice.
-- Sprint: lead 261222-jade-bamboo · worker: 261223-keen-clay · attempt: 1 · model: claude-opus-5-6 · branch b054
-
 ## Ready
 ### B-034 Add a "How it was built" section to the website  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-056
@@ -72,11 +65,21 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-054 Make the call check (microphone or camera in use) off by default  `P1`
+- Grant: Steff, 23 Dec 2026 07:41 via orchestrator: "yes", publish v1.9.2 the same way as v1.9.1 once B-054 is reviewed and merged; release notes and CHANGELOG say plainly the microphone and camera check is now off by default and anyone who had it on can turn it back on once in Settings.
+- Added: 2026-12-23 · source: Steff, 07:36 via orchestrator 261222-airy-grove: "Should the microphone and camera check stay on by default?" "No".
+- Done when: `quietCalls` is off for new installs and for users who never chose it, while a user who explicitly turned it on keeps it on; Settings shows it off; README, docs/privacy.md, docs/settings.md and the website say it runs only if you turn it on; a unit test covers the default and the stored-settings cases; ./test.sh passes; checked live with a test bundle id and its own defaults (never Steff's domain); CHANGELOG under 1.9.2. v1.9.2 prepared on a release branch, notarized and stapled, not published until Steff's grant.
+- Notes: `save()` writes the whole struct, so every user who ever saved a setting has `quietCalls: true` stored without having chosen it; the worker needs a marker that records an explicit choice.
+- Sprint: lead 261222-jade-bamboo · worker: 261223-keen-clay · attempt: 1 · model: claude-opus-5-6 · branch b054
+- Done: 2026-12-23 · evidence: e30980f + 92c567f (worker 261223-keen-clay). `quietCalls` defaults to false; its didSet stores `quietCallsChosen`; decoded(from:) turns a stored quietCalls without that record off (old default, not a wish). Limit: before 1.9.2 a deliberate on cannot be told from the default, so those users turn it on once. 567 tests (Tests/QuietCallsTests.swift). Live check with bundle id ...b054test: fresh off, old-style stored true off, chosen on stays on, real switch on/off/on survives a relaunch; test domain removed, Steff's settings unchanged. README, docs/privacy.md, docs/settings.md, ARCHITECTURE and website say it runs only if you turn it on (the website card also says calendar meetings and quiet hours are opt-in). Release build from 92c567f: notarized, spctl accepted app and DMGs, stapled, version 1.9.2.
+- Released: v1.9.2
+
 ### B-055 Drop "only the macOS version is open source" from the website  `P1`
 - Added: 2026-12-23 · source: Steff, 07:36 via orchestrator: "a" (yes). Keep the Windows button and its "coming soon" note.
 - Done when: the sentence is gone from the Open source section; 1440/390 light and dark checked; deployed; --check passes.
 - Sprint: lead 261222-jade-bamboo (website only)
 - Done: 2026-12-23 · evidence: the paragraph "Only the macOS version is open source. The coming Windows version is a separate app, and its code will not be published." removed from website Open source; Windows button, its "coming soon" note and the Download section's "A Windows version is coming soon." kept (they make no open-source claim). 1440/390 light and dark, 0 px overflow, pictures in lead session data/b055/shots. Deployed, --check passes.
+- Released: v1.9.2
 
 ### B-052 Publish v1.9.1  `P1`
 - Grant: Steff, 23 Dec 2026 07:06 via orchestrator: "yes", the same route as v1.9.0; publish only after B-053 is merged into release-1.9.1, and rebuild notarized if needed.
