@@ -148,3 +148,15 @@ They are resized to 2000 px WebP as `website/img/hero-1.webp` to `hero-4.webp`.
 **The made-up vault** is a folder `Notebook` under `/private/tmp`. It holds Journal, Ideas, Garden, Recipes and Reading with 80, 30, 22, 18 and 11 notes, some linking to each other. All were written 1 to 21 hours before that time, so they shine a little brighter without flaring.
 
 **To compare a frame**, open the page with `#shade-at=s` in its address and hold it against `--time 819564600+s --phase 40+s`.
+
+### The press kit's screenshots
+
+Five pictures in `website/press/`, all with the made-up vault above. The first four use `--size 2880x1800 --time 819564600` and are saved as JPEG:
+
+1. `agentshade-1-working.jpg`: `--theme space --text readable --phase 40`
+2. `agentshade-2-runes.jpg`: `--theme lore --text runes --phase 55`
+3. `agentshade-3-one-done.jpg`: `--theme grid --text readable --phase 40 --agents "agentshade,invoice-service,Draft newsletter" --done "invoice-service"`
+4. `agentshade-4-all-done.jpg`: `--theme aurora --text readable --phase 70`, every working sample agent in `--done`
+5. `agentshade-5-explore.png`: `--explore` with `--select session:demo-codex-invoice-service --theme ocean`
+
+To keep your saved settings out of the picture, set `CFFIXED_USER_HOME` to an empty folder. The page shows 1200 px WebP copies, `website/img/press-1.webp` to `press-5.webp`. Then run `tools/press-kit.sh`.
