@@ -39,10 +39,10 @@ An idle screen that shows your AI agents at work
 
 ### Description
 
-470 characters, limit 500 [1]
+495 characters, limit 500 [1]. Tokens only for Claude Code, Codex and Claude Agent SDK transcripts ([settings.md](../settings.md#on-the-overlay)); others show "No token data"
 
 ```text
-For anyone who runs AI coding agents on a Mac and steps away while they work. Agentshade covers your screens with a slowly turning map of your sessions: the app each one runs in, the model it uses and what it is doing right now. Click a session to see the tokens it used. It finds Claude Code, Codex, Cursor and others by itself, without hooks or plug-ins. It only reads, and what it reads stays on your Mac. Free and open source, for macOS 15 or later on Apple silicon.
+For anyone who runs AI coding agents on a Mac and steps away while they work. Agentshade covers your screens with a slowly turning map of your sessions: the app each one runs in, the model it uses and what it is doing right now. Click a session for details, with tokens for Claude Code and Codex. It finds Claude Code, Codex, Cursor and others by itself, without hooks or plug-ins. It only reads, and what it reads stays on your Mac. Free and open source, for macOS 15 or later on Apple silicon.
 ```
 
 ### Links
@@ -105,6 +105,7 @@ Each picture is a 1270 x 760 PNG of 1.0 to 1.3 MB.
 - [ ] Choose **I made this**
 - [ ] Write the first comment yourself, in the First comment box. Facts only, no draft, are in your private notes (B-070, `docs/launch/private/`, not in Git)
 - [ ] **Create draft** while anything is missing. When all is ready, **Schedule launch** for 2 January 2027. Product Hunt reviews scheduled launches and can remove incomplete ones [1]
+- [ ] On GitHub, the repository's About description still reads the older line "An idle screen for your Mac that shows your AI agents at work": change it to the tagline above if you want them to match (a public change, yours to make)
 - [ ] Check the scheduled date. Launches go live at 12:01 AM Pacific [5]; the date can be at most 30 days ahead [1]
 
 ## How the pictures were made
