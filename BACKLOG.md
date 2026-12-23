@@ -10,12 +10,8 @@ last_groomed: 2026-12-15
 - Added: 2026-12-23 · source: Steff, 07:36 via orchestrator 261222-airy-grove: "Should the microphone and camera check stay on by default?" "No".
 - Done when: `quietCalls` is off for new installs and for users who never chose it, while a user who explicitly turned it on keeps it on; Settings shows it off; README, docs/privacy.md, docs/settings.md and the website say it runs only if you turn it on; a unit test covers the default and the stored-settings cases; ./test.sh passes; checked live with a test bundle id and its own defaults (never Steff's domain); CHANGELOG under 1.9.2. v1.9.2 prepared on a release branch, notarized and stapled, not published until Steff's grant.
 - Notes: `save()` writes the whole struct, so every user who ever saved a setting has `quietCalls: true` stored without having chosen it; the worker needs a marker that records an explicit choice.
-- Sprint: lead 261222-jade-bamboo · worker: pending · attempt: 1 · model: claude-opus-5-6 · branch b054
+- Sprint: lead 261222-jade-bamboo · worker: 261223-keen-clay · attempt: 1 · model: claude-opus-5-6 · branch b054
 
-### B-055 Drop "only the macOS version is open source" from the website  `P1`
-- Added: 2026-12-23 · source: Steff, 07:36 via orchestrator: "a" (yes). Keep the Windows button and its "coming soon" note.
-- Done when: the sentence is gone from the Open source section; 1440/390 light and dark checked; deployed; --check passes.
-- Sprint: lead 261222-jade-bamboo (website only)
 ## Ready
 ### B-034 Add a "How it was built" section to the website  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-056
@@ -75,6 +71,12 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-055 Drop "only the macOS version is open source" from the website  `P1`
+- Added: 2026-12-23 · source: Steff, 07:36 via orchestrator: "a" (yes). Keep the Windows button and its "coming soon" note.
+- Done when: the sentence is gone from the Open source section; 1440/390 light and dark checked; deployed; --check passes.
+- Sprint: lead 261222-jade-bamboo (website only)
+- Done: 2026-12-23 · evidence: the paragraph "Only the macOS version is open source. The coming Windows version is a separate app, and its code will not be published." removed from website Open source; Windows button, its "coming soon" note and the Download section's "A Windows version is coming soon." kept (they make no open-source claim). 1440/390 light and dark, 0 px overflow, pictures in lead session data/b055/shots. Deployed, --check passes.
+
 ### B-052 Publish v1.9.1  `P1`
 - Grant: Steff, 23 Dec 2026 07:06 via orchestrator: "yes", the same route as v1.9.0; publish only after B-053 is merged into release-1.9.1, and rebuild notarized if needed.
 - Added: 2026-12-23 · source: orchestrator 261222-airy-grove (23:54): prepare v1.9.1 with B-047 to B-051, publish only after Steff's grant.
