@@ -5,7 +5,7 @@
 <h1 align="center">Agentshade</h1>
 
 <p align="center">
-  An idle screen for your Mac that shows your AI agents at work.
+  An idle screen that shows your AI agents at work.
 </p>
 
 <p align="center">
