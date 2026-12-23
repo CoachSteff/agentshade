@@ -530,3 +530,8 @@ html { scroll-padding-top: 88px; }
 a.pill:hover { border-color: var(--accent); color: var(--accent-text); }
 a.pill:hover .pill-value { color: var(--accent-text); }
 .buttons:has(+ .pills) { margin-bottom: 24px; }
+
+/* ---------- Questions and answers (B-035) ---------- */
+#faq h3 { margin-top: 32px; }
+#faq li { margin-bottom: 10px; }
+#faq ul { padding-left: 1.3em; }
