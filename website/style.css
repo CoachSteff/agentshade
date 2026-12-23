@@ -530,3 +530,30 @@ html { scroll-padding-top: 88px; }
 a.pill:hover { border-color: var(--accent); color: var(--accent-text); }
 a.pill:hover .pill-value { color: var(--accent-text); }
 .buttons:has(+ .pills) { margin-bottom: 24px; }
+
+/* B-061: on the narrowest phones the maker button ("Visit design.coachsteff.live") stays inside its card. */
+@media (max-width: 360px) {
+  .maker { padding: 32px 20px; }
+  .maker .button { padding: 12px 16px; }
+}
+
+/* ---------- How it was built (B-034) ---------- */
+
+#how-it-was-built h3 { margin-top: 32px; }
+
+/* ---------- Press kit, press/index.html (B-036) ---------- */
+
+.press-hero .buttons { margin-bottom: 72px; }
+.facts { padding-left: 1.2em; margin: 0; }
+.facts li { margin-bottom: 8px; }
+.facts code { display: inline-block; }  /* the command stays whole instead of breaking inside --cask */
+/* Two columns at most, one on a phone: the pictures are detailed. */
+.press-shots { grid-template-columns: 1fr; gap: 32px; align-items: start; }
+@media (min-width: 768px) { .press-shots { grid-template-columns: repeat(2, 1fr); } }
+.press-shots a { display: block; }
+.press-shots .press-icon img { box-shadow: none; }
+
+/* ---------- Questions and answers (B-035) ---------- */
+#faq h3 { margin-top: 32px; }
+#faq li { margin-bottom: 10px; }
+#faq ul { padding-left: 1.3em; }

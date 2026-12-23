@@ -11,9 +11,9 @@
 <p align="center">
   <!-- badges:start -->
   <a href="https://github.com/CoachSteff/agentshade/releases"><img alt="Release" src="https://img.shields.io/github/v/release/CoachSteff/agentshade?label=release"></a>
-  <a href="LICENSE"><img alt="Licence of the code: GPL-3.0-or-later" src="https://img.shields.io/badge/macOS%20code-GPL--3.0--or--later-blue"></a>
+  <a href="LICENSE"><img alt="Code licence: GPL-3.0-or-later" src="https://img.shields.io/badge/code-GPL--3.0--or--later-blue"></a>
   <a href="TRADEMARKS.md"><img alt="Brand: all rights reserved" src="https://img.shields.io/badge/brand-all%20rights%20reserved-393939"></a>
-  <a href="CONTRIBUTING.md"><img alt="Purpose of the macOS code: educational example" src="https://img.shields.io/badge/purpose-educational%20example%20%28macOS%29-393939"></a>
+  <a href="CONTRIBUTING.md"><img alt="Purpose: educational example" src="https://img.shields.io/badge/purpose-educational%20example-393939"></a>
   <a href="CONTRIBUTING.md"><img alt="Contributions: not accepted" src="https://img.shields.io/badge/contributions-not%20accepted-393939"></a>
   <br>
   <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-000000?logo=apple&logoColor=white">
@@ -115,15 +115,16 @@ A live preview shows each change as you make it.
 - The night sky shows folder names, never the titles or text of your notes.
 - It checks whether the microphone or camera is in use only if you turn that on, and never what they pick up.
 - It reads your calendar only if you turn that on.
-- Its only network request asks GitHub for the latest release number. The daily check is off until you turn it on, and nothing is ever downloaded or installed for you.
+- The only request it sends by itself asks GitHub for the latest release number. The daily check is off until you turn it on, and nothing is ever downloaded or installed for you.
 
 [Privacy in full](docs/privacy.md)
 
 ## Documentation
 
+- [Questions and answers](docs/faq.md): contributions, CPU and battery, the network and what it reads
 - [Settings](docs/settings.md): every option, pane by pane
 - [Where it looks](docs/where-it-looks.md): the files it reads for each harness
-- [Privacy](docs/privacy.md): what is read, and the one network request
+- [Privacy](docs/privacy.md): what is read, and the one request it sends by itself
 - [Command line](docs/command-line.md): test aids and picture rendering
 - [Building](docs/building.md): build, test and release
 - [Architecture](docs/ARCHITECTURE.md): how the code fits together

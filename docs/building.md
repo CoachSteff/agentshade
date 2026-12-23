@@ -21,7 +21,7 @@ The version number lives in `build.sh`.
 ./test.sh
 ```
 
-This compiles `Sources/*.swift` (except `main.swift`) together with `Tests/*.swift` into `build/AgentshadeTests` and runs it, using only `swiftc`. It also checks the [badges](#badges), and exits non-zero when any check fails.
+This compiles `Sources/*.swift` (except `main.swift`) together with `Tests/*.swift` into `build/AgentshadeTests` and runs it, using only `swiftc`. It also checks the [badges](#badges) and the [press kit](#press-kit), and exits non-zero when any check fails.
 
 Each `Tests/<Area>Tests.swift` holds one function that calls `check`, listed in `Tests/main.swift`. The transcript tests write small synthetic JSONL files into a temporary folder and point `TranscriptScanner(root:)` at it. They never touch your home folder, user defaults or notes.
 
@@ -85,10 +85,20 @@ Run `tools/deploy-website.sh` after every release and every change in `website/`
 
 ## Badges
 
-The badges at the top of the README and the pills on the website come from one list in `tools/badges.swift`. The release pill takes its version from `build.sh`. After changing either, run:
+The badges at the top of the README and the pills on the website come from one list in `tools/badges.swift`. The release pill, and the version on the press page, come from `build.sh`. After changing either, run:
 
 ```bash
 swift tools/badges.swift
 ```
 
 `./test.sh` fails while they are out of step.
+
+## Press kit
+
+`website/press/` offers the icon, five screenshots, the demo video and the facts, one by one and as a zip. The zip is built from the page itself. After a version bump, or a change to the page, its pictures or the demo video, run:
+
+```bash
+swift tools/badges.swift && tools/press-kit.sh
+```
+
+The same input always gives the same zip. `./test.sh` fails while the zip or the version is out of date. How the screenshots are made is in the [recipes](command-line.md#the-press-kits-screenshots).

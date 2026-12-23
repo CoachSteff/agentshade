@@ -1,29 +1,13 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 61
+next_id: 63
 last_groomed: 2026-12-15
 ---
 
 ## Doing
+
 ## Ready
-### B-034 Add a "How it was built" section to the website  `P2`
-- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-056
-- Done when: (1) the site tells the full story of how Agentshade was built: AI coding agents, backlog and sprints (links to BACKLOG.md, CHANGELOG.md, docs/ARCHITECTURE.md), the release history, the recounted test count, Developer ID signing and notarization, no telemetry, and that the content, the launch campaign and the social media planning are made with AI in the CoachSteff.live Studio, with a link to it; (2) every number in it checked against the repo on the day of publishing; (3) the text goes through the CoachSteff.live Studio.
-- Notes: Steff (2026-12-22): tell it fully, with agents and real numbers. Base it on the repo history and LeftBrain.
-- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
-
-### B-035 Write the launch FAQ on the website and in the README  `P2`
-- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-058
-- Done when: (1) a FAQ answers: why no code contributions (feedback goes to CoachSteff/feedback), why only the macOS version is open source, what Agentshade reads on the Mac and what it sends over the network (nothing unless the update check is on), what it costs in CPU and battery, how it was built, and points privacy questions to docs/ARCHITECTURE.md; (2) the CPU figure is measured on the release build (method and number recorded in the item) and the test count recounted from `./test.sh`; (3) the text goes through the CoachSteff.live Studio.
-- Notes: Windows: planned, no dates or requirements; never state any.
-- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
-
-### B-036 Build a press kit page for Agentshade  `P2`
-- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-059
-- Done when: (1) `website/press/` (linked from the footer) offers the app icon (1024 px PNG), five screenshots made with demo agents and a made-up vault, the demo video, one paragraph about Agentshade, the facts line (version, macOS 15 or newer on Apple silicon, free, site, download, uninstall via Trash or `brew uninstall --cask agentshade`), Steff's photo and bio; (2) a single zip of all of it; (3) bio and photo taken from coachsteff.live and the text goes through the CoachSteff.live Studio; (4) live after `tools/deploy-website.sh`.
-- Notes: after B-033.
-- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
 
 ### B-037 Prepare directory and list submissions for Agentshade  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-062
@@ -33,6 +17,11 @@ last_groomed: 2026-12-15
 - Notes (Steff, 23 Dec 2026 10:32, via orchestrator 261222-airy-grove): Steff accepted the MacNative free plan's badge requirement. Upvote gates are met only by upvoting apps Steff really uses, from a local inventory of her Mac that is never published. Each accepted listing triggers B-059 (the website's "Listed on" row).
 
 ## Open
+### B-062 Measure Agentshade's CPU use with the shade up on a quiet Mac  `P2`
+- Added: 2026-12-23 · source: B-035 review by lead 261223-bold-nova: the only shade-up run (v1.9.2, ~86% of one core) was made at load average ~50 and contradicts docs/ARCHITECTURE.md ("about a quarter of one core at 30 fps")
+- Done when: (1) the v1.9.2 (or current) release build measured with the shade up and down, three runs each of 120 s process CPU time after a 40 s warm-up, at load average below 5, on the M2 Max with two displays, method as in docs/faq.md; (2) frame rate during the shade-up runs checked (no dropped frames) or the limit stated; (3) docs/faq.md, the website #faq answer and docs/ARCHITECTURE.md "Performance" give the same figure; (4) the run takes Steff's go-ahead first, since the shade covers her screens, and /tmp/agentshade-app.lock.
+- Notes: B-035 worker's measurement and recipe: session 261223-ruby-sparrow hand-back (bundle id ...b035test, CFFIXED_USER_HOME, ps -o cputime). Shade down measured 0.46% and 0.43%.
+
 ### B-059 Add a "Listed on" row to the website footer  `P2`
 - Added: 2026-12-23 · source: Steff, 10:32 via orchestrator 261222-airy-grove (worded for all apps): "let's mention all platforms that list the apps".
 - Done when: a small "Listed on" row in the website footer names and links every directory or list that has actually accepted Agentshade, using the official badge where the directory offers one and a plain link otherwise; an entry is added only once its listing is live. The row shows only live listings, each link opens the listing, checked at 1440 and 390 px, light and dark, then deployed.
@@ -77,6 +66,52 @@ last_groomed: 2026-12-15
 - Done when: scenes a, b and c re-recorded from the current public release in a fresh Tart clone with macOS in dark mode (Settings window dark); takes without titles, end card or zooms; dark mode and the clean cut are switches in tools/demo-video so the light film can still be rebuilt; takes, logs, clean draft, cut points and a 1 fps contact sheet handed to the Studio. Website not changed until the Studio delivers the voiced film.
 - Done: 2026-12-23 · evidence: v1.9.2 (public, notarized, Gatekeeper accepted) in a fresh macOS 15.7.7 clone with random MAC and ownership token, under /tmp/tart-vm.lock; takes A1 (Retina, Settings › Agents dark), B1 (Retina, 59 s, shade at 16.25 s, all done), C1 (1x, clock set to B1's start; session and core panels complete at full size). `edit.py --clean` draft 40.54 s, 1920x1080, 60 fps; every frame of its 1 fps sheet viewed: dark Settings, demo agents and made-up vault only, no dialogs. New: `APPEARANCE=dark` in record.sh/guest-config.sh, `--clean` and `<out>.cuts.json` in edit.py. Clone deleted, lock released. Delivered to the Studio session's data/takes/agentshade. Setup note: the first open of the app asks for notification permission (Don't Allow chosen before recording).
 - Next: when the Studio sends the voiced mp4 and srt, replace website/media/agentshade-demo.mp4 (muted by default, controls on), keep poster and loop, deploy and --check (grant 2026-12-23).
+
+### B-035 Write the launch FAQ on the website and in the README  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-058
+- Done when: (1) a FAQ answers: why no code contributions (feedback goes to CoachSteff/feedback), why only the macOS version is open source, what Agentshade reads on the Mac and what it sends over the network (nothing unless the update check is on), what it costs in CPU and battery, how it was built, and points privacy questions to docs/ARCHITECTURE.md; (2) the CPU figure is measured on the release build (method and number recorded in the item) and the test count recounted from `./test.sh`; (3) the text goes through the CoachSteff.live Studio.
+- Notes: Windows: planned, no dates or requirements; never state any.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Sharpened: 2026-12-23 · by: 261223-bold-nova (kickoff via orchestrator 261223-zesty-frost, Steff 11:12) · replaces the Done when above, the README FAQ and the "only macOS is open source" question are dropped (B-055):
+- Done when: (1) website/index.html has a "Questions and answers" section `id="faq"`, like Dayshade's, with only first-time visitor questions: why contributions are not accepted (feedback via the GitHub forms bug-report-agentshade.yml and idea-agentshade.yml), what it costs in CPU and battery, what it sends over the network, what it reads on the Mac, how it was built (pointing to #how-it-was-built), and where privacy details live (docs/privacy.md); (2) the full FAQ in docs/faq.md, linked from docs/README.md and from the README's Documentation list; no FAQ section in the README; (3) every answer checked against the code with file:line in the hand-back, in particular: update check and call check (`quietCalls`) both off by default since 1.9.2, and every network call the app can make; (4) the CPU figure measured on the v1.9.2 release build (method, Mac, duration and number recorded in this item), never estimated; (5) no question or sentence about which version is open source or about Windows (beyond the existing coming-soon button), never "No account needed"; licence stated only as GPL-3.0-or-later; (6) passes the launch-text route as in B-034; (7) no em dashes, no emoji.
+- Started: 2026-12-23
+- Sprint: 261223-bold-nova · worker: 261223-ruby-sparrow · attempt: 1 · model: claude-sonnet-5-6 · branch b035
+- Done: 2026-12-23 · evidence (lead): #faq live above #how-it-was-built on https://agentshade.coachsteff.live/ (6 questions); docs/faq.md linked from docs/README.md and README's Documentation list, no FAQ section in README; answers checked by the worker with file:line (only URLSession UpdateCheck.swift:110-135, automatic check off Settings.swift:217, call check and calendar opt-in Settings.swift:171); CPU: shade down 0.46% and 0.43% of one core on v1.9.2 (M2 Max, two displays, 120 s process CPU time); the single shade-up run (~86% at load ~50) was not published, follow-up B-062; no open-source-version or Windows sentence (live grep); voice_check PASS site and docs, gate 84/86 0 high; orchestrator text pass approved 12:21 with one change applied. Merge 133aa70, final cd3921e.
+- Changelog: none, website and docs only
+
+### B-034 Add a "How it was built" section to the website  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-056
+- Done when: (1) the site tells the full story of how Agentshade was built: AI coding agents, backlog and sprints (links to BACKLOG.md, CHANGELOG.md, docs/ARCHITECTURE.md), the release history, the recounted test count, Developer ID signing and notarization, no telemetry, and that the content, the launch campaign and the social media planning are made with AI in the CoachSteff.live Studio, with a link to it; (2) every number in it checked against the repo on the day of publishing; (3) the text goes through the CoachSteff.live Studio.
+- Notes: Steff (2026-12-22): tell it fully, with agents and real numbers. Base it on the repo history and LeftBrain.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Sharpened: 2026-12-23 · by: 261223-bold-nova (kickoff via orchestrator 261223-zesty-frost, Steff 11:12) · replaces the Done when above:
+- Done when: (1) website/index.html has a section `id="how-it-was-built"` titled "How it was built", placed and styled like Dayshade's (website/index.html of Dayshade, same subheadings: the start, release by release, AI coding agents backlog and sprints, checks before it reaches you, content and launch), linked from the FAQ's "How was it built?" answer; (2) public line only: built with AI coding agents from a written backlog; content and the launch campaign made with AI in the CoachSteff.live Studio, with a link to it; never that launch conversations, replies or feedback are handled by AI agents; (3) every number (commits, co-authored commits, backlog item count, versions in CHANGELOG.md, GitHub releases, test count from `./test.sh`, signing since which version) recounted on 23 Dec 2026 with the command recorded in the hand-back; (4) passes the launch-text route: steff-writer voice_check.py clean, then the brand-voice and quality-control skills, then the orchestrator's pass before deploy; (5) no em dashes, no emoji, English, short paragraphs.
+- Started: 2026-12-23
+- Sprint: 261223-bold-nova · worker: 261223-prime-halo · attempt: 1 · model: claude-sonnet-5-6 · branch b034
+- Done: 2026-12-23 · evidence (lead): #how-it-was-built live (the start, release by release, agents backlog and sprints, checks, content and launch); claims checked against the first commit a75aade and CHANGELOG (1.4.0 download, 1.6.0 Homebrew and shortcuts, 1.9.0 four harnesses); counts made evergreen at the orchestrator's request (every version, most commits co-authored, more than 550 checks: ./test.sh 567); privacy line "The only request the app sends by itself..." aligned in docs/privacy.md, README and docs index; voice_check PASS, gate 100; orchestrator approved 11:53. Merge dc74d7f, 3555059.
+- Changelog: none, website and docs only
+
+### B-036 Build a press kit page for Agentshade  `P2`
+- Added: 2026-12-22 · source: Steff, launch plan (2026-12-22); mirrors Dayshade B-059
+- Done when: (1) `website/press/` (linked from the footer) offers the app icon (1024 px PNG), five screenshots made with demo agents and a made-up vault, the demo video, one paragraph about Agentshade, the facts line (version, macOS 15 or newer on Apple silicon, free, site, download, uninstall via Trash or `brew uninstall --cask agentshade`), Steff's photo and bio; (2) a single zip of all of it; (3) bio and photo taken from coachsteff.live and the text goes through the CoachSteff.live Studio; (4) live after `tools/deploy-website.sh`.
+- Notes: after B-033.
+- Promoted: 2026-12-22 · by: 261222-grand-pearl · confirmed: 2026-12-22 (Steff, in session)
+- Sharpened: 2026-12-23 · by: 261223-bold-nova (kickoff via orchestrator 261223-zesty-frost, Steff 11:12) · replaces the Done when above; no photo or bio of Steff in this repo:
+- Done when: (1) website/press/index.html, following Dayshade's website/press/, offers the app icon (1024 px PNG), five screenshots made with made-up agents and a made-up vault (`--render`/`--explore` with `--vault /private/tmp/...`, never Steff's sessions, vault or settings), the existing demo video and GIF by their current paths (not re-recorded, not renamed: the Creator agent is making new recordings that drop in later), one paragraph about Agentshade, and a facts line (version, requirements as in #requirements, free, GPL-3.0-or-later, site, download, uninstall) whose version is generated and checked like the badges; (2) "Photo and full bio" links to https://coachsteff.live/en/press and contact to https://coachsteff.live/en/contact, no photo, town or personal bio in the repo; (3) one zip built by tools/press-kit.sh from the page, deterministic, and `tools/press-kit.sh --check` run by ./test.sh fails when zip or version is stale; (4) a "Press kit" link in the footer; (5) the page's texts pass the launch-text route as in B-034; (6) live at https://agentshade.coachsteff.live/press/ after deploy, URL reported to the orchestrator.
+- Started: 2026-12-23
+- Sprint: 261223-bold-nova · worker: 261223-neat-fern · attempt: 1 · model: claude-opus-5-6 · branch b036
+- Done: 2026-12-23 · evidence (lead): https://agentshade.coachsteff.live/press/ 200, zip 200 (20.4 MB, 8 files), icon 1024 px, five made-up screenshots (lead viewed 1, 3, 4, 5: sample agents and made-up folders only), existing demo video by its path, generated facts line (version 1.9.2, Code: GPL-3.0-or-later), photo/bio and contact link to coachsteff.live, same brand bar as the home page, "Using the pictures" with Steff's line (11:52) linking TRADEMARKS.md, footer Press kit link; tools/press-kit.sh deterministic (same sha256 twice), --check run by ./test.sh and fails on stale zip or version; voice_check PASS, gate 97; orchestrator approved. Merge b5ed1bc, 5bc7978.
+- Viewports (lead, merged pages, headless Chrome CDP): home and press at 1440, 768, 600, 390, 320 px, light and dark, scrollWidth = innerWidth in 20 of 20; deploy --check in step.
+- Changelog: none, website only
+
+### B-061 Align Agentshade's website and docs structure with Dayshade's  `P2`
+- Added: 2026-12-23 · source: Steff, 11:12 via orchestrator 261223-zesty-frost: "let a lead add those sections to Agentshade's website and docs today, with no new app version"
+- Done when: (1) a written comparison (in the hand-back and docs/launch/site-structure.md) of Agentshade's and Dayshade's live sites and docs on: brand-bar buttons (Documentation, Report a bug, Suggest an idea), Open source section and footer links, "Listed on" row, scroll-padding, requirements block, privacy section, badges and pills, FAQ, How it was built, press kit, docs index; (2) every difference that is website or docs only fixed on the Agentshade side, or recorded with the reason it stays (e.g. no "Listed on" row until a listing is live, B-059); (3) differences that should change on Dayshade listed for the orchestrator, Dayshade not edited; (4) checked at 1440, 768, 600, 390 and 320 px, light and dark, no horizontal overflow; (5) ./test.sh passes.
+- Started: 2026-12-23
+- Sprint: 261223-bold-nova · worker: 261223-warm-salmon · attempt: 1 · model: claude-sonnet-5-6 · branch b060 (named before the renumbering)
+- Notes: renumbered from B-060 on 2026-12-23 at the orchestrator's request; B-060 is left free for the owner of branch b060-demo-dark (dark demo video).
+- Done: 2026-12-23 · evidence (lead): docs/launch/site-structure.md compares 28 aspects; fixed here: the which-version-is-open-source wording in meta, og, twitter (tagline), Open source section, build note, footer, pill and badge (tools/badges.swift: code, educational example), demo video fallback link, Copy button labels, maker button at 320 px; Dayshade differences reported to the orchestrator. Merge 8c3bbc8.
+- Changelog: none, website and docs only
 
 ### B-058 Let website anchor links land below the sticky top bar  `P3`
 - Added: 2026-12-23 · source: lead 261222-jade-bamboo, seen while checking B-057; orchestrator 261222-airy-grove decided (08:03).
@@ -230,6 +265,7 @@ last_groomed: 2026-12-15
 - Sprint: lead 261222-rapid-shoal · worker: 261222-witty-nebula · attempt: 1 · model: claude-sonnet-5-6 · branch b-041
 - Started: 2026-12-22
 - Done: 2026-12-22 · evidence: (1) "No account needed" 0 times in website/ and on the live page, `.no-account` 0 times in the live style.css, the `.download` wrapper and rule removed; (2) lead viewed the hero and Install section live at 1440 and 390 px, light and dark: Download for Mac, the disabled Windows button and View on GitHub sit as before. Merge 790fd70, deployed with `tools/deploy-website.sh`, `--check` passed.
+- Viewports (lead, merged pages, headless Chrome CDP): home and press at 1440, 768, 600, 390, 320 px, light and dark, scrollWidth = innerWidth in 20 of 20; deploy --check in step.
 - Changelog: none, website only
 
 ### B-041 Put "Report a bug" and "Suggest an idea" buttons in the website's brand bar  `P1`
