@@ -4,7 +4,7 @@ New here? Start with the [main README](../README.md): what Agentshade does, how 
 
 **Using Agentshade**
 
-- [Questions and answers](faq.md): contributions, CPU and battery, the network, what it reads and how it was built
+- [Questions and answers](faq.md): taking part, CPU and battery, the network, what it reads and how it was built
 - [Settings](settings.md): every option, pane by pane
 - [Where it looks](where-it-looks.md): the files it reads for each harness, and how it reads them
 - [Privacy](privacy.md): what is read, what stays on your Mac, and the one request it sends by itself
@@ -17,4 +17,4 @@ New here? Start with the [main README](../README.md): what Agentshade does, how 
 - [Shortcut clashes](shortcut-clash.md): measurements of what macOS reports when two apps want the same keys
 - [Demo video](../tools/demo-video/README.md): how the film and the GIF are recorded and cut
 
-See also the [changelog](../CHANGELOG.md), the [contribution policy](../CONTRIBUTING.md) and the [brand notes](../TRADEMARKS.md).
+See also the [changelog](../CHANGELOG.md), how to [take part](../CONTRIBUTING.md) and the [brand notes](../TRADEMARKS.md).

@@ -6,6 +6,10 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+### Changed
+
+- Open source with a single author, open to input: bug reports, ideas and harness recipes are welcome in the feedback channel and credited here when they ship, as `(reported by @handle, feedback #N)` or `(idea by @handle, feedback #N)`; code pull requests are not merged (B-067).
+
 ## [1.9.2] - 2026-12-23
 
 ### Changed

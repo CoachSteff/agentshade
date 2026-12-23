@@ -13,8 +13,8 @@
   <a href="https://github.com/CoachSteff/agentshade/releases"><img alt="Release" src="https://img.shields.io/github/v/release/CoachSteff/agentshade?label=release"></a>
   <a href="LICENSE"><img alt="Code licence: GPL-3.0-or-later" src="https://img.shields.io/badge/code-GPL--3.0--or--later-blue"></a>
   <a href="TRADEMARKS.md"><img alt="Brand: all rights reserved" src="https://img.shields.io/badge/brand-all%20rights%20reserved-393939"></a>
-  <a href="CONTRIBUTING.md"><img alt="Purpose: educational example" src="https://img.shields.io/badge/purpose-educational%20example-393939"></a>
-  <a href="CONTRIBUTING.md"><img alt="Contributions: not accepted" src="https://img.shields.io/badge/contributions-not%20accepted-393939"></a>
+  <a href="https://github.com/CoachSteff/feedback"><img alt="Feedback: bugs and ideas welcome" src="https://img.shields.io/badge/feedback-bugs%20and%20ideas%20welcome-393939"></a>
+  <a href="CONTRIBUTING.md"><img alt="Authorship: single author" src="https://img.shields.io/badge/authorship-single%20author-393939"></a>
   <br>
   <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-000000?logo=apple&logoColor=white">
   <img alt="Swift and SwiftUI" src="https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white">
@@ -121,7 +121,7 @@ A live preview shows each change as you make it.
 
 ## Documentation
 
-- [Questions and answers](docs/faq.md): contributions, CPU and battery, the network and what it reads
+- [Questions and answers](docs/faq.md): taking part, CPU and battery, the network and what it reads
 - [Settings](docs/settings.md): every option, pane by pane
 - [Where it looks](docs/where-it-looks.md): the files it reads for each harness
 - [Privacy](docs/privacy.md): what is read, and the one request it sends by itself
@@ -130,9 +130,9 @@ A live preview shows each change as you make it.
 - [Architecture](docs/ARCHITECTURE.md): how the code fits together
 - [Changelog](CHANGELOG.md): what changed in each version
 
-## Feedback
+## Take part
 
-[Report a bug](https://github.com/CoachSteff/feedback/issues/new?template=bug-report-agentshade.yml) or [suggest an idea](https://github.com/CoachSteff/feedback/issues/new?template=idea-agentshade.yml). The code is here to read, copy and adapt; pull requests are not accepted ([why](CONTRIBUTING.md)).
+[Report a bug](https://github.com/CoachSteff/feedback/issues/new?template=bug-report-agentshade.yml), [suggest an idea](https://github.com/CoachSteff/feedback/issues/new?template=idea-agentshade.yml) or [share a harness recipe](https://github.com/CoachSteff/feedback/issues/new?template=harness-agentshade.yml). Agentshade is open source with a single author: the code is here to read, copy and adapt, and pull requests are not merged ([how to take part](CONTRIBUTING.md)).
 
 ## Licence
 
