@@ -6,12 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-065 Demo video sound on and captions off by default  `P2`
-- Added: 2026-12-23 · source: Steff, 14:26 via orchestrator 261223-zesty-frost (website grant of 11:12); Dayshade lead makes the identical change
-- Done when: (1) no `muted` and no `autoplay` on any <video> in website/index.html and website/press/index.html, preload="metadata" kept; (2) the captions <track> kept without `default`; (3) the demo figcaption reads exactly "With a voice-over by Steff. English captions are available in the player."; (4) in WebKit and Chromium the video plays with sound on the first press and shows no captions until chosen; (5) ./test.sh passes (press kit rebuilt if needed), deployed, deploy --check passes.
-- Started: 2026-12-23
-- Sprint: 261223-bold-nova · worker: lead (small website change) · attempt: 1 · model: claude-opus-5-5 · branch b065
-
 
 ## Ready
 
@@ -67,6 +61,14 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-065 Demo video sound on and captions off by default  `P2`
+- Added: 2026-12-23 · source: Steff, 14:26 via orchestrator 261223-zesty-frost (website grant of 11:12); Dayshade lead makes the identical change
+- Done when: (1) no `muted` and no `autoplay` on any <video> in website/index.html and website/press/index.html, preload="metadata" kept; (2) the captions <track> kept without `default`; (3) the demo figcaption reads exactly "With a voice-over by Steff. English captions are available in the player."; (4) in WebKit and Chromium the video plays with sound on the first press and shows no captions until chosen; (5) ./test.sh passes (press kit rebuilt if needed), deployed, deploy --check passes.
+- Started: 2026-12-23
+- Sprint: 261223-bold-nova · worker: lead (small website change) · attempt: 1 · model: claude-opus-5-5 · branch b065
+- Done: 2026-12-23 · evidence (lead): live index and press pages have no `muted`, no `autoplay`, preload="metadata", captions track without `default` (curl grep 0 and 0); figcaption text exact (curl); Playwright WebKit and Google Chrome, real click on the video, both pages: muted false, volume 1, playing after 2 s, every text track disabled, 0 showing; captions.js no-ops without track[default] (kept); ./test.sh 567 passed, press kit in step without rebuild; deploy and --check in step. Commit 5d23b3e.
+- Changelog: none, website only
+
 ### B-063 Put the voiced dark-mode demo film on the website  `P2`
 - Added: 2026-12-23 · source: Studio orchestrator 261223-steady-tulip: Steff approved the voiced film (English voice-over) for agentshade.coachsteff.live; mirrors Dayshade B-070.
 - Done when: #demo and the press page play the 43 s voiced film muted by default with controls, playsinline, preload metadata and the new poster; English captions on by default in Chrome and Safari (WebVTT track, captions.js, SRT beside it); the section text no longer says "no sound"; the press kit zip carries the new video; loop and README GIF untouched; no private text readable in the film; deployed and --check passes.
