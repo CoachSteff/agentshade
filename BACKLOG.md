@@ -17,13 +17,6 @@ last_groomed: 2026-12-15
 - Sprint: 261223-vivid-breeze · worker: 261223-prime-marble · attempt: 1 · model: claude-opus-5-6 · branch b044
 - Progress (lead, 23 Dec 2026 18:55): merged b044 (a8a3f57). (1) passes: docs/launch/product-hunt/ thumbnail.png 240x240 PNG and 01 to 05 at 1270x760 PNG (sips), Product Hunt's "Build your product page" help article read 23 Dec 2026 (logo 240x240 up to 2 MB, images 1270x760, name 40, tagline 60, description 500, 3 launch tags, video by link only); lead looked at all six: sample agents and the made-up vault only. (3) passes: product-hunt.md with counts and sources; voice_check PASS, publish gate PASS 97 high 0, brand-voice read by lead: no violations; marked as depending on B-071. ./test.sh 567 passed on merged main. Open: (2) Product Hunt takes video only as a YouTube (or Loom, Arcade, Supademo) link; the film is on no host, an upload is public, so it waits for Steff via the orchestrator.
 
-### B-071 Propose the launch story for Agentshade  `P1`
-- Added: 2026-12-23 · source: orchestrator 261223-brisk-oasis, 18:41: the product-launch skill wants a story Steff approved before launch copy; none exists for Agentshade
-- Done when: (1) `docs/launch/story.md`, one page, plainly headed as a proposal awaiting Steff's yes, with four parts (for whom, the problem, what we say, what we show), each line sourced from PRODUCT.md, the website or Steff's launch plan in Craft (linked, not copied); (2) a "Depends on this story" list naming every launch text made from it (docs/launch/product-hunt.md, docs/launch/private notes of B-070, links.md needs no story); (3) a blank "Approved by Steff on" line that only Steff fills; (4) English, no em dashes, voice_check.py PASS; (5) ./test.sh passes.
-- Notes: Steff approves, through the orchestrator, as one question. B-044 and B-070 texts are marked as depending on it.
-- Started: 2026-12-23
-- Sprint: 261223-vivid-breeze · worker: 261223-true-twilight · attempt: 1 · model: claude-sonnet-5-6 · branch b071
-
 ## Ready
 
 ### B-037 Prepare directory and list submissions for Agentshade  `P2`
@@ -72,6 +65,15 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-071 Propose the launch story for Agentshade  `P1`
+- Added: 2026-12-23 · source: orchestrator 261223-brisk-oasis, 18:41: the product-launch skill wants a story Steff approved before launch copy; none exists for Agentshade
+- Done when: (1) `docs/launch/story.md`, one page, plainly headed as a proposal awaiting Steff's yes, with four parts (for whom, the problem, what we say, what we show), each line sourced from PRODUCT.md, the website or Steff's launch plan in Craft (linked, not copied); (2) a "Depends on this story" list naming every launch text made from it (docs/launch/product-hunt.md, docs/launch/private notes of B-070, links.md needs no story); (3) a blank "Approved by Steff on" line that only Steff fills; (4) English, no em dashes, voice_check.py PASS; (5) ./test.sh passes.
+- Notes: Steff approves, through the orchestrator, as one question. B-044 and B-070 texts are marked as depending on it.
+- Started: 2026-12-23
+- Sprint: 261223-vivid-breeze · worker: 261223-true-twilight · attempt: 1 · model: claude-sonnet-5-6 · branch b071
+- Done: 2026-12-23 · evidence (lead): docs/launch/story.md, 38 lines, headed "Proposal, not approved", for whom / problem / what we say / what we show, each line sourced; "Depends on this story" lists product-hunt.md, the B-070 notes, later posts and the already public film and site, with the new-yes rule; "Approved by Steff on: (empty)"; voice_check PASS, gate 92 high 0 (worker); ./test.sh 567 passed on merged main. The launch plan was not found in Craft; the worker used Steff's local copy in Downloads and names it by title only. Steff's approval goes through the orchestrator (261223-brisk-oasis).
+- Changelog: none, documentation only
+
 ### B-043 Give each launch channel its own tagged link to the website  `P2`
 - Added: 2026-12-22 · source: Steff, launch plan "Lanceerplan Agentshade en Dayshade (herzien)" (2026-12-22), section Meten: UTM links per channel following the existing convention
 - Done when: (1) `docs/launch/links.md` lists one link to https://agentshade.coachsteff.live per channel (Product Hunt, LinkedIn, X, Bluesky, r/ClaudeAI, r/ClaudeCode, the directories and awesome lists of B-037, the press kit), tagged per Steff's existing UTM convention (found in LeftBrain or asked once, never invented); (2) `tools/launch-stats.sh` counts page views per `utm_source` from the site log; (3) the links open the site with no redirect and no third-party script.
