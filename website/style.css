@@ -552,3 +552,8 @@ a.pill:hover .pill-value { color: var(--accent-text); }
 @media (min-width: 768px) { .press-shots { grid-template-columns: repeat(2, 1fr); } }
 .press-shots a { display: block; }
 .press-shots .press-icon img { box-shadow: none; }
+
+/* ---------- Questions and answers (B-035) ---------- */
+#faq h3 { margin-top: 32px; }
+#faq li { margin-bottom: 10px; }
+#faq ul { padding-left: 1.3em; }

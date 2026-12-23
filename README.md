@@ -121,6 +121,7 @@ A live preview shows each change as you make it.
 
 ## Documentation
 
+- [Questions and answers](docs/faq.md): contributions, CPU and battery, the network and what it reads
 - [Settings](docs/settings.md): every option, pane by pane
 - [Where it looks](docs/where-it-looks.md): the files it reads for each harness
 - [Privacy](docs/privacy.md): what is read, and the one request it sends by itself
