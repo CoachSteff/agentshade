@@ -1,11 +1,13 @@
-// Generates the badges in README.md and the pills on the website from one list, so both stay in step.
+// Generates the badges in README.md and the pills on the website from one list, so both stay in step,
+// and writes the version into the press page.
 //
-//   swift tools/badges.swift           rewrite both blocks
-//   swift tools/badges.swift --check   exit 1 when either block differs (run by ./test.sh)
+//   swift tools/badges.swift           rewrite the blocks
+//   swift tools/badges.swift --check   exit 1 when a block differs (run by ./test.sh)
 //
-// Each block sits between "<!-- badges:start -->" and "<!-- badges:end -->". The release version comes
-// from VERSION in build.sh. Icons: Simple Icons 16.41.0, CC0-1.0 (https://simpleicons.org); the marks
-// themselves belong to Apple.
+// Each block sits between "<!-- badges:start -->" and "<!-- badges:end -->"; on the press page the markers
+// say "version". The release version comes from VERSION in build.sh. After a version bump, run
+// tools/press-kit.sh too: the zip holds the same facts. Icons: Simple Icons 16.41.0, CC0-1.0
+// (https://simpleicons.org); the marks themselves belong to Apple.
 import Foundation
 
 struct Badge {
@@ -92,12 +94,14 @@ func siteBlock() -> String {
     return "      <ul class=\"pills\" aria-label=\"Project facts\">\n" + items.map { "        " + $0 }.joined(separator: "\n") + "\n      </ul>"
 }
 
-let start = "<!-- badges:start -->", end = "<!-- badges:end -->"
+/// The version line in the facts on website/press/index.html.
+func pressBlock() -> String { "        <li>Version: \(version())</li>" }
 
-/// Returns `text` with the block between the markers replaced by `block`, keeping the markers' own lines.
-func replacing(_ text: String, with block: String, file: String) -> String {
+/// Returns `text` with the block between the `marker` comments replaced by `block`, keeping the markers' own lines.
+func replacing(_ text: String, with block: String, marker: String, file: String) -> String {
+    let start = "<!-- \(marker):start -->", end = "<!-- \(marker):end -->"
     guard let a = text.range(of: start), let b = text.range(of: end, range: a.upperBound..<text.endIndex) else {
-        FileHandle.standardError.write("\(file): badge markers not found\n".data(using: .utf8)!)
+        FileHandle.standardError.write("\(file): \(marker) markers not found\n".data(using: .utf8)!)
         exit(2)
     }
     let afterStart = text[a.upperBound...].firstIndex(of: "\n").map { text.index(after: $0) } ?? a.upperBound
@@ -107,9 +111,10 @@ func replacing(_ text: String, with block: String, file: String) -> String {
 
 let check = CommandLine.arguments.contains("--check")
 var stale: [String] = []
-for (file, block) in [("README.md", readmeBlock()), ("website/index.html", siteBlock())] {
+for (file, marker, block) in [("README.md", "badges", readmeBlock()), ("website/index.html", "badges", siteBlock()),
+                              ("website/press/index.html", "version", pressBlock())] {
     let old = try String(contentsOfFile: file, encoding: .utf8)
-    let new = replacing(old, with: block, file: file)
+    let new = replacing(old, with: block, marker: marker, file: file)
     if new == old { continue }
     if check { stale.append(file) } else { try new.write(toFile: file, atomically: true, encoding: .utf8); print("Updated \(file)") }
 }

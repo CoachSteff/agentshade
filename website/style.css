@@ -540,3 +540,15 @@ a.pill:hover .pill-value { color: var(--accent-text); }
 /* ---------- How it was built (B-034) ---------- */
 
 #how-it-was-built h3 { margin-top: 32px; }
+
+/* ---------- Press kit, press/index.html (B-036) ---------- */
+
+.press-hero .buttons { margin-bottom: 72px; }
+.facts { padding-left: 1.2em; margin: 0; }
+.facts li { margin-bottom: 8px; }
+.facts code { display: inline-block; }  /* the command stays whole instead of breaking inside --cask */
+/* Two columns at most, one on a phone: the pictures are detailed. */
+.press-shots { grid-template-columns: 1fr; gap: 32px; align-items: start; }
+@media (min-width: 768px) { .press-shots { grid-template-columns: repeat(2, 1fr); } }
+.press-shots a { display: block; }
+.press-shots .press-icon img { box-shadow: none; }
