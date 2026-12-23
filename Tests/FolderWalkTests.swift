@@ -38,6 +38,11 @@ func folderWalkTests() {
     try? fm.createDirectory(at: root.appendingPathComponent("p/two/folder.jsonl"), withIntermediateDirectories: true)
     try? fm.createSymbolicLink(at: root.appendingPathComponent("p/two/link.jsonl"), withDestinationURL: root.appendingPathComponent("p/two/old.jsonl"))
     try? fm.createSymbolicLink(at: root.appendingPathComponent("p/linked"), withDestinationURL: root.appendingPathComponent("p/one"))
+    // `~/.claude` kept in a dotfiles folder, and only its last folder linked.
+    write("dotfiles/claude/projects/proj/s.jsonl", age: 10)
+    try? fm.createDirectory(at: root.appendingPathComponent("home"), withIntermediateDirectories: true)
+    try? fm.createSymbolicLink(at: root.appendingPathComponent("home/.claude"), withDestinationURL: root.appendingPathComponent("dotfiles/claude"))
+    try? fm.createSymbolicLink(at: root.appendingPathComponent("home/projects"), withDestinationURL: root.appendingPathComponent("dotfiles/claude/projects"))
 
     /// The walk as it was up to 1.9.2.
     func reference(_ root: URL, _ pattern: [String], _ newerThan: Date) -> [String: Date] {
@@ -62,7 +67,9 @@ func folderWalkTests() {
     }
 
     let cutoff = now.addingTimeInterval(-3600)
-    for (folder, pattern, count) in [("ws", ["*", "sessions", "*", "session.jsonl"], 2), ("p", ["*", "*.jsonl"], nil), ("p/one", ["*.jsonl"], 2), ("nowhere", ["*", "*.jsonl"], 0)] as [(String, [String], Int?)] {
+    for (folder, pattern, count) in [("ws", ["*", "sessions", "*", "session.jsonl"], 2), ("p", ["*", "*.jsonl"], 4), ("p/one", ["*.jsonl"], 2), ("nowhere", ["*", "*.jsonl"], 0),
+                                    // As up to 1.9.2: a link above the folder is followed, the folder itself as a link is not, nor is a linked project ("p/linked").
+                                    ("home/.claude/projects", ["*", "*.jsonl"], 1), ("home/projects", ["*", "*.jsonl"], 0)] as [(String, [String], Int?)] {
         let url = root.appendingPathComponent(folder)
         let found = Dictionary(uniqueKeysWithValues: FolderWalk.files(in: url.path, pattern: pattern, newerThan: cutoff).map { ($0.path, $0.modified) })
         let before = reference(url, pattern, cutoff)

@@ -5,8 +5,9 @@ import Foundation
 /// files that are too old; the same walk with `FileManager` and `URL` took most of the scan's time (B-062).
 enum FolderWalk {
     /// Files under `root` matching the components in `pattern` ("*", "*.ext" or a literal name) and written after `newerThan`.
-    /// Hidden files and folders only count where the pattern names them. Links to folders are not followed below `root`'s
-    /// parent, and paths come back with that parent resolved (`/tmp` as `/private/tmp`).
+    /// Hidden files and folders only count where the pattern names them. As `FileManager` did, this
+    /// follows links above `root` (`~/.claude` in a dotfiles folder) and returns the real path, but not `root` itself as a link
+    /// or linked folders inside it.
     static func files(in root: String, pattern: [String], newerThan: Date) -> [(path: String, modified: Date)] {
         var out: [(path: String, modified: Date)] = []
         let name = (root as NSString).lastPathComponent
