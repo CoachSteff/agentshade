@@ -16,6 +16,7 @@ last_groomed: 2026-12-15
 - Started: 2026-12-23
 - Sprint: 261223-vivid-breeze · worker: 261223-prime-marble · attempt: 1 · model: claude-opus-5-6 · branch b044
 - Progress (lead, 23 Dec 2026 18:55): merged b044 (a8a3f57). (1) passes: docs/launch/product-hunt/ thumbnail.png 240x240 PNG and 01 to 05 at 1270x760 PNG (sips), Product Hunt's "Build your product page" help article read 23 Dec 2026 (logo 240x240 up to 2 MB, images 1270x760, name 40, tagline 60, description 500, 3 launch tags, video by link only); lead looked at all six: sample agents and the made-up vault only. (3) passes: product-hunt.md with counts and sources; voice_check PASS, publish gate PASS 97 high 0, brand-voice read by lead: no violations; marked as depending on B-071. ./test.sh 567 passed on merged main. Open: (2) Product Hunt takes video only as a YouTube (or Loom, Arcade, Supademo) link; the film is on no host, an upload is public, so it waits for Steff via the orchestrator.
+- Progress (lead, 23 Dec 2026 19:10, orchestrator finding from Product Studio's report): description narrowed to "Click a session for details, with tokens for Claude Code and Codex." (495/500; tokens only for Claude Code, Codex and Agent SDK transcripts, docs/settings.md:40); voice_check PASS, gate 97 high 0; private notes line corrected the same way. Steff's checklist now names the GitHub About line (still the older tagline; public, hers to change). Same wide wording remains in PRODUCT.md:23-24, website/index.html:155 and listings.md:61, not changed here.
 
 ## Ready
 
