@@ -317,23 +317,6 @@
       <p>Agentshade is free software, released under the GNU General Public License, version 3 or later. You may use it, study it, share it and change it, as long as what you share stays open under the same licence. The CoachSteff name and signature are not part of that licence; see <a href="https://github.com/CoachSteff/agentshade/blob/main/TRADEMARKS.md">the brand notes</a>. It is plain Swift and SwiftUI, with no dependencies to download. Read the code on <a href="https://github.com/CoachSteff/agentshade">GitHub</a>, or start with <a href="https://github.com/CoachSteff/agentshade/blob/main/docs/ARCHITECTURE.md">how the pieces fit together</a>. Settings, privacy, the command line and building are all in the <a href="https://github.com/CoachSteff/agentshade/tree/main/docs">Documentation</a>. Found a bug or have an idea? <a href="https://github.com/CoachSteff/feedback/issues/new?template=bug-report-agentshade.yml">Report a bug</a> or <a href="https://github.com/CoachSteff/feedback/issues/new?template=idea-agentshade.yml">suggest an idea</a>.</p>
     </section>
 
-    <section class="wrap narrow" id="how-it-was-built" aria-labelledby="built-title">
-      <h2 id="built-title">How it was built</h2>
-      <p>Agentshade started on 27 November 2026 as a screen shade that shows your AI agents at work. From the first commit it read the transcripts of Claude Code, Codex, Craft Agents, Antigravity, Gemini CLI and Yab. It drew the working agents around a glowing brain.</p>
-
-      <h3>Release by release</h3>
-      <p>The <a href="https://github.com/CoachSteff/agentshade/blob/main/CHANGELOG.md">changelog</a> lists every version, and most of them have a <a href="https://github.com/CoachSteff/agentshade/releases">release on GitHub</a>. Version 1.4.0 was the first with a ready-made download. Then 1.6.0 added Homebrew and your own keyboard shortcuts. And 1.9.0 added Cursor, opencode, Mistral Vibe and Aider, plus token counts in Explore.</p>
-
-      <h3>AI coding agents, backlog and sprints</h3>
-      <p>Steff built Agentshade with AI coding agents. Most commits carry a co-author line that names Claude or Craft Agent. The work starts in a written <a href="https://github.com/CoachSteff/agentshade/blob/main/BACKLOG.md">backlog</a>. Each item lists what must be true before it is done. Sprints group the items, and agents work on separate branches. <a href="https://github.com/CoachSteff/agentshade/blob/main/docs/ARCHITECTURE.md">ARCHITECTURE.md</a> shows how the pieces fit together.</p>
-
-      <h3>Checks before it reaches you</h3>
-      <p>The test run (<code>./test.sh</code>) holds more than 550 checks. Since version 1.4.0 the download is signed with a Developer ID and notarized by Apple. There is no telemetry. The only request the app sends by itself is a check for a newer release, and the automatic check is off by default. Read the <a href="https://github.com/CoachSteff/agentshade/blob/main/docs/privacy.md">privacy notes</a>.</p>
-
-      <h3>Content and launch</h3>
-      <p>Content, the launch campaign and social media planning for Agentshade are made with AI in the <a href="https://coachsteff.live">CoachSteff.live Studio</a>.</p>
-    </section>
-
     <section class="wrap narrow" id="faq" aria-labelledby="faq-title">
       <h2 id="faq-title">Questions and answers</h2>
 
@@ -341,7 +324,7 @@
       <p>Agentshade is a working example, published so people can learn from it. Changes come only from Steff's own <a href="https://github.com/CoachSteff/agentshade/blob/main/BACKLOG.md">backlog</a>, so pull requests are closed without review. You may fork it, copy parts and adapt them under GPL-3.0-or-later. Leave out the CoachSteff name and signature (<a href="https://github.com/CoachSteff/agentshade/blob/main/TRADEMARKS.md">brand notes</a>). Bug reports and ideas are welcome: <a href="https://github.com/CoachSteff/feedback/issues/new?template=bug-report-agentshade.yml">report a bug</a> or <a href="https://github.com/CoachSteff/feedback/issues/new?template=idea-agentshade.yml">suggest an idea</a>.</p>
 
       <h3>What does it cost in CPU and battery?</h3>
-      <p>With the shade up, it used about 86% of one CPU core in a measurement of version 1.9.2. That was on a Mac with an M2 Max chip and two displays, at the default 30 frames per second. It is the average over two minutes, for the Agentshade process alone. The Mac was busy with other work at the time, so treat it as a rough figure. With the shade down and no agent at work, it used under 1% of one core. See <a href="https://github.com/CoachSteff/agentshade/blob/main/docs/faq.md">how this was measured</a>.</p>
+      <p>With the shade down and no agent at work, it used under 1% of one CPU core in a measurement of version 1.9.2. That was on a Mac with an M2 Max chip and two displays. With the shade up, it draws a moving scene at 30 frames per second, and that takes more. There is no figure for that yet, because the only measurement so far was made while the Mac was busy with other work. See <a href="https://github.com/CoachSteff/agentshade/blob/main/docs/faq.md">how this was measured</a>.</p>
       <p>Battery life has not been measured, so there is no figure for it. The shade only draws while it is up, and it closes when your displays sleep. It draws at 30 frames per second unless you choose 60 in Settings.</p>
 
       <h3>What does it send over the network?</h3>
@@ -365,6 +348,23 @@
 
       <h3>Where can you read more about privacy?</h3>
       <p>The <a href="https://github.com/CoachSteff/agentshade/blob/main/docs/privacy.md">privacy page</a> lists what Agentshade reads and what it sends. <a href="https://github.com/CoachSteff/agentshade/blob/main/docs/ARCHITECTURE.md">How the pieces fit together</a> explains how the code does it. The <a href="https://github.com/CoachSteff/agentshade/blob/main/docs/faq.md">longer version of these answers</a> is in the documentation.</p>
+    </section>
+
+    <section class="wrap narrow" id="how-it-was-built" aria-labelledby="built-title">
+      <h2 id="built-title">How it was built</h2>
+      <p>Agentshade started on 27 November 2026 as a screen shade that shows your AI agents at work. From the first commit it read the transcripts of Claude Code, Codex, Craft Agents, Antigravity, Gemini CLI and Yab. It drew the working agents around a glowing brain.</p>
+
+      <h3>Release by release</h3>
+      <p>The <a href="https://github.com/CoachSteff/agentshade/blob/main/CHANGELOG.md">changelog</a> lists every version, and most of them have a <a href="https://github.com/CoachSteff/agentshade/releases">release on GitHub</a>. Version 1.4.0 was the first with a ready-made download. Then 1.6.0 added Homebrew and your own keyboard shortcuts. And 1.9.0 added Cursor, opencode, Mistral Vibe and Aider, plus token counts in Explore.</p>
+
+      <h3>AI coding agents, backlog and sprints</h3>
+      <p>Steff built Agentshade with AI coding agents. Most commits carry a co-author line that names Claude or Craft Agent. The work starts in a written <a href="https://github.com/CoachSteff/agentshade/blob/main/BACKLOG.md">backlog</a>. Each item lists what must be true before it is done. Sprints group the items, and agents work on separate branches. <a href="https://github.com/CoachSteff/agentshade/blob/main/docs/ARCHITECTURE.md">ARCHITECTURE.md</a> shows how the pieces fit together.</p>
+
+      <h3>Checks before it reaches you</h3>
+      <p>The test run (<code>./test.sh</code>) holds more than 550 checks. Since version 1.4.0 the download is signed with a Developer ID and notarized by Apple. There is no telemetry. The only request the app sends by itself is a check for a newer release, and the automatic check is off by default. Read the <a href="https://github.com/CoachSteff/agentshade/blob/main/docs/privacy.md">privacy notes</a>.</p>
+
+      <h3>Content and launch</h3>
+      <p>Content, the launch campaign and social media planning for Agentshade are made with AI in the <a href="https://coachsteff.live">CoachSteff.live Studio</a>.</p>
     </section>
 
     <section class="wrap" aria-labelledby="maker-title">

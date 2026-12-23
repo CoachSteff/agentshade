@@ -10,7 +10,7 @@ Bug reports and ideas are welcome: [report a bug](https://github.com/CoachSteff/
 
 ## What does it cost in CPU and battery?
 
-With the shade up, it used about 86% of one CPU core in a measurement of version 1.9.2. With the shade down and no agent at work, it used about 0.4%.
+With the shade down and no agent at work, it used about 0.4% of one CPU core in a measurement of version 1.9.2. With the shade up, it draws a moving scene at 30 frames per second, and that takes more. There is no figure for that yet: the only measurement so far was made while the Mac was busy with other work, and a figure from a quiet Mac will replace this line.
 
 How this was measured:
 
@@ -19,7 +19,7 @@ How this was measured:
 - Three sample sessions and a small made-up notes folder of 161 notes.
 - The CPU time of the Agentshade process over two minutes, after a 40-second warm-up.
 
-The Mac was busy with other work at the time, so treat the figures as rough. The extra work for the macOS window server was not measured.
+The extra work for the macOS window server was not measured.
 
 Battery life has not been measured, so there is no figure for it. The shade only draws while it is up, and it closes when your displays sleep. It draws at 30 frames per second unless you choose 60 under [Settings › Look](settings.md). The preview in Settings stops drawing when you can't see it.
 
