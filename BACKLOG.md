@@ -1,7 +1,7 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 60
+next_id: 61
 last_groomed: 2026-12-15
 ---
 
@@ -72,6 +72,12 @@ last_groomed: 2026-12-15
 ## Blocked
 
 ## Done
+### B-060 Re-film the demo in dark mode, clean takes for the voiced film  `P2`
+- Added: 2026-12-23 · source: Steff via Studio orchestrator 261223-steady-tulip (brief "AgentShade and Dayshade demos, version 2"): dark mode, no caption boxes, the Studio adds voice, overlays and subtitles.
+- Done when: scenes a, b and c re-recorded from the current public release in a fresh Tart clone with macOS in dark mode (Settings window dark); takes without titles, end card or zooms; dark mode and the clean cut are switches in tools/demo-video so the light film can still be rebuilt; takes, logs, clean draft, cut points and a 1 fps contact sheet handed to the Studio. Website not changed until the Studio delivers the voiced film.
+- Done: 2026-12-23 · evidence: v1.9.2 (public, notarized, Gatekeeper accepted) in a fresh macOS 15.7.7 clone with random MAC and ownership token, under /tmp/tart-vm.lock; takes A1 (Retina, Settings › Agents dark), B1 (Retina, 59 s, shade at 16.25 s, all done), C1 (1x, clock set to B1's start; session and core panels complete at full size). `edit.py --clean` draft 40.54 s, 1920x1080, 60 fps; every frame of its 1 fps sheet viewed: dark Settings, demo agents and made-up vault only, no dialogs. New: `APPEARANCE=dark` in record.sh/guest-config.sh, `--clean` and `<out>.cuts.json` in edit.py. Clone deleted, lock released. Delivered to the Studio session's data/takes/agentshade. Setup note: the first open of the app asks for notification permission (Don't Allow chosen before recording).
+- Next: when the Studio sends the voiced mp4 and srt, replace website/media/agentshade-demo.mp4 (muted by default, controls on), keep poster and loop, deploy and --check (grant 2026-12-23).
+
 ### B-058 Let website anchor links land below the sticky top bar  `P3`
 - Added: 2026-12-23 · source: lead 261222-jade-bamboo, seen while checking B-057; orchestrator 261222-airy-grove decided (08:03).
 - Done when: links to #requirements, #install, #demo and the other anchors put their target below the 73 px brand bar at 1440 and 390 px; deployed, --check passes.
