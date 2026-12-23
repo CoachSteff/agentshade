@@ -1,7 +1,7 @@
 ---
 title: Backlog — agentshade
 project: agentshade
-next_id: 61
+next_id: 62
 last_groomed: 2026-12-15
 ---
 
@@ -36,11 +36,12 @@ last_groomed: 2026-12-15
 - Started: 2026-12-23
 - Sprint: 261223-bold-nova · worker: 261223-neat-fern · attempt: 1 · model: claude-opus-5-6 · branch b036
 
-### B-060 Align Agentshade's website and docs structure with Dayshade's  `P2`
+### B-061 Align Agentshade's website and docs structure with Dayshade's  `P2`
 - Added: 2026-12-23 · source: Steff, 11:12 via orchestrator 261223-zesty-frost: "let a lead add those sections to Agentshade's website and docs today, with no new app version"
 - Done when: (1) a written comparison (in the hand-back and docs/launch/site-structure.md) of Agentshade's and Dayshade's live sites and docs on: brand-bar buttons (Documentation, Report a bug, Suggest an idea), Open source section and footer links, "Listed on" row, scroll-padding, requirements block, privacy section, badges and pills, FAQ, How it was built, press kit, docs index; (2) every difference that is website or docs only fixed on the Agentshade side, or recorded with the reason it stays (e.g. no "Listed on" row until a listing is live, B-059); (3) differences that should change on Dayshade listed for the orchestrator, Dayshade not edited; (4) checked at 1440, 768, 600, 390 and 320 px, light and dark, no horizontal overflow; (5) ./test.sh passes.
 - Started: 2026-12-23
-- Sprint: 261223-bold-nova · worker: 261223-warm-salmon · attempt: 1 · model: claude-sonnet-5-6 · branch b060
+- Sprint: 261223-bold-nova · worker: 261223-warm-salmon · attempt: 1 · model: claude-sonnet-5-6 · branch b060 (named before the renumbering)
+- Notes: renumbered from B-060 on 2026-12-23 at the orchestrator's request; B-060 is left free for the owner of branch b060-demo-dark (dark demo video).
 
 ## Ready
 
