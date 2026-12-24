@@ -7,11 +7,11 @@ Made with the global skill `product-listings` (places in its `places.md`), on th
 | Place | Status | Link or next step |
 |---|---|---|
 | awesome-mac (jaywcjlove) | Pull request opened | https://github.com/jaywcjlove/awesome-mac/pull/6529 |
-| awesome-swift-macos-apps | Pull request opened | https://github.com/jaywcjlove/awesome-swift-macos-apps/pull/437 |
+| awesome-swift-macos-apps | Accepted: merged 24 December 2026 | https://github.com/jaywcjlove/awesome-swift-macos-apps/pull/437 |
 | macos-apps (gendotnew) | Pull request opened | https://github.com/gendotnew/macos-apps/pull/407 |
 | mac-apps (jeffreyjackson) | Pull request opened; link check fails on 5 links already in the list (commented) | https://github.com/jeffreyjackson/mac-apps/pull/204 |
 | awesome-swiftui | Pull request opened | https://github.com/onmyway133/awesome-swiftui/pull/137 |
-| awesome-mac (abordage) | Pull request opened, all checks passed | https://github.com/abordage/awesome-mac/pull/125 |
+| awesome-mac (abordage) | Accepted: merged 23 December 2026 | https://github.com/abordage/awesome-mac/pull/125 |
 | Mac-Menubar-Megalist | Issue opened | https://github.com/SKaplanOfficial/Mac-Menubar-Megalist/issues/166 |
 | open-source-mac-os-apps | Not eligible: needs 5 stars (1 today) | Entry prepared below; open when the repository has 5 stars |
 | awesome-swift (matteocrippa) | Not eligible: needs 15 stars | Weekly watch |
@@ -29,7 +29,7 @@ Made with the global skill `product-listings` (places in its `places.md`), on th
 
 The footer of `website/index.html` and `website/press/index.html` gets a "Listed on" row (B-059) once the first listing is public: the place's official badge saved into `website/img/` (the site loads nothing from other sites), otherwise a plain text link. Then `./test.sh`, `tools/deploy-website.sh` and `--check`.
 
-- Listed since: none yet.
+- Listed since: MacBase (23 December 2026, badge, live). awesome-swift-macos-apps and abordage/awesome-mac (accepted 24 and 23 December 2026): plain links prepared on local branch site/listed-on, not deployed, waiting for Steff's yes.
 
 ## Facts used
 
