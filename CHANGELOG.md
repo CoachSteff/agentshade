@@ -6,6 +6,8 @@ Each line since 1.1.0 ends with its backlog item. Entries before that predate th
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-24
+
 ### Fixed
 
 - The shade no longer slows down while it is up: after a few minutes it took a full processor core and the picture stuttered. It now stays smooth at about half a core, and finding your agents costs less when you have thousands of old sessions (B-062).
@@ -184,7 +186,8 @@ The first release.
 - Settings window with a live preview: Overlay, Quiet Times, Notifications, Look, Agents and General.
 - Released under the GNU GPL v3 or later.
 
-[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.9.2...HEAD
+[Unreleased]: https://github.com/CoachSteff/agentshade/compare/v1.9.3...HEAD
+[1.9.3]: https://github.com/CoachSteff/agentshade/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/CoachSteff/agentshade/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/CoachSteff/agentshade/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/CoachSteff/agentshade/compare/v1.8.0...v1.9.0
