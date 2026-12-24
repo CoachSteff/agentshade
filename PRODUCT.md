@@ -56,7 +56,7 @@ Targets set by Steff on 23 December 2026; review them after day 30 of the launch
 
 ## Media
 
-- Demo film: <https://agentshade.coachsteff.live/media/agentshade-demo.mp4>, 43 s, English voice-over
+- Demo film: <https://agentshade.coachsteff.live/media/agentshade-demo.mp4>, 37 s, English voice-over
   by Steff, made 23 December 2026 (`product-demo-video`); on the site with sound on and captions off by default
 - Press kit: <https://agentshade.coachsteff.live/press/>
 
