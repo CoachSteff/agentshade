@@ -6,18 +6,9 @@ Made on 23 December 2026 (B-044). Nothing on Product Hunt was created, scheduled
 
 **Launch:** Saturday 2 January 2027, 00:01 Pacific (09:01 Brussels).
 
-## Open step: the film needs a YouTube link
+## No film on Product Hunt
 
-Product Hunt takes images as files, but videos "by link" [1]. An mp4 cannot be uploaded. The film is not on YouTube or Loom yet, as far as this repository records, and nothing was uploaded for this file. Steff decides.
-
-- **What Product Hunt accepts:** a YouTube link, on a video that allows "public sharing or embedding". It names Arcade, Loom and Supademo as alternatives if YouTube fails [2]. Its help pages give no maximum length, size or format for the video.
-- **When:** at least a day before scheduling. A new YouTube video can take about 12 hours before Product Hunt accepts it [2].
-- **File to upload:** `website/media/agentshade-demo.mp4` (43 s, 1920 x 1080, 60 fps, H.264 and AAC, 12.0 MB)
-- **Captions to upload with it:** `website/media/agentshade-demo.en.srt`
-- **Picture for the video:** `website/media/agentshade-demo-poster.jpg`
-- **Then:** paste the full `https://www.youtube.com/watch?v=...` address here and in the form: _(no link yet)_
-
-The film is optional on Product Hunt [1]. Without it, the five pictures below are enough to schedule.
+Steff's decision, 24 December 2026 11:44: no film, the five pictures only. Product Hunt takes video only by link (YouTube, or Arcade, Loom, Supademo) [1] [2], and the film is not on any of them. The film stays on the website.
 
 ## Copy and paste
 
@@ -74,17 +65,16 @@ To swap one: Open Source or Menu Bar Apps.
 
 Role: **I made this**. Makers: Steff adds herself.
 
-## Pictures and film
+## Pictures
 
 All in `docs/launch/product-hunt/`. Sample agents and a made-up notes folder only.
 
 **Logo (thumbnail):** `docs/launch/product-hunt/thumbnail.png`, 240 x 240 PNG, 49 KB. Asked: square, 240 x 240 recommended, JPG, PNG or GIF, up to 2 MB [1].
 
-**Launch media, in this order.** Asked for images: 1270 x 760 recommended, at least 1, and 3 or more to stand out [1].
+**Launch media, in this order** (pictures only, no film). Asked for images: 1270 x 760 recommended, at least 1, and 3 or more to stand out [1].
 
 | Order | File | Shows |
 |---|---|---|
-| First | The film, as a YouTube link (open step above) | The whole story in 43 s |
 | 01 | `docs/launch/product-hunt/01-agents-at-work.png` | The full idle screen, seven agents working, Deep Space theme |
 | 02 | `docs/launch/product-hunt/02-what-each-agent-is-doing.png` | Close up: each session says what it is doing |
 | 03 | `docs/launch/product-hunt/03-click-a-session.png` | One session selected, with its model and tokens |
@@ -96,11 +86,10 @@ Each picture is a 1270 x 760 PNG of 1.0 to 1.3 MB.
 ## Steff does on Product Hunt
 
 - [ ] Story approved (`docs/launch/story.md`), and the texts above still match it
-- [ ] Film on YouTube at least a day earlier, link pasted above (or decided: launch without the film)
 - [ ] Sign in with your personal account (company accounts cannot post [3]; the account must be a week old [4]; yours dates from 8 December) and check that your e-mail address is verified [5]
 - [ ] **Submit**, paste the product link, **Get started**
 - [ ] Paste name, tagline and description
-- [ ] Upload the logo; add the film by link, then pictures 01 to 05; check that the film comes first
+- [ ] Upload the logo, then pictures 01 to 05 in that order (no film)
 - [ ] Add the links, pricing and the three launch tags
 - [ ] Choose **I made this**
 - [ ] Write the first comment yourself, in the First comment box. Facts only, no draft, are in your private notes (B-070, `docs/launch/private/`, not in Git)
