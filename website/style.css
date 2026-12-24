@@ -374,6 +374,26 @@ figcaption { color: var(--muted); font-size: 0.95rem; margin-top: 12px; }
 /* The Settings pictures are the window itself, rounded corners and all: the shadow follows them. */
 .settings img { border-radius: 2.2% / 2.5%; }
 
+/* ---------- Listed on: the strip above Install (B-059) ---------- */
+
+/* One row of quiet marks for the places that accepted Agentshade. MacBase's official badge stays as delivered
+   (MacBase checks its link every week) and is only shown in grey; the others copy its two-line lettering. */
+.listed-on {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 40px;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.listed-on h2 { font-size: 1rem; font-weight: 600; letter-spacing: 0; color: var(--muted); margin: 0; }
+.listed-on ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px; }
+.listed-on a { display: flex; align-items: center; gap: 12px; color: var(--text); font-weight: 600; line-height: 1.25; text-decoration: none; transition: color 0.15s; }
+.listed-on a:hover { color: var(--accent-text); }
+.listed-on img { width: 188px; max-width: none; height: 60px; margin: 0 -9px; /* the file's own empty edges */ filter: grayscale(1); transition: filter 0.15s; }
+.listed-on a:hover img { filter: none; }
+.listed-on svg { width: 32px; height: 32px; flex: none; fill: currentColor; }
+.listed-on small { display: block; font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+main > section:has(.listed-on) + section { margin-top: 72px; }
+
 /* ---------- Install ---------- */
 
 .install { display: grid; gap: 40px; grid-template-columns: 1fr; }
@@ -458,10 +478,6 @@ hr.part { border: 0; border-top: 1px solid var(--line); margin: 56px 0; }
 .designed-by:hover { color: var(--text); }
 .designed-by svg { width: 16px; height: 16px; flex-shrink: 0; }
 .footer .designed-by { flex-basis: 100%; }
-/* Listed on: directories that accepted Agentshade (B-059); the official badge where one is offered */
-.footer .listed-on { flex-basis: 100%; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.footer .listed-on .badge-link { display: inline-flex; }
-.footer .listed-on img { display: block; height: 60px; width: auto; }
 
 /* ---------- Tip ---------- */
 
