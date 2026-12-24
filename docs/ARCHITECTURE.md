@@ -90,7 +90,7 @@ Rings turn the same way at slightly different speeds, so the paths drift instead
 
 **Text styles** run through `TextStyle.write`: Braille, Runes and Ogham are letter-for-letter Unicode transliterations (Apple Braille and Apple Symbols cover them on every Mac); an installed font is drawn as is. The clock, the legend and the way back always stay readable.
 
-**Performance.** The full-screen overlay costs about a quarter of one core at 30 fps on Apple silicon, and only while it is up. Glows are radial gradients rather than blur filters, and the many small shapes are batched into few paths. `drawingGroup` did not help, so it is not used. A `TimelineView` keeps drawing in a closed or covered window, so the app pauses the Settings preview (`SettingsPreview.runs`) whenever the window's occlusion state says it cannot be seen or the overlay covers its display.
+**Performance.** The full-screen overlay costs about 40% of one core at 30 fps (1.9.3 on a base M4 Mac mini with one display), and only while it is up. Never draw `Text` at an angle or size that changes every frame: macOS keeps a bitmap per glyph per angle, so the cache grows until the main thread is full; turn a `TurningText` outline instead (see [the performance report](performance-2026-12-23.md)). Glows are radial gradients rather than blur filters, and the many small shapes are batched into few paths. `drawingGroup` did not help, so it is not used. A `TimelineView` keeps drawing in a closed or covered window, so the app pauses the Settings preview (`SettingsPreview.runs`) whenever the window's occlusion state says it cannot be seen or the overlay covers its display.
 
 ## The night sky
 
