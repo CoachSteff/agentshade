@@ -25,6 +25,8 @@ A short map of the code for anyone changing it. Everything lives in `Sources/`; 
 | `SettingsView.swift` | The Settings window: Overlay, Quiet Times, Notifications, Look, Agents, General, About. Every setting is a `SettingRow` (label left, control right on one trailing edge, optional `Footnote` under it); `ToggleRow` and `SliderRow` build on it |
 | `SettingsNavigation.swift` | `SettingsNavigation`: the pane Settings shows, which `openSettings(on:)` switches before bringing the window to the front, and whether its live preview animates |
 | `AboutInfo.swift` | `AboutInfo`: name, version, build and copyright from the bundle's Info.plist, plus licence and links, shown by the About pane (the menu's About item opens Settings on it) |
+| `FolderWalk.swift` | `FolderWalk`: finds recently written transcript files among thousands of old ones, with one `lstat` per file (B-062) |
+| `TurningText.swift` | `TurningText`: the line around the dial as one outline shape made once and turned, so macOS does not cache a new bitmap per letter per frame (B-062) |
 | `Display.swift` | `OverlayPlan`: which displays get an overlay window and which windows retire, from plain display IDs (no display, sleep, displays changing) |
 | `Snapshot.swift` | `SettingsSnapshot`: the `-snapshotSettings` test aid, a window server picture of the Settings window, sharpened to twice the pixels on a non-Retina screen |
 | `Notifications.swift` | `NotificationBatcher`: what to announce when agents stop, per session or once when all are done |

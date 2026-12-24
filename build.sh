@@ -34,7 +34,7 @@ if [[ $RELEASE == 1 ]]; then
   fi
 fi
 
-VERSION="1.9.2"
+VERSION="1.9.3"
 BUILD="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 APP="build/Agentshade.app"
 rm -rf "$APP"
