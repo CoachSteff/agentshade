@@ -1,32 +1,27 @@
 1
-00:00:00,400 --> 00:00:04,364
-Your agents are hard at work, and you want to keep an eye on them.
-
-2
-00:00:06,600 --> 00:00:10,384
+00:00:00,200 --> 00:00:03,984
 Step away from your Mac, and it opens Agentshade.
 
-3
-00:00:12,900 --> 00:00:14,822
+2
+00:00:06,500 --> 00:00:08,422
 Click an agent to see what it is doing.
 
-4
-00:00:16,000 --> 00:00:18,824
+3
+00:00:09,600 --> 00:00:12,424
 And see how many tokens each session has used.
 
-5
-00:00:22,000 --> 00:00:25,504
+4
+00:00:15,600 --> 00:00:19,104
 Or open the core, and see all of them at once.
 
-6
-00:00:27,000 --> 00:00:29,664
+5
+00:00:20,600 --> 00:00:23,264
 Then, one by one, they finish.
 
-7
-00:00:33,000 --> 00:00:34,984
+6
+00:00:26,600 --> 00:00:28,584
 All done, and welcome back!
 
-8
-00:00:36,300 --> 00:00:41,724
+7
+00:00:29,900 --> 00:00:35,324
 Agentshade is free for your Mac, at agentshade.coachsteff.live.
-
