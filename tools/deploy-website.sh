@@ -14,6 +14,13 @@ VERSION="$(sed -n 's/^VERSION="\(.*\)"/\1/p' build.sh)"
 swift tools/badges.swift --check
 
 if [[ "${1:-}" != "--check" ]]; then
+  # A clone can name a check in its own git settings that has to say "GO:" before anything goes live.
+  code=0; check="$(git config --get publish.check)" || code=$?
+  if [[ $code -eq 0 ]]; then
+    said="$(/usr/bin/env -i /bin/sh "$check" </dev/null)" && [[ "$said" == GO:* ]] ||
+      { echo "Not deployed. ${said:-The check gave no answer: $check}" >&2; exit 1; }
+  elif [[ $code -ne 1 ]]; then echo "Not deployed: git could not read its settings." >&2; exit 1
+  fi
   rsync -rt --delete --exclude='.DS_Store' website/ "$TARGET"
 fi
 
